@@ -1,0 +1,245 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using KydlCore.Common;
+using UnityEngine;
+
+namespace ComfortMagicBubbles.Testing.TestHooks;
+
+/// <summary>
+/// DrakesTestLab hooks for the bubble colour suite. They call the game's REAL paths (SEMan.AddStatusEffect -> Setup -> TriggerStartEffects, so the
+/// mod's Harmony postfix runs exactly as in play) and READ the result from the spawned bubble's material; they never copy a rule.
+/// Effects: "Staff_shield", "Staff_FrostOrbs", "GoblinShaman_shield" (the ObjectDB status effect names).
+/// </summary>
+internal static class BubbleTestHooks
+{
+    static readonly AccessTools.FieldRef<StatusEffect, GameObject[]> Instances =
+        AccessTools.FieldRefAccess<StatusEffect, GameObject[]>("m_startEffectInstances");
+
+    /// Gives the status effect to a player ("me" or a name) and re-creates it when it is already on. Expected outcome: "added" / "no player" / "no effect".
+    [TestHook("ComfortMagicBubbles.bubble.give")]
+    static string Give(string who, string effect)
+    {
+        var player = FindPlayer(who);
+        if (player == null) return Reason($"no player '{who}'");
+        var hash = effect.GetStableHashCode();
+        if (ObjectDB.instance == null || ObjectDB.instance.GetStatusEffect(hash) == null) return Reason($"no status effect '{effect}'");
+        var sem = player.GetSEMan();
+        ModLog.Verbose($"BubbleTestHooks: give {effect} to '{player.GetPlayerName()}' (id {player.GetInstanceID()}, local {player == Player.m_localPlayer}, owner {player.IsOwner()}), already on {sem.HaveStatusEffect(hash)}");
+        sem.RemoveStatusEffect(hash, true);
+        var added = sem.AddStatusEffect(hash);
+        return added != null ? "added" : Reason($"'{effect}' was not added to {player.GetPlayerName()}");
+    }
+
+    /// Removes the status effect (and its bubble) from a player. Expected outcome: "removed" / "not on".
+    [TestHook("ComfortMagicBubbles.bubble.clear")]
+    static string Clear(string who, string effect)
+    {
+        var player = FindPlayer(who);
+        if (player == null) return Reason($"no player '{who}'");
+        return player.GetSEMan().RemoveStatusEffect(effect.GetStableHashCode(), true) ? "removed" : "not on";
+    }
+
+    /// The colour of the bubble the effect spawned on that player, read from the Sphere material: "#RRGGBB", or "none" / "no sphere".
+    [TestHook("ComfortMagicBubbles.bubble.colour")]
+    static string Colour(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        if (sphere == null) return problem;
+        var material = sphere.sharedMaterial;
+        if (material == null || !material.HasProperty("_Color")) return Reason($"sphere material '{(material != null ? material.name : "null")}' has no _Color");
+        var c = material.GetColor("_Color");
+        return $"#{Mathf.RoundToInt(c.r * 255f):X2}{Mathf.RoundToInt(c.g * 255f):X2}{Mathf.RoundToInt(c.b * 255f):X2}";
+    }
+
+    /// The name of the player the lab knows, e.g. to check that a puppet exists. Expected outcome: a comma list of player names.
+    [TestHook("ComfortMagicBubbles.bubble.players")]
+    static string Players()
+    {
+        var names = new List<string>();
+        foreach (var p in Player.GetAllPlayers()) names.Add(p.GetPlayerName());
+        return string.Join(",", names);
+    }
+
+    /// Removes trees, bushes, logs and rocks and every creature (not players) within radius m of the player, so nothing blocks the view of a bubble.
+    /// Expected outcome: "removed N".
+    [TestHook("ComfortMagicBubbles.bubble.clearArea")]
+    static string ClearArea(double radius)
+    {
+        var centre = Player.m_localPlayer.transform.position;
+        var removed = 0;
+        foreach (var view in UnityEngine.Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
+        {
+            if (view == null || !view.IsValid()) continue;
+            var go = view.gameObject;
+            var offset = go.transform.position - centre;
+            if (new Vector2(offset.x, offset.z).magnitude > radius) continue;
+            var scenery = go.GetComponent<TreeBase>() != null || go.GetComponent<TreeLog>() != null || go.GetComponent<MineRock>() != null
+                || go.GetComponent<MineRock5>() != null || (go.GetComponent<Destructible>() != null && go.GetComponent<Piece>() == null && go.GetComponent<Character>() == null);
+            var creature = go.GetComponent<Character>() != null && go.GetComponent<Player>() == null;
+            if (!scenery && !creature) continue;
+            view.ClaimOwnership();
+            ZNetScene.instance.Destroy(go);
+            removed++;
+        }
+        ModLog.Info($"BubbleTestHooks: removed {removed} object(s) within {radius:0} m of the player");
+        return $"removed {removed}";
+    }
+
+    /// The opacity of the bubble's sphere as whole percent of full alpha (_Color alpha x 100). Expected outcome: a number, or "none" / "no sphere".
+    [TestHook("ComfortMagicBubbles.bubble.alpha")]
+    static string Alpha(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        if (sphere == null) return problem;
+        var material = sphere.sharedMaterial;
+        if (material == null || !material.HasProperty("_Color")) return Reason("sphere material has no _Color");
+        return Mathf.RoundToInt(material.GetColor("_Color").a * 100f).ToString();
+    }
+
+    /// The sphere's _RefractionIntensity (distortion) with two decimals, or "no refraction" when the material has none.
+    [TestHook("ComfortMagicBubbles.bubble.refraction")]
+    static string Refraction(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        if (sphere == null) return problem;
+        var material = sphere.sharedMaterial;
+        if (material == null || !material.HasProperty("_RefractionIntensity")) return "no refraction";
+        return material.GetFloat("_RefractionIntensity").ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    static readonly Dictionary<string, string> PrefabOf = new Dictionary<string, string>
+    {
+        ["Staff_shield"] = "vfx_StaffShield", ["Staff_FrostOrbs"] = "vfx_FrostOrbs", ["GoblinShaman_shield"] = "vfx_GoblinShield",
+    };
+    static GameObject _replica;
+
+    /// Simulates a bubble another client owns: creates the bubble prefab at that player and hands it to the mod's replicated-bubble entry
+    /// (the same call the ZNetScene.CreateObject patch makes), without any status effect. Expected outcome: "spawned" / reason.
+    [TestHook("ComfortMagicBubbles.bubble.spawnReplica")]
+    static string SpawnReplica(string who, string effect)
+    {
+        var player = FindPlayer(who);
+        if (player == null) return Reason($"no player '{who}'");
+        if (!PrefabOf.TryGetValue(effect, out var prefabName)) return Reason($"unknown effect '{effect}'");
+        var prefab = ZNetScene.instance.GetPrefab(prefabName);
+        if (prefab == null) return Reason($"no prefab '{prefabName}'");
+        if (_replica != null) UnityEngine.Object.Destroy(_replica);
+        _replica = UnityEngine.Object.Instantiate(prefab, player.GetCenterPoint(), Quaternion.identity);
+        return Integrations.Valheim.BubbleStyler.WatchReplicated(_replica) ? "spawned" : Reason("WatchReplicated refused the bubble");
+    }
+
+    /// The colour and alpha percent of the simulated replicated bubble: "#RRGGBB/NN", or "none" / "no sphere".
+    [TestHook("ComfortMagicBubbles.bubble.replicaLook")]
+    static string ReplicaLook()
+    {
+        if (_replica == null) return "none";
+        var sphere = _replica.transform.Find("Sphere");
+        var renderer = sphere != null ? sphere.GetComponent<MeshRenderer>() : null;
+        if (renderer == null || !renderer.sharedMaterial.HasProperty("_Color")) return "no sphere";
+        var c = renderer.sharedMaterial.GetColor("_Color");
+        return $"#{Mathf.RoundToInt(c.r * 255f):X2}{Mathf.RoundToInt(c.g * 255f):X2}{Mathf.RoundToInt(c.b * 255f):X2}/{Mathf.RoundToInt(c.a * 100f)}";
+    }
+
+    /// Removes the simulated replicated bubble.
+    [TestHook("ComfortMagicBubbles.bubble.clearReplica")]
+    static string ClearReplica()
+    {
+        if (_replica == null) return "none";
+        UnityEngine.Object.Destroy(_replica);
+        _replica = null;
+        return "removed";
+    }
+    /// Is the Bubbles tab registered in the KY hub right now?
+    [TestHook("ComfortMagicBubbles.bubble.hubTab")]
+    static bool HubTab() => global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Bootstrap.Plugin.ModGuid, Presentation.Hub.Registration.HubTabs.BubblesId);
+
+    /// What the hub page shows for one colour row of a kind (built from the config like the tab does): "useGame/#RRGGBB", or a reason.
+    [TestHook("ComfortMagicBubbles.bubble.hubRow")]
+    static string HubRow(string kind, string row)
+    {
+        var found = FindHubRow(kind, row, out var problem);
+        return found != null ? $"{found.UseGame.ToString().ToLowerInvariant()}/{found.Hex}" : problem;
+    }
+
+    /// Picks a colour in the hub for one row (the colour editor's callback). Expected outcome: "ok" / reason.
+    [TestHook("ComfortMagicBubbles.bubble.hubSetColour")]
+    static string HubSetColour(string kind, string row, string hex)
+    {
+        var found = FindHubRow(kind, row, out var problem);
+        if (found == null) return problem;
+        found.OnHex(hex);
+        return "ok";
+    }
+
+    /// Moves the hub's opacity slider of a kind. Expected outcome: "ok" / reason.
+    [TestHook("ComfortMagicBubbles.bubble.hubSetOpacity")]
+    static string HubSetOpacity(string kind, double percent)
+    {
+        var page = HubKind(kind);
+        if (page == null) return Reason($"no hub page for '{kind}'");
+        page.OnOpacity((int)percent);
+        return "ok";
+    }
+
+    /// What the hub's opacity slider of a kind shows: the whole percent.
+    [TestHook("ComfortMagicBubbles.bubble.hubOpacity")]
+    static string HubOpacity(string kind)
+    {
+        var page = HubKind(kind);
+        return page != null ? page.Opacity.ToString() : Reason($"no hub page for '{kind}'");
+    }
+
+    static Ui.BubbleKindPage HubKind(string kind)
+    {
+        var feature = Features.Bubbles.Infrastructure.BubblesFeature.Instance;
+        if (feature == null || !feature.Running) return null;
+        foreach (var page in Presentation.Hub.ViewModels.BubblesPageModel.Build(feature).Kinds)
+            if (page.Title == kind) return page;
+        return null;
+    }
+
+    static Ui.BubbleRowPage FindHubRow(string kind, string row, out string problem)
+    {
+        problem = null;
+        var page = HubKind(kind);
+        if (page == null) { problem = Reason($"no hub page for '{kind}'"); return null; }
+        foreach (var r in page.Rows)
+            if (r.Label == row) return r;
+        problem = Reason($"no hub row '{row}' in '{kind}'");
+        return null;
+    }
+
+    static Player FindPlayer(string who)
+    {
+        if (string.IsNullOrEmpty(who) || who == "me") return Player.m_localPlayer;
+        foreach (var p in Player.GetAllPlayers())
+            if (p.GetPlayerName() == who) return p;
+        return null;
+    }
+
+    static MeshRenderer FindSphere(string who, string effect, out string problem)
+    {
+        problem = null;
+        var player = FindPlayer(who);
+        if (player == null) { problem = Reason($"no player '{who}'"); return null; }
+        var se = player.GetSEMan().GetStatusEffect(effect.GetStableHashCode());
+        if (se == null) { problem = "none"; return null; }
+        var instances = Instances(se);
+        if (instances != null)
+            foreach (var bubble in instances)
+            {
+                var sphere = bubble != null ? bubble.transform.Find("Sphere") : null;
+                var renderer = sphere != null ? sphere.GetComponent<MeshRenderer>() : null;
+                if (renderer != null) return renderer;
+            }
+        problem = "no sphere";
+        return null;
+    }
+
+    static string Reason(string text)
+    {
+        ModLog.Verbose($"BubbleTestHooks: {text}");
+        return text;
+    }
+}

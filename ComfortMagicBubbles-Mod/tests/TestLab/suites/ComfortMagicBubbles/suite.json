@@ -1,20 +1,107 @@
 {
-  "name": "ComfortMagicBubbles",
-  "description": "ComfortMagicBubbles: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers (MIGRATION_DECISIONS C14-C21)",
-  "requireMods": [
-    { "guid": "com.kydldev.ComfortMagicBubbles", "minVersion": "0.1.0" },
-    { "guid": "com.kydldev.KydlCore", "minVersion": "0.1.0" }
-  ],
-  "configOverrides": [
-    { "guid": "com.kydldev.ComfortMagicBubbles", "section": "General", "key": "EnableAll", "value": "true" },
-    { "guid": "com.kydldev.ComfortMagicBubbles", "section": "DebugLog", "key": "Enable", "value": "true" }
-  ],
-  "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
-  "resetBetweenTests": true,
-  "tests": [
-    "startup-clean",
-    "hub-page",
-    "feature-toggle",
-    "example-command"
-  ]
+    "name":  "ComfortMagicBubbles",
+    "description":  "ComfortMagicBubbles: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers (MIGRATION_DECISIONS C14-C21)",
+    "requireMods":  [
+                        {
+                            "guid":  "com.kydldev.ComfortMagicBubbles",
+                            "minVersion":  "0.1.0"
+                        },
+                        {
+                            "guid":  "com.kydldev.KydlCore",
+                            "minVersion":  "0.1.0"
+                        }
+                    ],
+    "configOverrides":  [
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "General",
+                                "key":  "EnableAll",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "DebugLog",
+                                "key":  "Enable",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Staff of Shield - Yourself",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Staff of Shield - Other players",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Staff of Shield - Tamed animals",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Staff of Frost Orbs - Yourself",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Staff of Frost Orbs - Other players",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Staff of Frost Orbs - Tamed animals",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Goblin Shaman shield - Yourself",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Goblin Shaman shield - Other players",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Goblin Shaman shield - Tamed animals",
+                                "key":  "Default color",
+                                "value":  "true"
+                            },
+                            {
+                                "guid":  "com.kydldev.ComfortMagicBubbles",
+                                "section":  "Goblin Shaman shield - Other creatures",
+                                "key":  "Default color",
+                                "value":  "true"
+                            }
+                        ],
+    "setup":  {
+                  "timeOfDay":  0.5,
+                  "freezeTime":  1,
+                  "god":  1,
+                  "hideUnlockPopups":  1
+              },
+    "resetBetweenTests":  true,
+    "tests":  [
+                  "startup-clean",
+                  "hub-page",
+                  "feature-toggle",
+                  "example-command",
+                  "bubble-self-colour",
+                  "bubble-default-colour-wins",
+                  "bubble-kinds",
+                  "bubble-other-player",
+                  "bubble-look",
+                  "bubble-hub"
+              ]
 }

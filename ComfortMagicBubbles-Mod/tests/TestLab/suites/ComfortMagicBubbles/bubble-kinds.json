@@ -1,0 +1,74 @@
+{
+    "description":  "All three bubble kinds take the colour of their own Yourself row",
+    "name":  "bubble-kinds",
+    "asserts":  [
+                    {
+                        "check": "noErrors", "source": "ComfortMagicBubbles"
+                    }
+                ],
+    "steps":  [
+                  { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Frost Orbs - Yourself/Default color":  false,
+                                     "Staff of Frost Orbs - Yourself/Red":  255,
+                                     "Staff of Frost Orbs - Yourself/Green":  128,
+                                     "Staff of Frost Orbs - Yourself/Blue":  0
+                                 }
+                  },
+                  {
+                      "block":  "giveBubble",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_FrostOrbs"
+                               },
+                      "do":  "use"
+                  },
+                  {
+                      "block":  "expectColour",
+                      "args":  {
+                                   "effect":  "Staff_FrostOrbs",
+                                   "who":  "me",
+                                   "hex":  "#FF8000"
+                               },
+                      "do":  "use"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "shot"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Goblin Shaman shield - Yourself/Default color":  false,
+                                     "Goblin Shaman shield - Yourself/Red":  255,
+                                     "Goblin Shaman shield - Yourself/Green":  0,
+                                     "Goblin Shaman shield - Yourself/Blue":  255
+                                 }
+                  },
+                  {
+                      "block":  "giveBubble",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "GoblinShaman_shield"
+                               },
+                      "do":  "use"
+                  },
+                  {
+                      "block":  "expectColour",
+                      "args":  {
+                                   "effect":  "GoblinShaman_shield",
+                                   "who":  "me",
+                                   "hex":  "#FF00FF"
+                               },
+                      "do":  "use"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "shot"
+                  }
+              ],
+    "timeout":  90
+}

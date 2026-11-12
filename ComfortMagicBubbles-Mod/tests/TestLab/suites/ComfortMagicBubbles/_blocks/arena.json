@@ -1,0 +1,19 @@
+{
+    "steps":  [
+                  {
+                      "label":  "start on the arena spot",
+                      "contains":  "arena at",
+                      "name":  "ComfortMagicBubbles.arena",
+                      "do":  "hook"
+                  },
+                  {
+                      "args":  {
+                                   "radius":  30
+                               },
+                      "contains":  "removed",
+                      "name":  "ComfortMagicBubbles.bubble.clearArea",
+                      "do":  "hook",
+                      "label":  "clear trees, rocks and creatures around the arena"
+                  }
+              ]
+}
