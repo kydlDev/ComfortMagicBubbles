@@ -5,6 +5,7 @@
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Opacity": 100 } },
     { "do": "hook", "label": "the Bubbles tab is in the hub", "name": "ComfortMagicBubbles.bubble.hubTab", "args": {}, "expect": true },
     { "do": "hook", "label": "a fresh row shows Default color ON", "name": "ComfortMagicBubbles.bubble.hubRow", "args": { "kind": "Staff of Shield", "row": "Yourself" }, "regex": "^true/#" },
     { "do": "setConfig", "values": { "Staff of Shield - Yourself/Default color": false, "Staff of Shield - Yourself/Red": 10, "Staff of Shield - Yourself/Green": 20, "Staff of Shield - Yourself/Blue": 30 } },

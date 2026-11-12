@@ -112,6 +112,8 @@
                   "bubble-tame",
                   "bubble-tame-kinds",
                   "bubble-creature",
-                  "meta-wild-is-not-tame"
+                  "meta-wild-is-not-tame",
+                  "bubble-light",
+                  "bubble-smoke"
               ]
 }

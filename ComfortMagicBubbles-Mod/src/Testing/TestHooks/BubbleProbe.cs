@@ -9,7 +9,7 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class BubbleProbe
 {
-    internal const string NoEffect = "none", NoSphere = "no sphere";
+    internal const string NoEffect = "none", NoSphere = "no sphere", NoLight = "no light", NoSmoke = "no smoke";
     const string SphereName = "Sphere";
     const float FullByte = 255f, FullPercent = 100f;
     static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -44,14 +44,42 @@ internal static class BubbleProbe
         return sphere != null ? sphere.GetComponent<MeshRenderer>() : null;
     }
 
+    /// <summary>
+    /// Colour and steady brightness of the bubble's first light as "#RRGGBB/NN" (NN = brightness x 100; the game's lights are 100 or 200),
+    /// read the way the mod sets it (<see cref="Integrations.Valheim.BubbleLights.BaseIntensity"/>: Light.intensity itself flickers). "no light" without one.
+    /// </summary>
+    internal static string LightOf(MeshRenderer sphere)
+    {
+        var light = sphere != null ? sphere.transform.parent.GetComponentInChildren<Light>(true) : null;
+        return light != null ? $"{Hex(light.color)}/{Mathf.RoundToInt(Integrations.Valheim.BubbleLights.BaseIntensity(light) * FullPercent)}" : NoLight;
+    }
+
+    /// <summary>
+    /// Start colour and opacity that NEW smoke particles of the bubble get, as "#RRGGBB/NN" (NN = alpha in whole percent), from the first particle
+    /// system that is switched on. "no smoke" when the bubble shows none (Staff of Shield has only switched-off ones, Frost Orbs has none).
+    /// </summary>
+    internal static string SmokeOf(MeshRenderer sphere)
+    {
+        ParticleSystem shown = null;
+        var systems = sphere != null ? sphere.transform.parent.GetComponentsInChildren<ParticleSystem>(false) : new ParticleSystem[0];
+        foreach (var system in systems)
+        {
+            shown = shown != null ? shown : system;
+        }
+
+        var colour = shown != null ? Integrations.Valheim.BubbleSmoke.StartColour(shown) : Color.clear;
+        return shown != null ? $"{Hex(colour)}/{Mathf.RoundToInt(colour.a * FullPercent)}" : NoSmoke;
+    }
+
+    static string Hex(Color colour) =>
+        $"#{Mathf.RoundToInt(colour.r * FullByte):X2}{Mathf.RoundToInt(colour.g * FullByte):X2}{Mathf.RoundToInt(colour.b * FullByte):X2}";
+
     /// <summary>Colour and opacity of a bubble as "#RRGGBB/NN" (NN = the _Color alpha in whole percent), or "no sphere".</summary>
     internal static string Look(MeshRenderer sphere)
     {
         var material = sphere != null ? sphere.sharedMaterial : null;
         var readable = material != null && material.HasProperty(ColorId);
         var colour = readable ? material.GetColor(ColorId) : Color.clear;
-        return readable
-            ? $"#{Mathf.RoundToInt(colour.r * FullByte):X2}{Mathf.RoundToInt(colour.g * FullByte):X2}{Mathf.RoundToInt(colour.b * FullByte):X2}/{Mathf.RoundToInt(colour.a * FullPercent)}"
-            : NoSphere;
+        return readable ? $"{Hex(colour)}/{Mathf.RoundToInt(colour.a * FullPercent)}" : NoSphere;
     }
 }

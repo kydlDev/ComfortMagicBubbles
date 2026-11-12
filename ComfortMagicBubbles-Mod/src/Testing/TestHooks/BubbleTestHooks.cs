@@ -48,6 +48,23 @@ internal static class BubbleTestHooks
         return $"#{Mathf.RoundToInt(c.r * 255f):X2}{Mathf.RoundToInt(c.g * 255f):X2}{Mathf.RoundToInt(c.b * 255f):X2}";
     }
 
+    /// Colour and steady brightness of the light of the bubble the effect spawned on that player: "#RRGGBB/NN" (NN = brightness x 100),
+    /// or "none" (effect not on) / "no sphere" / "no light".
+    [TestHook("ComfortMagicBubbles.bubble.light")]
+    static string LightOf(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        return sphere != null ? BubbleProbe.LightOf(sphere) : problem;
+    }
+
+    /// Start colour and opacity of NEW smoke particles of that bubble: "#RRGGBB/NN" (NN = alpha in percent), or "none" / "no sphere" / "no smoke".
+    [TestHook("ComfortMagicBubbles.bubble.smoke")]
+    static string SmokeOf(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        return sphere != null ? BubbleProbe.SmokeOf(sphere) : problem;
+    }
+
     /// The name of the player the lab knows, e.g. to check that a puppet exists. Expected outcome: a comma list of player names.
     [TestHook("ComfortMagicBubbles.bubble.players")]
     static string Players()
