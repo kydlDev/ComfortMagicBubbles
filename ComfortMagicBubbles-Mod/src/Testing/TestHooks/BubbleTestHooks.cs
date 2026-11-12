@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -13,9 +12,6 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class BubbleTestHooks
 {
-    static readonly AccessTools.FieldRef<StatusEffect, GameObject[]> Instances =
-        AccessTools.FieldRefAccess<StatusEffect, GameObject[]>("m_startEffectInstances");
-
     /// Gives the status effect to a player ("me" or a name) and re-creates it when it is already on. Expected outcome: "added" / "no player" / "no effect".
     [TestHook("ComfortMagicBubbles.bubble.give")]
     static string Give(string who, string effect)
@@ -223,18 +219,7 @@ internal static class BubbleTestHooks
         problem = null;
         var player = FindPlayer(who);
         if (player == null) { problem = Reason($"no player '{who}'"); return null; }
-        var se = player.GetSEMan().GetStatusEffect(effect.GetStableHashCode());
-        if (se == null) { problem = "none"; return null; }
-        var instances = Instances(se);
-        if (instances != null)
-            foreach (var bubble in instances)
-            {
-                var sphere = bubble != null ? bubble.transform.Find("Sphere") : null;
-                var renderer = sphere != null ? sphere.GetComponent<MeshRenderer>() : null;
-                if (renderer != null) return renderer;
-            }
-        problem = "no sphere";
-        return null;
+        return BubbleProbe.SphereOf(player, effect, out problem);
     }
 
     static string Reason(string text)

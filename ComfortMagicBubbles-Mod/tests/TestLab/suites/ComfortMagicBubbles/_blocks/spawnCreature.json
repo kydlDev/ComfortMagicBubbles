@@ -1,0 +1,7 @@
+{
+  "params": { "tag": null, "prefab": null, "tamed": false },
+  "steps": [
+    { "do": "hook", "label": "{{prefab}} '{{tag}}' appears 16 m in front of the player", "name": "ComfortMagicBubbles.creature.spawn", "args": { "tag": "{{tag}}", "prefab": "{{prefab}}", "distance": 16 }, "expect": "spawned", "stop": true },
+    { "if": "{{tamed}}", "do": "hook", "label": "'{{tag}}' is tamed through the game's own taming", "name": "ComfortMagicBubbles.creature.tame", "args": { "tag": "{{tag}}" }, "expect": "tamed", "stop": true }
+  ]
+}

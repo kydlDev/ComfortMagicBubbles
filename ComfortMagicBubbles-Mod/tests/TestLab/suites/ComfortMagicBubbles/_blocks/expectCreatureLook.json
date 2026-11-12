@@ -1,0 +1,6 @@
+{
+  "params": { "tag": null, "effect": null, "look": null, "why": null },
+  "steps": [
+    { "do": "hook", "label": "bubble of '{{tag}}' ({{effect}}) shows {{look}} {{why}}", "name": "ComfortMagicBubbles.creature.look", "args": { "tag": "{{tag}}", "effect": "{{effect}}" }, "contains": "{{look}}" }
+  ]
+}

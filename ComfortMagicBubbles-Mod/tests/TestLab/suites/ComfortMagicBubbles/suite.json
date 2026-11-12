@@ -12,6 +12,12 @@
                         }
                     ],
     "configOverrides":  [
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Distortion-free", "value": "false" },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
                                 "section":  "General",
@@ -102,6 +108,10 @@
                   "bubble-kinds",
                   "bubble-other-player",
                   "bubble-look",
-                  "bubble-hub"
+                  "bubble-hub",
+                  "bubble-tame",
+                  "bubble-tame-kinds",
+                  "bubble-creature",
+                  "meta-wild-is-not-tame"
               ]
 }

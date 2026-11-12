@@ -21,7 +21,8 @@
     { "do": "hook", "label": "the picked colour on her row applies live", "name": "ComfortMagicBubbles.bubble.replicaLook", "args": {}, "contains": "#0000FF" },
     { "use": "x", "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
     { "do": "use", "block": "expectColour", "args": { "effect": "Staff_shield", "who": "me", "hex": "#FFFFFF" } },
-    { "do": "use", "block": "shot" }
+    { "do": "use", "block": "shot" },
+    { "do": "hook", "label": "her simulated bubble is removed (it must not stay on screen for the next tests)", "name": "ComfortMagicBubbles.bubble.clearReplica", "args": {}, "expect": "removed" }
   ],
   "timeout": 120
 }

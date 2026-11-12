@@ -1,0 +1,7 @@
+{
+  "params": { "tag": null, "effect": null },
+  "steps": [
+    { "do": "hook", "label": "'{{tag}}' gets {{effect}}", "name": "ComfortMagicBubbles.creature.give", "args": { "tag": "{{tag}}", "effect": "{{effect}}" }, "expect": "added", "stop": true },
+    { "do": "wait", "seconds": 0.5 }
+  ]
+}
