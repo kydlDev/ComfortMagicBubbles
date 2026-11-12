@@ -18,5 +18,16 @@ public class BubbleLookTests
     [TestCase(250, 100)]
     public void Opacity_IsClampedToZeroToHundred(int given, int expected) => Assert.That(new BubbleLook(given, false).OpacityPercent, Is.EqualTo(expected));
 
+    // D-016: the bubble's point light dims with Opacity (the game's lights are 1 or 2 bright); Opacity 0 = no light at all.
+    [TestCase(100, 2f, 2f)]
+    [TestCase(50, 2f, 1f)]
+    [TestCase(50, 1f, 0.5f)]
+    [TestCase(0, 2f, 0f)]
+    public void Opacity_ScalesTheLightIntensity(int percent, float gameIntensity, float expected) =>
+        Assert.That(new BubbleLook(percent, false).ScaleIntensity(gameIntensity), Is.EqualTo(expected).Within(0.0001f));
+
+    [Test] public void IsGameOpacity_OnlyAtFullOpacity() =>
+        Assert.That(new[] { BubbleLook.Game.IsGameOpacity, new BubbleLook(99, false).IsGameOpacity }, Is.EqualTo(new[] { true, false }));
+
     [Test] public void DistortionFree_IsKept() => Assert.That(new BubbleLook(100, true).DistortionFree, Is.True);
 }

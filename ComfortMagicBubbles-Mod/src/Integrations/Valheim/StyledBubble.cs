@@ -25,8 +25,8 @@ internal sealed class StyledBubble : MonoBehaviour
     Material _material;
     Color _gameColor, _gameTint;
     float _gameRefraction;
-    Light[] _lights;
-    Color[] _gameLightColors;
+    BubbleLights _lights;
+    BubbleSmoke _smoke;
 
     /// <summary>The bubble kind (set by <see cref="Initialise"/>).</summary>
     internal BubbleKind Kind => _kind;
@@ -69,14 +69,13 @@ internal sealed class StyledBubble : MonoBehaviour
         _gameColor = _material.HasProperty(ColorId) ? _material.GetColor(ColorId) : Color.white;
         _gameTint = _material.HasProperty(TintId) ? _material.GetColor(TintId) : Color.white;
         _gameRefraction = _material.HasProperty(RefractionId) ? _material.GetFloat(RefractionId) : 0f;
-        _lights = GetComponentsInChildren<Light>(true);
-        _gameLightColors = new Color[_lights.Length];
-        for (var i = 0; i < _lights.Length; i++) _gameLightColors[i] = _lights[i].color;
+        _lights = new BubbleLights(gameObject);
+        _smoke = new BubbleSmoke(gameObject);
         ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) material '{_material.name}' shader '{_material.shader.name}', game colour {_gameColor}, tint {_gameTint}, " +
-            $"refraction {_gameRefraction}, {_lights.Length} light(s)");
+            $"refraction {_gameRefraction}, {_lights.Count} light(s), {_smoke.Count} particle system(s)");
     }
 
-    /// <summary>Writes look and colour into the material and the lights. Expected outcome: true when the bubble colour carries the configured opacity.</summary>
+    /// <summary>Writes look and colour into the material; the lights and the smoke particles follow (D-016). Expected outcome: true when the bubble colour carries the configured opacity.</summary>
     bool Paint()
     {
         var feature = BubblesFeature.Instance;
@@ -89,9 +88,10 @@ internal sealed class StyledBubble : MonoBehaviour
         Write(ColorId, _gameColor, rgb, recolour, look);
         Write(TintId, _gameTint, rgb, recolour, look);
         if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, look.DistortionFree ? 0f : _gameRefraction);
-        for (var i = 0; i < _lights.Length; i++)
-            if (_lights[i] != null) _lights[i].color = recolour ? rgb : _gameLightColors[i];
-        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {look.OpacityPercent}%, distortion-free {look.DistortionFree}, colour {(recolour ? choice.Color.ToHex() : "game")}");
+        var lights = _lights.Apply(recolour, rgb, look);
+        var smoke = _smoke.Apply(recolour, rgb, look);
+        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {look.OpacityPercent}%, distortion-free {look.DistortionFree}, colour {(recolour ? choice.Color.ToHex() : "game")}, " +
+            $"{lights} light(s) and {smoke} particle system(s) follow");
         return !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, look.ScaleAlpha(_gameColor.a));
     }
 
@@ -120,4 +120,14 @@ internal sealed class StyledBubble : MonoBehaviour
     void OnEnable() => Live.Add(this);
 
     void OnDisable() => Live.Remove(this);
+
+    /// <summary>The Sphere's material is this bubble's own copy (Renderer.material makes one): Unity does not free it with the object.</summary>
+    void OnDestroy()
+    {
+        if (_material != null)
+        {
+            ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) is gone - its material copy '{_material.name}' is destroyed");
+            Destroy(_material);
+        }
+    }
 }

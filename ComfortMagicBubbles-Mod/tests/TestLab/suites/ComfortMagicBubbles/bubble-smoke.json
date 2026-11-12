@@ -1,0 +1,24 @@
+{
+  "name": "bubble-smoke",
+  "description": "D-016: the smoke particles of the Goblin Shaman shield take the bubble's colour and fade with the Opacity setting; with Default color ON at 100 % new particles have the game's own colour again; the other two bubbles show no smoke",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "GoblinShaman_shield" } },
+    { "do": "hook", "label": "untouched: the game's own smoke (purple, 75 % alpha)", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "expect": "#A561FF/75" },
+    { "do": "setConfig", "values": { "Goblin Shaman shield - Yourself/Default color": false, "Goblin Shaman shield - Yourself/Red": 255, "Goblin Shaman shield - Yourself/Green": 255, "Goblin Shaman shield - Yourself/Blue": 0 } },
+    { "do": "hook", "label": "new smoke takes the bubble colour, at the game's alpha", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "expect": "#FFFF00/75" },
+    { "do": "setConfig", "values": { "Goblin Shaman shield - Look/Opacity": 50 } },
+    { "do": "hook", "label": "opacity 50 % halves the smoke's alpha", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "expect": "#FFFF00/38" },
+    { "do": "setConfig", "values": { "Goblin Shaman shield - Yourself/Default color": true } },
+    { "do": "hook", "label": "Default color ON: the game's purple, still faded", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "expect": "#A561FF/38" },
+    { "do": "setConfig", "values": { "Goblin Shaman shield - Look/Opacity": 100 } },
+    { "do": "hook", "label": "back at 100 %: the game's own smoke", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "expect": "#A561FF/75" },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_FrostOrbs" } },
+    { "do": "hook", "label": "Frost Orbs has no smoke", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "Staff_FrostOrbs" }, "expect": "no smoke" },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
+    { "do": "hook", "label": "Staff of Shield's smoke objects are switched off in the game: no smoke shown", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "no smoke" }
+  ],
+  "timeout": 90
+}

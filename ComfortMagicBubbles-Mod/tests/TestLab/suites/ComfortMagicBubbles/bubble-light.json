@@ -1,0 +1,23 @@
+{
+  "name": "bubble-light",
+  "description": "D-016: the point light of a bubble takes the bubble's colour and dims with the Opacity setting (0 % = no light); with Default color ON at 100 % it is the game's own light again",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
+    { "do": "hook", "label": "untouched: the game's own light (pink-red, brightness 1)", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#FF4D5F/100" },
+    { "do": "setConfig", "values": { "Staff of Shield - Yourself/Default color": false, "Staff of Shield - Yourself/Red": 0, "Staff of Shield - Yourself/Green": 255, "Staff of Shield - Yourself/Blue": 0 } },
+    { "do": "hook", "label": "the light takes the bubble colour", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#00FF00/100" },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Opacity": 50 } },
+    { "do": "hook", "label": "opacity 50 % halves the light", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#00FF00/50" },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Opacity": 0 } },
+    { "do": "hook", "label": "opacity 0 % = no light left on the wearer", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#00FF00/0" },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Opacity": 100, "Staff of Shield - Yourself/Default color": true } },
+    { "do": "hook", "label": "Default color ON at 100 %: the game's own light is back", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#FF4D5F/100" },
+    { "do": "setConfig", "values": { "Goblin Shaman shield - Look/Opacity": 50 } },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "GoblinShaman_shield" } },
+    { "do": "hook", "label": "a bubble that appears at 50 % starts with half of ITS game light (2 -> 1), in the game's colour", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "expect": "#4D83FF/100" }
+  ],
+  "timeout": 90
+}
