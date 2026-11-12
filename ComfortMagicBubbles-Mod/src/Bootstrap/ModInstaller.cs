@@ -1,6 +1,7 @@
 using BepInEx.Configuration;
 using KydlCore.Common;
 using KydlCore.Core;
+using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 using ComfortMagicBubbles.Features.Example.Infrastructure;
 using ComfortMagicBubbles.Presentation.Hub.Registration;
 
@@ -32,6 +33,7 @@ namespace ComfortMagicBubbles.Bootstrap
         {
             Current = this;
             bool page = HubTabs.RegisterModPage(_config);
+            Add(new BubblesFeature(_config));
             Add(new ExampleFeature(Deps));
             bool started = Refresh();
             ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", started " + started);

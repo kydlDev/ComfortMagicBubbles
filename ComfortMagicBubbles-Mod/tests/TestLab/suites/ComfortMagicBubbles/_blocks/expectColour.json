@@ -1,0 +1,19 @@
+{
+    "params":  {
+                   "effect":  null,
+                   "who":  null,
+                   "hex":  null
+               },
+    "steps":  [
+                  {
+                      "args":  {
+                                   "who":  "{{who}}",
+                                   "effect":  "{{effect}}"
+                               },
+                      "label":  "bubble of {{who}} ({{effect}}) is {{hex}}",
+                      "name":  "ComfortMagicBubbles.bubble.colour",
+                      "do":  "hook",
+                      "expect":  "{{hex}}"
+                  }
+              ]
+}

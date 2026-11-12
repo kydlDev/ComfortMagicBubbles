@@ -11,7 +11,7 @@ using ComfortMagicBubbles.Configuration;
 namespace ComfortMagicBubbles.Bootstrap
 {
     /// <summary>
-    /// ComfortMagicBubbles: TBD - ask the user and update this line.
+    /// ComfortMagicBubbles: client-side colour, opacity and distortion settings for the magic bubbles (Staff of Shield, Staff of Frost Orbs, Goblin Shaman shield).
     /// Entry point. Order in Awake matters: log first, then the config (player settings), then text, then everything that uses them.
     /// </summary>
     [BepInPlugin(ModGuid, ModName, ModVersion)]
@@ -21,7 +21,7 @@ namespace ComfortMagicBubbles.Bootstrap
     [BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid, "0.1.0")]
     // MIGRATION_DECISIONS "Network compatibility": exact versions (Patch). A mod that changes shared world state = EveryoneMustHaveMod;
     // a client-only mod (camera / view) = VersionCheckOnly (joins servers without it; same version when the server has it). Reason in docs\Dependencies.md.
-    [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Patch)]
+    [NetworkCompatibility(CompatibilityLevel.VersionCheckOnly, VersionStrictness.Patch)]
     public class Plugin : BaseUnityPlugin
     {
         // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).

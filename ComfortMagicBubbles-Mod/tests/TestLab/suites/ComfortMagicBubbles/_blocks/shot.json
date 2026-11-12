@@ -1,0 +1,12 @@
+{
+    "steps":  [
+                  {
+                      "do":  "invoke",
+                      "method":  "Kydl.GameProbe.ProbeApi.Screenshot"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  2
+                  }
+              ]
+}

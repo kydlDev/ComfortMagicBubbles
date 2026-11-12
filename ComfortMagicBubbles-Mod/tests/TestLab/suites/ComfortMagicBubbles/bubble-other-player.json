@@ -1,0 +1,27 @@
+{
+  "name": "bubble-other-player",
+  "description": "D-007 / D-009 / D-012: a bubble another client owns (simulated replicated bubble at the second player) gets an automatic row (Other players colour, Default color ON); a picked colour on her row applies to her bubble only, not to yours",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
+    { "do": "peerJoin", "name": "Bjornita", "dx": 4, "dz": 0 },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "label": "the second player is in the world", "name": "ComfortMagicBubbles.bubble.players", "contains": "Bjornita" },
+    { "do": "setConfig", "values": { "Staff of Shield - Other players/Default color": false, "Staff of Shield - Other players/Red": 0, "Staff of Shield - Other players/Green": 255, "Staff of Shield - Other players/Blue": 0 } },
+    { "do": "setConfig", "values": { "Staff of Shield - Yourself/Default color": false, "Staff of Shield - Yourself/Red": 255, "Staff of Shield - Yourself/Green": 255, "Staff of Shield - Yourself/Blue": 255 } },
+    { "do": "hook", "label": "her bubble appears", "name": "ComfortMagicBubbles.bubble.spawnReplica", "args": { "who": "Bjornita", "effect": "Staff_shield" }, "expect": "spawned" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "label": "her new row starts with Default color ON: the game colour (red), not the Other players colour", "name": "ComfortMagicBubbles.bubble.replicaLook", "args": {}, "contains": "#FF0000" },
+    { "do": "setConfig", "values": { "Staff of Shield - Player: Bjornita/Default color": false } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "label": "Default color OFF: her row was seeded with the Other players colour (green), applied live", "name": "ComfortMagicBubbles.bubble.replicaLook", "args": {}, "contains": "#00FF00" },
+    { "do": "setConfig", "values": { "Staff of Shield - Player: Bjornita/Red": 0, "Staff of Shield - Player: Bjornita/Green": 0, "Staff of Shield - Player: Bjornita/Blue": 255 } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "label": "the picked colour on her row applies live", "name": "ComfortMagicBubbles.bubble.replicaLook", "args": {}, "contains": "#0000FF" },
+    { "use": "x", "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
+    { "do": "use", "block": "expectColour", "args": { "effect": "Staff_shield", "who": "me", "hex": "#FFFFFF" } },
+    { "do": "use", "block": "shot" }
+  ],
+  "timeout": 120
+}
