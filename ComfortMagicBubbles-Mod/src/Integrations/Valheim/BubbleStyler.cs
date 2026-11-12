@@ -23,30 +23,64 @@ internal static class BubbleStyler
     {
         var character = effect.m_character;
         var instances = Instances(effect);
-        if (!Running || character == null || instances == null) return 0;
         var styled = 0;
-        foreach (var bubble in instances)
-            if (bubble != null && Style(bubble, character)) styled++;
+        if (Running && character != null && instances != null)
+        {
+            foreach (var bubble in instances)
+            {
+                if (bubble != null && Style(bubble, character))
+                {
+                    styled++;
+                }
+            }
+        }
+
+        // Runs for every status effect that starts on this client: the line is only built while the debug log is on.
+        if (ModLog.DebugOn)
+        {
+            ModLog.Verbose($"BubbleStyler: start effects of '{effect.name}' on {(character != null ? character.name : "nobody")}: " +
+                $"{(instances != null ? instances.Length : 0)} instance(s), {styled} bubble(s) styled, feature running {Running}");
+        }
+
         return styled;
     }
 
     /// <summary>Styles a bubble once its wearer is known. Expected outcome: true when the bubble is a known kind and was styled.</summary>
     internal static bool Style(GameObject bubble, Character wearer)
     {
-        if (!BubbleRules.TryGetKind(bubble.name, out var kind) || bubble.GetComponent<StyledBubble>() != null) return false;
-        var styled = bubble.AddComponent<StyledBubble>();
-        if (styled.Initialise(kind, wearer)) return styled.Apply();
-        Object.Destroy(styled);
-        return false;
+        var applied = false;
+        if (BubbleRules.TryGetKind(bubble.name, out var kind) && bubble.GetComponent<StyledBubble>() == null)
+        {
+            var styled = bubble.AddComponent<StyledBubble>();
+            var initialised = styled.Initialise(kind, wearer);
+            if (!initialised)
+            {
+                Object.Destroy(styled);
+            }
+
+            applied = initialised && styled.Apply();
+            ModLog.Verbose($"BubbleStyler: '{bubble.name}' ({kind}) worn by {(wearer != null ? wearer.name : "nobody")}: initialised {initialised}, styled {applied}");
+        }
+
+        return applied;
     }
 
-    /// <summary>A bubble the world created from a synced object: waits (a few seconds at most) for its wearer, then styles it.</summary>
+    /// <summary>
+    /// A bubble the world created from a synced object: waits (a few seconds at most) for its wearer, then styles it.
+    /// Expected outcome: true when a wearer search was started on the bubble.
+    /// </summary>
     internal static bool WatchReplicated(GameObject bubble)
     {
-        if (!Running || bubble == null || !BubbleRules.TryGetKind(bubble.name, out _)) return false;
-        if (bubble.GetComponent<StyledBubble>() != null || bubble.GetComponent<ReplicatedBubbleWatcher>() != null) return false;
-        bubble.AddComponent<ReplicatedBubbleWatcher>().Begin(WearerSearchSeconds);
-        return true;
+        // Runs for every object the world creates: the cheap checks come first and nothing is logged for objects that are no bubble.
+        var watch = Running && bubble != null && BubbleRules.TryGetKind(bubble.name, out _)
+            && bubble.GetComponent<StyledBubble>() == null && bubble.GetComponent<ReplicatedBubbleWatcher>() == null;
+        if (watch)
+        {
+            bubble.AddComponent<ReplicatedBubbleWatcher>().Begin(WearerSearchSeconds);
+            ModLog.Verbose($"BubbleStyler: synced bubble '{bubble.name}' at {bubble.transform.position} - looking for its wearer for up to {WearerSearchSeconds:0.#} s");
+        }
+
+        return watch && bubble.GetComponent<ReplicatedBubbleWatcher>() != null;
     }
 
     static bool Running => BubblesFeature.Instance != null && BubblesFeature.Instance.Running;

@@ -1,4 +1,5 @@
 using BepInEx.Configuration;
+using KydlCore.Common;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 
 namespace ComfortMagicBubbles.Configuration;
@@ -33,11 +34,16 @@ internal sealed class BubbleRowEntries
     /// <summary>Sets the picked colour from "#RRGGBB" (the hub's colour editor). Expected outcome: true when the text was a colour.</summary>
     internal bool SetHex(string hex)
     {
-        if (!BubbleRgb.TryParseHex(hex, out var rgb)) return false;
-        Red.Value = rgb.R;
-        Green.Value = rgb.G;
-        Blue.Value = rgb.B;
-        return true;
+        var parsed = BubbleRgb.TryParseHex(hex, out var rgb);
+        if (parsed)
+        {
+            Red.Value = rgb.R;
+            Green.Value = rgb.G;
+            Blue.Value = rgb.B;
+        }
+
+        ModLog.Verbose($"BubbleRowEntries: SetHex('{hex}') in [{Red.Definition.Section}] - {(parsed ? "set, row is now " + Hex : "not a #RRGGBB colour, row left at " + Hex)}");
+        return parsed && Hex == rgb.ToHex();
     }
 
     /// <summary>The row as the domain sees it.</summary>

@@ -36,20 +36,27 @@ internal sealed class BubbleColorBook
     /// </summary>
     internal bool EnsurePlayer(string name)
     {
-        if (string.IsNullOrWhiteSpace(name) || _players.ContainsKey(name)) return false;
-        var seed = new BubbleColorChoice(true, _rows[BubbleTarget.OtherPlayer].Color);
-        _players[name] = seed;
-        _playerOrder.Add(name);
-        return true;
+        var isNew = !string.IsNullOrWhiteSpace(name) && !_players.ContainsKey(name);
+        if (isNew)
+        {
+            _players[name] = new BubbleColorChoice(true, _rows[BubbleTarget.OtherPlayer].Color);
+            _playerOrder.Add(name);
+        }
+
+        return isNew && _players.ContainsKey(name);
     }
 
     /// <summary>Sets a player's row (adds it when unknown). Expected outcome: true when the row now holds the given choice.</summary>
     internal bool SetPlayer(string name, BubbleColorChoice choice)
     {
-        if (string.IsNullOrWhiteSpace(name)) return false;
-        EnsurePlayer(name);
-        _players[name] = choice;
-        return _players[name].Color.Equals(choice.Color) && _players[name].UseGameColor == choice.UseGameColor;
+        var named = !string.IsNullOrWhiteSpace(name);
+        if (named)
+        {
+            EnsurePlayer(name);
+            _players[name] = choice;
+        }
+
+        return named && _players[name].Color.Equals(choice.Color) && _players[name].UseGameColor == choice.UseGameColor;
     }
 
     /// <summary>The row of a known player; for an unknown or blank name the "Other players" default.</summary>
