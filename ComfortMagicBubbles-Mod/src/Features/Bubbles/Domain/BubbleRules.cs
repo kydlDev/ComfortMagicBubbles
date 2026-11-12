@@ -12,13 +12,17 @@ internal static class BubbleRules
         kind = BubbleKind.StaffShield;
         var name = prefabName?.Trim();
         if (name != null && name.EndsWith(CloneSuffix)) name = name.Substring(0, name.Length - CloneSuffix.Length);
-        switch (name)
+        var known = name == StaffShieldPrefab || name == FrostOrbsPrefab || name == GoblinShieldPrefab;
+        if (name == FrostOrbsPrefab)
         {
-            case StaffShieldPrefab: kind = BubbleKind.StaffShield; return true;
-            case FrostOrbsPrefab: kind = BubbleKind.FrostOrbs; return true;
-            case GoblinShieldPrefab: kind = BubbleKind.GoblinShield; return true;
-            default: return false;
+            kind = BubbleKind.FrostOrbs;
         }
+        else if (name == GoblinShieldPrefab)
+        {
+            kind = BubbleKind.GoblinShield;
+        }
+
+        return known;
     }
 
     /// <summary>Who wears the bubble: the local player, another player, a tamed animal, or any other creature (e.g. a goblin shaman's allies).</summary>

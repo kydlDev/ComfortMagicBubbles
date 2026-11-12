@@ -51,10 +51,14 @@ internal sealed class BubbleColorSettings
     /// </summary>
     internal bool EnsurePlayer(BubbleKind kind, string playerName)
     {
-        if (!_books.TryGetValue(kind, out var book) || !book.EnsurePlayer(playerName)) return false;
-        BindPlayerRow(kind, playerName, book.GetPlayer(playerName));
-        ModLog.Decision("bubble player row", "added", $"{kind}, player '{playerName}', seeded from the Other players row");
-        return true;
+        var added = _books.TryGetValue(kind, out var book) && book.EnsurePlayer(playerName);
+        if (added)
+        {
+            BindPlayerRow(kind, playerName, book.GetPlayer(playerName));
+            ModLog.Decision("bubble player row", "added", $"{kind}, player '{playerName}', seeded from the Other players row");
+        }
+
+        return added && _players.ContainsKey(PlayerKey(kind, playerName));
     }
 
     /// <summary>The colour rows of a kind for the hub: the fixed targets, then every known player. Expected outcome: label + entries per row.</summary>
@@ -65,7 +69,7 @@ internal sealed class BubbleColorSettings
         foreach (var target in TargetsOf(kind))
             if (_rows[kind].TryGetValue(target, out var fixedRow)) rows.Add(new KeyValuePair<string, BubbleRowEntries>(TargetLabel(target), fixedRow));
         foreach (var name in book.PlayerNames)
-            if (_players.TryGetValue($"{kind}|{name}", out var playerRow)) rows.Add(new KeyValuePair<string, BubbleRowEntries>("Player: " + name, playerRow));
+            if (_players.TryGetValue(PlayerKey(kind, name), out var playerRow)) rows.Add(new KeyValuePair<string, BubbleRowEntries>("Player: " + name, playerRow));
         return rows;
     }
 
@@ -76,6 +80,9 @@ internal sealed class BubbleColorSettings
         yield return BubbleTarget.Tame;
         if (kind == BubbleKind.GoblinShield) yield return BubbleTarget.Creature;
     }
+
+    /// <summary>The key of a player's row: rows are per bubble kind AND player.</summary>
+    static string PlayerKey(BubbleKind kind, string playerName) => $"{kind}|{playerName}";
 
     static string KindLabel(BubbleKind kind) => BubbleLabels.Kind(kind);
 
@@ -103,7 +110,7 @@ internal sealed class BubbleColorSettings
     {
         var what = $"player {playerName} ({KindLabel(kind)} bubble)";
         var row = new BubbleRowEntries(_config, $"{KindLabel(kind)}{PlayerPrefix}{SafeName(playerName)}", what, seed);
-        _players[$"{kind}|{playerName}"] = row;
+        _players[PlayerKey(kind, playerName)] = row;
         _books[kind].SetPlayer(playerName, row.Read());
         Watch(row, () => _books[kind].SetPlayer(playerName, row.Read()));
     }
@@ -137,10 +144,18 @@ internal sealed class BubbleColorSettings
         }
         catch (IOException e)
         {
-            ModLog.Warn($"BubbleColorSettings: could not read the saved player rows from the config file - {e.Message}");
+            ModLog.Warn($"BubbleColorSettings: reading the section headers of '{Path.GetFileName(_config.ConfigFilePath)}' failed - {e.GetType().FullName}: {e.Message}. " +
+                $"Player rows of earlier sessions are not restored now ({sections.Count} header(s) read); a player's row comes back when the player is seen again.");
         }
+        catch (UnauthorizedAccessException e)
+        {
+            ModLog.Warn($"BubbleColorSettings: no read access to '{Path.GetFileName(_config.ConfigFilePath)}' - {e.GetType().FullName}: {e.Message}. " +
+                "Player rows of earlier sessions are not restored now; check that the config file is not read-protected.");
+        }
+
         return sections;
     }
+
     /// <summary>Raised after a colour row changed AND the colour book took the new value (so a restyle sees the new colour).</summary>
     internal event Action Changed;
 

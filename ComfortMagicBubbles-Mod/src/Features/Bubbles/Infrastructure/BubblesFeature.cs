@@ -88,7 +88,9 @@ internal sealed class BubblesFeature : IFeature
         }
         catch (System.Exception ex)
         {
-            ModLog.Error($"BubblesFeature: restyling the bubbles failed - {ex}");
+            // Last resort: no exception type is known to happen here yet. The first type that shows up in a log gets its own catch above this one.
+            ModLog.Error($"BubblesFeature: restyling the bubbles on screen after a settings change failed - {ex.GetType().FullName}: {ex.Message}. " +
+                $"Bubbles already on screen keep their previous look; new bubbles get the new settings. {ex.StackTrace}");
         }
     }
 

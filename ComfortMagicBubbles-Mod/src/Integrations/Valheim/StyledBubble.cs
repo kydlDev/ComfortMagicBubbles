@@ -40,10 +40,31 @@ internal sealed class StyledBubble : MonoBehaviour
         var meshRenderer = sphere != null ? sphere.GetComponent<MeshRenderer>() : null;
         if (meshRenderer == null)
         {
-            ModLog.Warn($"StyledBubble: '{name}' has no '{SphereName}' MeshRenderer - the game changed the bubble prefab?");
-            return false;
+            ModLog.Warn($"StyledBubble: '{name}' has no '{SphereName}' MeshRenderer - the game changed the bubble prefab? The bubble is left as the game made it.");
+        }
+        else
+        {
+            ReadGameValues(meshRenderer);
         }
 
+        return meshRenderer != null && _material != null;
+    }
+
+    /// <summary>Applies the current settings to this bubble. Expected outcome: true when the material holds the configured opacity afterwards.</summary>
+    internal bool Apply()
+    {
+        var ready = _material != null && _wearer != null;
+        if (!ready)
+        {
+            ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) not restyled - material {(_material != null ? "ok" : "gone")}, wearer {(_wearer != null ? "ok" : "gone")}");
+        }
+
+        return ready && Paint();
+    }
+
+    /// <summary>Remembers what the game set, once: restoring and opacity scaling both start from these values.</summary>
+    void ReadGameValues(MeshRenderer meshRenderer)
+    {
         _material = meshRenderer.material;
         _gameColor = _material.HasProperty(ColorId) ? _material.GetColor(ColorId) : Color.white;
         _gameTint = _material.HasProperty(TintId) ? _material.GetColor(TintId) : Color.white;
@@ -51,15 +72,14 @@ internal sealed class StyledBubble : MonoBehaviour
         _lights = GetComponentsInChildren<Light>(true);
         _gameLightColors = new Color[_lights.Length];
         for (var i = 0; i < _lights.Length; i++) _gameLightColors[i] = _lights[i].color;
-        ModLog.Verbose($"StyledBubble: '{name}' ({kind}) material '{_material.name}' shader '{_material.shader.name}', game colour {_gameColor}, tint {_gameTint}, refraction {_gameRefraction}");
-        return true;
+        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) material '{_material.name}' shader '{_material.shader.name}', game colour {_gameColor}, tint {_gameTint}, " +
+            $"refraction {_gameRefraction}, {_lights.Length} light(s)");
     }
 
-    /// <summary>Applies the current settings to this bubble. Expected outcome: true when the material was written.</summary>
-    internal bool Apply()
+    /// <summary>Writes look and colour into the material and the lights. Expected outcome: true when the bubble colour carries the configured opacity.</summary>
+    bool Paint()
     {
         var feature = BubblesFeature.Instance;
-        if (_material == null || _wearer == null) return false;
         var running = feature != null && feature.Running;
         var look = running ? feature.LookOf(_kind) : BubbleLook.Game;
         var choice = running ? feature.Choose(_kind, Target(out var playerName), playerName) : BubbleColorChoice.GameDefault;
@@ -72,7 +92,7 @@ internal sealed class StyledBubble : MonoBehaviour
         for (var i = 0; i < _lights.Length; i++)
             if (_lights[i] != null) _lights[i].color = recolour ? rgb : _gameLightColors[i];
         ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {look.OpacityPercent}%, distortion-free {look.DistortionFree}, colour {(recolour ? choice.Color.ToHex() : "game")}");
-        return true;
+        return !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, look.ScaleAlpha(_gameColor.a));
     }
 
     /// <summary>Re-applies the settings to every bubble on screen.</summary>

@@ -7,6 +7,7 @@ namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
 {
     internal const int Min = 0, Max = 255;
+    const int HexDigits = 6;
     internal static readonly BubbleRgb White = new BubbleRgb(Max, Max, Max);
 
     internal int R { get; }
@@ -25,10 +26,15 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
     {
         color = White;
         var digits = text?.Trim().TrimStart('#');
-        if (digits == null || digits.Length != 6) return false;
-        if (!int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var value)) return false;
-        color = new BubbleRgb((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
-        return true;
+        var value = 0;
+        var parsed = digits != null && digits.Length == HexDigits
+            && int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out value);
+        if (parsed)
+        {
+            color = new BubbleRgb((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
+        }
+
+        return parsed;
     }
 
     /// <summary>The colour as "#RRGGBB" (upper case).</summary>
