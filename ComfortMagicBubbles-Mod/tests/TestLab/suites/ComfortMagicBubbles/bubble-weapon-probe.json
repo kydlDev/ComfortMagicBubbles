@@ -1,0 +1,9 @@
+{
+  "name": "bubble-weapon-probe",
+  "description": "Records in the log how every bow and staff attack is set up in the game data (attack type, bow draw, draw / charge animation): which weapons the Aiming rule covers; passes while the game still lists them",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.weaponAttacks", "args": { "prefixes": "Bow,Staff,Crossbow" }, "contains": "Staff" }
+  ],
+  "timeout": 30
+}

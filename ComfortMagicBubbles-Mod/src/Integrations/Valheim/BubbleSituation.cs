@@ -58,8 +58,8 @@ internal static class BubbleSituation
         _hasPlayer = player != null;
         _indoors = _hasPlayer && player.InInterior();
         _centre = _hasPlayer ? player.transform.position : Vector3.zero;
-        _riding = _hasPlayer && player.IsRiding();
-        _mount = _riding && player.GetDoodadController() is Sadle saddle ? saddle.GetCharacter() : null;
+        _mount = _hasPlayer ? MountOf(player) : null;
+        _riding = _mount != null;
         _aiming = _hasPlayer && player.IsDrawingBow();
         _building = _hasPlayer && player.InPlaceMode();
         _night = EnvMan.instance != null && EnvMan.IsNight();
@@ -85,6 +85,20 @@ internal static class BubbleSituation
             _lastIndoors = _indoors;
             _lastFlags = flags;
         }
+    }
+
+    /// <summary>
+    /// The creature the player rides, or null. The game's own saddle (Sadle) and the saddle of another mod (e.g. SteveTheTroll's TrollSaddle, which is NOT a Sadle,
+    /// so Player.IsRiding is false for it) are both found the same way: the active doodad controller sits on the mount (or on a child of it). Ships and chairs have no Character above them.
+    /// </summary>
+    static Character MountOf(Player player)
+    {
+        var controller = player.GetDoodadController();
+        if (controller == null || !controller.IsValid()) return null;
+        if (controller is Sadle saddle) return saddle.GetCharacter();
+        var component = controller as Component;
+        var mount = component != null ? component.GetComponentInParent<Character>() : null;
+        return mount != player ? mount : null;
     }
 
     /// <summary>Riding / aiming / building / night as text (built only when one of them changed).</summary>

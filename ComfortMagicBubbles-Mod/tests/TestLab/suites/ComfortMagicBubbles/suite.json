@@ -147,6 +147,8 @@
                   "bubble-hub-view",
                   "bubble-shader-probe",
                   "bubble-reflection",
+                  "bubble-weapon-probe",
+                  "bubble-mounted",
                   "meta-two-is-no-crowd"
               ]
 }

@@ -310,6 +310,34 @@ internal static class BubbleTestHooks
         return "ok";
     }
 
+    /// How a weapon's attacks are set up in the game data: for every item prefab whose name starts with a given prefix (comma list, e.g. "Staff,Bow")
+    /// primary and secondary attack as "type/bowDraw/drawState/chargeBool/reload". Tells which weapons the Aiming rule (IsDrawingBow = bowDraw) covers.
+    /// Expected outcome: one entry per matching item.
+    [TestHook("ComfortMagicBubbles.bubble.weaponAttacks")]
+    static string WeaponAttacks(string prefixes)
+    {
+        if (ObjectDB.instance == null) return Reason("no ObjectDB");
+        var wanted = prefixes.Split(',');
+        var list = new List<string>();
+        foreach (var prefab in ObjectDB.instance.m_items)
+        {
+            if (prefab == null) continue;
+            var starts = false;
+            foreach (var prefix in wanted) starts |= prefab.name.StartsWith(prefix, StringComparison.Ordinal);
+            var drop = starts ? prefab.GetComponent<ItemDrop>() : null;
+            if (drop == null) continue;
+            var shared = drop.m_itemData.m_shared;
+            list.Add($"{prefab.name} [{shared.m_itemType}] 1st {Describe(shared.m_attack)} 2nd {Describe(shared.m_secondaryAttack)}");
+        }
+
+        var text = string.Join(" | ", list);
+        ModLog.Info($"BubbleTestHooks: weapon attacks: {text}");
+        return list.Count > 0 ? text : Reason($"no item starts with '{prefixes}'");
+    }
+
+    static string Describe(Attack attack) =>
+        attack == null ? "-" : $"{attack.m_attackType}/{attack.m_bowDraw}/{attack.m_drawAnimationState}/{attack.m_chargeAnimationBool}/{attack.m_requiresReload}";
+
     /// Lists the shader properties of a bubble's sphere material with their current values (name:type=value, comma separated) - what can be tuned
     /// beside colour and refraction (e.g. a reflection / specular / fresnel term). Expected outcome: a non-empty list.
     [TestHook("ComfortMagicBubbles.bubble.shaderProps")]
