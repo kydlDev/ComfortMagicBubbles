@@ -89,5 +89,13 @@ namespace ComfortMagicBubbles.Tests.Unit
             Assert.That(book.SetPlayer("Player2", new BubbleColorChoice(false, Red)), Is.True);
             Assert.That(book.SetPlayer(" ", new BubbleColorChoice(false, Red)), Is.False);
         }
+
+        [Test]
+        public void SetPlayer_UnknownPlayer_IsListed()
+        {
+            var book = new BubbleColorBook();
+            book.SetPlayer("Player3", new BubbleColorChoice(false, Blue));
+            Assert.That(book.PlayerNames, Is.EqualTo(new[] { "Player3" }));
+        }
     }
 }

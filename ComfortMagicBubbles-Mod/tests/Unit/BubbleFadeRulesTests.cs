@@ -293,4 +293,16 @@ public class BubbleFadeRulesTests
             Assert.That(new BubbleLook(100, false).WithFade(new BubbleFade(0.99f, 1f)).IsGameOpacity, Is.False);
         });
     }
+
+    [Test]
+    public void Causes_CrowdAlone_IsNamed()
+    {
+        var facts = Quiet();
+        facts.InCrowdArea = true;
+        facts.BubbledCharactersNearby = Defaults().CrowdCount;
+        Assert.That(BubbleFadeRules.Causes(Defaults(), facts), Is.EqualTo(BubbleFadeCauses.Crowd));
+    }
+
+    [Test]
+    public void Step_NoBlendTime_NoTimePassed_JumpsToTarget() => Assert.That(BubbleFadeRules.Step(0.2f, 0.8f, 0f, 0f), Is.EqualTo(0.8f));
 }

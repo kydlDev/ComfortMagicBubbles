@@ -78,5 +78,34 @@ namespace ComfortMagicBubbles.Tests.Unit
         {
             Assert.That(new BubbleRgb(1, 171, 255).ToHex(), Is.EqualTo("#01ABFF"));
         }
+
+        [TestCase(" vfx_FrostOrbs")]
+        [TestCase("vfx_FrostOrbs(Clone) ")]
+        public void TryGetKind_WhiteSpaceOnOneSide_IsTrimmed(string name)
+        {
+            Assert.That(BubbleRules.TryGetKind(name, out var kind), Is.True);
+            Assert.That(kind, Is.EqualTo(BubbleKind.FrostOrbs));
+        }
+
+        [Test]
+        public void Rgb_EachChannelCountsForEquality()
+        {
+            var colour = new BubbleRgb(10, 20, 30);
+            Assert.That(colour.Equals(new BubbleRgb(10, 20, 30)), Is.True);
+            Assert.That(colour.Equals((object)new BubbleRgb(10, 20, 30)), Is.True);
+            Assert.That(colour.Equals(new BubbleRgb(11, 20, 30)), Is.False, "red differs");
+            Assert.That(colour.Equals(new BubbleRgb(10, 21, 30)), Is.False, "green differs");
+            Assert.That(colour.Equals(new BubbleRgb(10, 20, 31)), Is.False, "blue differs");
+            Assert.That(colour.Equals("#0A141E"), Is.False);
+        }
+
+        [Test]
+        public void Rgb_EachChannelChangesTheHash()
+        {
+            var hash = new BubbleRgb(10, 20, 30).GetHashCode();
+            Assert.That(new BubbleRgb(10, 20, 30).GetHashCode(), Is.EqualTo(hash));
+            Assert.That(new[] { new BubbleRgb(11, 20, 30).GetHashCode(), new BubbleRgb(10, 21, 30).GetHashCode(), new BubbleRgb(10, 20, 31).GetHashCode() },
+                Has.None.EqualTo(hash));
+        }
     }
 }
