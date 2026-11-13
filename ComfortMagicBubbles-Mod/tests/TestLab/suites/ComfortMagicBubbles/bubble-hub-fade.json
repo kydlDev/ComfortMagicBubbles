@@ -21,7 +21,9 @@
     { "do": "hook", "label": "the functionality switched off in the hub", "name": "ComfortMagicBubbles.bubble.hubSetFade", "args": { "rule": "Auto-fade", "action": "off", "value": 0 }, "expect": "ok" },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(hub: auto-fade off altogether)", "settle": 0.8 } },
     { "do": "hook", "label": "the hub shows the switch off", "name": "ComfortMagicBubbles.bubble.hubFade", "args": { "rule": "Auto-fade" }, "expect": "false/-" },
-    { "do": "hook", "label": "the player is back on the ground", "name": "ComfortMagicBubbles.bubble.indoors", "args": { "inside": false }, "expect": "outdoors" }
+    { "do": "hook", "label": "the player is back on the ground", "name": "ComfortMagicBubbles.bubble.indoors", "args": { "inside": false }, "expect": "outdoors" },
+    { "do": "hook", "label": "restore: the functionality switched on again in the hub (a hub change is not reset between tests; the Mounted / Aiming tests after this one need auto-fade on)", "name": "ComfortMagicBubbles.bubble.hubSetFade", "args": { "rule": "Auto-fade", "action": "on", "value": 0 }, "expect": "ok" },
+    { "do": "hook", "label": "the hub shows the switch on again", "name": "ComfortMagicBubbles.bubble.hubFade", "args": { "rule": "Auto-fade" }, "expect": "true/-" }
   ],
   "timeout": 90
 }
