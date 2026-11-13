@@ -23,6 +23,19 @@ internal static class BubbleSituation
     static int _lastCrowd;
     static bool _lastIndoors;
     static bool _riding, _aiming, _building, _night;
+
+    static readonly HarmonyLib.AccessTools.FieldRef<Player, bool> AttackHold =
+        HarmonyLib.AccessTools.FieldRefAccess<Player, bool>("m_attackHold");
+
+    /// Aiming = drawing a bow, or holding the attack button through a staff attack (the game has no draw flag for staffs:
+    /// measured 2026-11-13, a held GreenRoots reads inAttack + attackHold for as long as the button is down).
+    static bool IsAiming(Player player)
+    {
+        if (player.IsDrawingBow()) return true;
+        if (!AttackHold(player) || !player.InAttack()) return false;
+        var skill = player.GetCurrentWeapon()?.m_shared.m_skillType;
+        return skill == Skills.SkillType.ElementalMagic || skill == Skills.SkillType.BloodMagic;
+    }
     static Character _mount;
     static int _lastFlags;
 
@@ -60,7 +73,7 @@ internal static class BubbleSituation
         _centre = _hasPlayer ? player.transform.position : Vector3.zero;
         _mount = _hasPlayer ? MountOf(player) : null;
         _riding = _mount != null;
-        _aiming = _hasPlayer && player.IsDrawingBow();
+        _aiming = _hasPlayer && IsAiming(player);
         _building = _hasPlayer && player.InPlaceMode();
         _night = EnvMan.instance != null && EnvMan.IsNight();
         _radius = settings.CrowdRadiusMetres;

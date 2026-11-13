@@ -1,0 +1,31 @@
+{
+  "name": "bubble-aiming",
+  "description": "D-026 auto-fade, Aiming rule in game: holding the attack key with a bow (draw) and with a staff (StaffGreenRoots, channelled) dims the own bubble to 30 %; releasing brings it back; the rule switch applies live. The lab holds the key through the bubble.holdAttack hook.",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear the arena" },
+    { "do": "setConfig", "values": { "Auto-fade/Aiming - Enabled": true, "Auto-fade/Aiming - Fade to": 30 } },
+    { "do": "give", "prefab": "ArrowWood", "count": 40, "equip": true },
+    { "do": "give", "prefab": "BowFineWood", "count": 1, "equip": true },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(bow in hand, not drawn: the game's own 52 %)", "settle": 0.8 } },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.holdAttack", "args": { "on": true }, "expect": "hold on" },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(bow drawn: fade to 30 %)", "settle": 1.2 } },
+    { "do": "setConfig", "values": { "Auto-fade/Aiming - Enabled": false } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Aiming rule off, bow still drawn)", "settle": 0.8 } },
+    { "do": "setConfig", "values": { "Auto-fade/Aiming - Enabled": true } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(rule on again)", "settle": 0.8 } },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.holdAttack", "args": { "on": false }, "expect": "hold off" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(bow released: the bubble is back)", "settle": 2.0 } },
+    { "do": "give", "prefab": "StaffGreenRoots", "count": 1, "equip": true },
+    { "do": "wait", "seconds": 1.5 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.holdAttack", "args": { "on": true }, "expect": "hold on" },
+    { "do": "pressKey", "button": "Attack", "frames": 3 },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(staff attack held: fade to 30 %)", "settle": 1.2 } },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.holdAttack", "args": { "on": false }, "expect": "hold off" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(staff attack released: the bubble is back)", "settle": 2.5 } }
+  ],
+  "timeout": 120
+}
