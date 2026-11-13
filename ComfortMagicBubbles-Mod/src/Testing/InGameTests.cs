@@ -39,7 +39,7 @@ namespace ComfortMagicBubbles.Testing
             return loaded ? "PASS: " + KydlCore.Bootstrap.Plugin.ModGuid + " is loaded" : "FAIL: " + KydlCore.Bootstrap.Plugin.ModGuid + " is not loaded (this mod requires it)";
         }
 
-        /// The local player exists once a world is loaded (example of a World_ test; replace with the mod's own checks).
+        /// The local player exists once a world is loaded.
         static string World_PlayerPresent()
         {
             var p = Player.m_localPlayer;
