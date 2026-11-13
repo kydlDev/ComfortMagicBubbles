@@ -184,6 +184,19 @@ internal static class BubbleTestHooks
         return material.GetFloat("_RefractionIntensity").ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
     }
 
+    /// The sphere's reflection as "metallic/glossiness" with two decimals (the game's Staff of Shield values are 1.00/0.80), or "no reflection"
+    /// when the material has neither property.
+    [TestHook("ComfortMagicBubbles.bubble.reflection")]
+    static string Reflection(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        if (sphere == null) return problem;
+        var material = sphere.sharedMaterial;
+        if (material == null || !material.HasProperty("_Metallic") || !material.HasProperty("_Glossiness")) return "no reflection";
+        var culture = System.Globalization.CultureInfo.InvariantCulture;
+        return material.GetFloat("_Metallic").ToString("0.00", culture) + "/" + material.GetFloat("_Glossiness").ToString("0.00", culture);
+    }
+
     static readonly Dictionary<string, string> PrefabOf = new Dictionary<string, string>
     {
         ["Staff_shield"] = "vfx_StaffShield", ["Staff_FrostOrbs"] = "vfx_FrostOrbs", ["GoblinShaman_shield"] = "vfx_GoblinShield",
@@ -295,6 +308,57 @@ internal static class BubbleTestHooks
         if (action == "fadeTo") found.OnFadeTo((int)value);
         else found.OnOn(action == "on");
         return "ok";
+    }
+
+    /// Lists the shader properties of a bubble's sphere material with their current values (name:type=value, comma separated) - what can be tuned
+    /// beside colour and refraction (e.g. a reflection / specular / fresnel term). Expected outcome: a non-empty list.
+    [TestHook("ComfortMagicBubbles.bubble.shaderProps")]
+    static string ShaderProps(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        if (sphere == null) return problem;
+        var material = sphere.sharedMaterial;
+        var shader = material.shader;
+        var list = new List<string>();
+        for (var i = 0; i < shader.GetPropertyCount(); i++)
+        {
+            var name = shader.GetPropertyName(i);
+            var type = shader.GetPropertyType(i);
+            string value;
+            switch (type)
+            {
+                case UnityEngine.Rendering.ShaderPropertyType.Color: value = material.GetColor(name).ToString(); break;
+                case UnityEngine.Rendering.ShaderPropertyType.Float:
+                case UnityEngine.Rendering.ShaderPropertyType.Range: value = material.GetFloat(name).ToString("0.###"); break;
+                case UnityEngine.Rendering.ShaderPropertyType.Vector: value = material.GetVector(name).ToString(); break;
+                default: value = material.GetTexture(name) != null ? material.GetTexture(name).name : "none"; break;
+            }
+
+            list.Add($"{name}:{type}={value}");
+        }
+
+        var text = $"shader '{shader.name}' (queue {material.renderQueue}), keywords [{string.Join(" ", material.shaderKeywords)}]: {string.Join(", ", list)}";
+        ModLog.Info($"BubbleTestHooks: {text}");
+        return text;
+    }
+
+    /// Scrolls every scroll view of the open hub to the given offset in pixels (for a screenshot of the lower part of a long tab).
+    /// Expected outcome: "scrolled N view(s)" with N >= 1 while the hub is open.
+    [TestHook("ComfortMagicBubbles.bubble.hubScroll")]
+    static string HubScroll(float y)
+    {
+        var count = 0;
+        foreach (var document in UnityEngine.Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None))
+        {
+            if (document.rootVisualElement == null) continue;
+            UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.ScrollView>(document.rootVisualElement).ForEach(view =>
+            {
+                view.scrollOffset = new Vector2(0f, y);
+                count++;
+            });
+        }
+
+        return $"scrolled {count} view(s)";
     }
 
     static Ui.AutoFadePage HubFadePage()

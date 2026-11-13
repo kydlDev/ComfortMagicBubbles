@@ -260,6 +260,25 @@ public class BubbleFadeRulesTests
         Assert.That(BubbleFadeRules.Causes(settings, facts), Is.EqualTo(BubbleFadeCauses.None));
     }
 
+    [TestCase(100, 1f, 1f)]
+    [TestCase(50, 1f, 0.5f)]
+    [TestCase(50, 0.8f, 0.4f)]
+    [TestCase(0, 1f, 0f)]
+    [TestCase(150, 1f, 1f)]
+    [TestCase(-20, 1f, 0f)]
+    public void Reflection_ScalesTheGamesValue_AndIsClamped(int percent, float gameValue, float expected) =>
+        Assert.That(new BubbleLook(100, false, percent).ScaleReflection(gameValue), Is.EqualTo(expected).Within(Tolerance));
+
+    [Test]
+    public void Reflection_DefaultIsTheGamesOwn_AndSurvivesTheFade()
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(BubbleLook.Game.ReflectionPercent, Is.EqualTo(100));
+            Assert.That(new BubbleLook(50, true, 30).WithFade(new BubbleFade(0.3f, 0.3f)).ReflectionPercent, Is.EqualTo(30), "the auto-fade does not touch the reflection");
+        });
+    }
+
     // The fade multiplies the configured look: opacity 50 % and a fade to 30 % leave 15 % of the game's alpha / light; Night dims the light further.
     [Test]
     public void Look_WithFade_ScalesAlphaAndLight()

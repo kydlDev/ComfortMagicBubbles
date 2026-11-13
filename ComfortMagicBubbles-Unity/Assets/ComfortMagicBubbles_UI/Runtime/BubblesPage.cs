@@ -27,13 +27,17 @@ namespace ComfortMagicBubbles.Ui
         internal string Title { get; }
         internal int Opacity { get; }
         internal bool DistortionFree { get; }
+        internal int Reflection { get; }
         internal Action<int> OnOpacity { get; }
         internal Action<bool> OnDistortionFree { get; }
+        internal Action<int> OnReflection { get; }
         internal IList<BubbleRowPage> Rows { get; }
 
-        internal BubbleKindPage(string title, int opacity, bool distortionFree, Action<int> onOpacity, Action<bool> onDistortionFree, IList<BubbleRowPage> rows)
+        internal BubbleKindPage(string title, int opacity, bool distortionFree, Action<int> onOpacity, Action<bool> onDistortionFree, IList<BubbleRowPage> rows,
+            int reflection = 100, Action<int> onReflection = null)
         {
-            Title = title; Opacity = opacity; DistortionFree = distortionFree;
+            Title = title; Opacity = opacity; DistortionFree = distortionFree; Reflection = reflection;
+            OnReflection = onReflection ?? (v => { });
             OnOpacity = onOpacity ?? (v => { });
             OnDistortionFree = onDistortionFree ?? (v => { });
             Rows = rows ?? new List<BubbleRowPage>();

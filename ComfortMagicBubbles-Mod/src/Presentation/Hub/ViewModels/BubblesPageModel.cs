@@ -20,14 +20,15 @@ namespace ComfortMagicBubbles.Presentation.Hub.ViewModels
             {
                 var opacity = feature.Looks.OpacityEntry(kind);
                 var distortion = feature.Looks.DistortionFreeEntry(kind);
-                if (opacity == null || distortion == null) continue;
+                var reflection = feature.Looks.ReflectionEntry(kind);
+                if (opacity == null || distortion == null || reflection == null) continue;
                 var rows = new List<BubbleRowPage>();
                 foreach (var pair in feature.Colors.RowsOf(kind))
                 {
                     var entries = pair.Value;
                     rows.Add(new BubbleRowPage(pair.Key, entries.UseGame.Value, entries.Hex, on => entries.UseGame.Value = on, hex => entries.SetHex(hex)));
                 }
-                kinds.Add(new BubbleKindPage(BubbleLabels.Kind(kind), opacity.Value, distortion.Value, v => opacity.Value = v, on => distortion.Value = on, rows));
+                kinds.Add(new BubbleKindPage(BubbleLabels.Kind(kind), opacity.Value, distortion.Value, v => opacity.Value = v, on => distortion.Value = on, rows, reflection.Value, v => reflection.Value = v));
             }
             return new BubblesPage(kinds, AutoFade(feature.Fade));
         }

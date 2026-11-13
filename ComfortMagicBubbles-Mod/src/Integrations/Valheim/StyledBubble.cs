@@ -21,13 +21,15 @@ internal sealed class StyledBubble : MonoBehaviour
     static readonly int ColorId = Shader.PropertyToID("_Color");
     static readonly int TintId = Shader.PropertyToID("_TintColor");
     static readonly int RefractionId = Shader.PropertyToID("_RefractionIntensity");
+    static readonly int MetallicId = Shader.PropertyToID("_Metallic");
+    static readonly int GlossinessId = Shader.PropertyToID("_Glossiness");
     static readonly HashSet<StyledBubble> Live = new HashSet<StyledBubble>();
 
     BubbleKind _kind;
     Character _wearer;
     Material _material;
     Color _gameColor, _gameTint;
-    float _gameRefraction;
+    float _gameRefraction, _gameMetallic, _gameGlossiness;
     BubbleLights _lights;
     BubbleSmoke _smoke;
 
@@ -100,10 +102,12 @@ internal sealed class StyledBubble : MonoBehaviour
         _gameColor = _material.HasProperty(ColorId) ? _material.GetColor(ColorId) : Color.white;
         _gameTint = _material.HasProperty(TintId) ? _material.GetColor(TintId) : Color.white;
         _gameRefraction = _material.HasProperty(RefractionId) ? _material.GetFloat(RefractionId) : 0f;
+        _gameMetallic = _material.HasProperty(MetallicId) ? _material.GetFloat(MetallicId) : 0f;
+        _gameGlossiness = _material.HasProperty(GlossinessId) ? _material.GetFloat(GlossinessId) : 0f;
         _lights = new BubbleLights(gameObject);
         _smoke = new BubbleSmoke(gameObject);
         ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) material '{_material.name}' shader '{_material.shader.name}', game colour {_gameColor}, tint {_gameTint}, " +
-            $"refraction {_gameRefraction}, {_lights.Count} light(s), {_smoke.Count} particle system(s)");
+            $"refraction {_gameRefraction}, metallic {_gameMetallic}, glossiness {_gameGlossiness}, {_lights.Count} light(s), {_smoke.Count} particle system(s)");
     }
 
     /// <summary>
@@ -126,7 +130,7 @@ internal sealed class StyledBubble : MonoBehaviour
         }
 
         var shown = Render();
-        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
+        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
             $"auto-fade {_fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
         return !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
     }
@@ -138,6 +142,8 @@ internal sealed class StyledBubble : MonoBehaviour
         Write(ColorId, _gameColor, shown);
         Write(TintId, _gameTint, shown);
         if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
+        if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, shown.ScaleReflection(_gameMetallic));
+        if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, shown.ScaleReflection(_gameGlossiness));
         _lights.Apply(_recolour, _colour, shown);
         _smoke.Apply(_recolour, _colour, shown);
         return shown;

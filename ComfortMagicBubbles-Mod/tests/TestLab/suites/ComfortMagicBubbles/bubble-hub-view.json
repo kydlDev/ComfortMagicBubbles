@@ -1,0 +1,22 @@
+{
+  "name": "bubble-hub-view",
+  "description": "D-019 hub block, the VIEW: the F6 Bubbles tab is drawn with its Auto-fade block (heading and a rule heading are on screen after scrolling down); screenshots of the top and of the Auto-fade part go to the session folder for a person to look at",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "label": "open the hub on the Bubbles tab", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.ComfortMagicBubbles", "tab": "bubbles" }, "expect": true },
+    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": true }, "timeout": 5 },
+    { "do": "wait", "seconds": 1 },
+    { "do": "check", "check": "uiVisible", "text": "Look - Staff of Shield", "label": "the Bubbles tab is drawn (first kind's look block)" },
+    { "do": "use", "block": "shot" },
+    { "do": "hook", "label": "scroll to the Auto-fade block", "name": "ComfortMagicBubbles.bubble.hubScroll", "args": { "y": 900 }, "contains": "scrolled" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "use", "block": "shot" },
+    { "do": "hook", "label": "scroll further", "name": "ComfortMagicBubbles.bubble.hubScroll", "args": { "y": 1800 }, "contains": "scrolled" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "use", "block": "shot" },
+    { "do": "hook", "name": "kc.hubClose" },
+    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": false }, "timeout": 5 }
+  ],
+  "timeout": 90
+}
