@@ -1,0 +1,378 @@
+﻿{
+    "name":  "rep03-bubble-pattern",
+    "description":  "D-028 patterns in game: choosing a pattern swaps the Staff of Shield\u0027s sphere to the pattern shader (embedded bundle) with the right pattern / density, the pattern\u0027s own colour or the player\u0027s colour row, the Opacity setting, Reflection and Distortion-free; the game\u0027s default brings the game\u0027s material back; every pattern of the list is checked.",
+    "asserts":  [
+                    {
+                        "check":  "noErrors",
+                        "source":  "ComfortMagicBubbles"
+                    }
+                ],
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.arena",
+                      "contains":  "arena at",
+                      "label":  "start on the arena spot"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.clearArea",
+                      "args":  {
+                                   "radius":  30
+                               },
+                      "contains":  "removed",
+                      "label":  "clear the arena"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "giveBubble",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               }
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "notContains":  "ComfortMagicBubbles/Pattern",
+                      "label":  "untouched: the game\u0027s own material"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "StardustBlue"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.5
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "shader ComfortMagicBubbles/Pattern pattern 0 density 1 strength 1 speed 1 reflection 0.5 distortion 0.1",
+                      "label":  "Stardust blue: pattern shader, authored values, the game\u0027s refraction and half reflection"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.colour",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "expect":  "#80BFFF",
+                      "label":  "Stardust blue keeps its own colour while \u0027Default color\u0027 is on"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "expectAlpha",
+                      "args":  {
+                                   "effect":  "Staff_shield",
+                                   "percent":  "100",
+                                   "why":  "(pattern at full opacity)",
+                                   "settle":  0.3
+                               }
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Opacity":  40
+                                 }
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "expectAlpha",
+                      "args":  {
+                                   "effect":  "Staff_shield",
+                                   "percent":  "40",
+                                   "why":  "(Opacity setting reaches the pattern)",
+                                   "settle":  0.5
+                               }
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Distortion-free":  true,
+                                     "Staff of Shield - Look/Reflection":  0
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.5
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "reflection 0 distortion 0",
+                      "label":  "Distortion-free and Reflection 0 reach the pattern"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Yourself/Default color":  false,
+                                     "Staff of Shield - Yourself/Red":  255,
+                                     "Staff of Shield - Yourself/Green":  0,
+                                     "Staff of Shield - Yourself/Blue":  0
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.5
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.colour",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "expect":  "#FF0000",
+                      "label":  "the player\u0027s colour row tints the pattern"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern strength":  150,
+                                     "Staff of Shield - Look/Pattern speed":  200,
+                                     "Staff of Shield - Look/Pattern density":  200
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.5
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "density 2 strength 1.5 speed 2",
+                      "label":  "density / strength / speed sliders reach the pattern"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "StardustGold"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.4
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "pattern 0 density 1.2",
+                      "label":  "Stardust gold: pattern 0, preset density 0.6 x 200 %"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "StardustViolet"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.4
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "pattern 1 density 4",
+                      "label":  "Stardust violet: dense mode, preset density 2 x 200 %"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "ClearSky"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.4
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "pattern 2 ",
+                      "label":  "Clear sky: the no-lines mode"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "Hex"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.4
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "pattern 3 ",
+                      "label":  "Hex"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "Cage"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.4
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "pattern 4 ",
+                      "label":  "Cage"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "Comb"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.4
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "pattern 5 ",
+                      "label":  "Comb"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "Outline"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.4
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "contains":  "pattern 6 ",
+                      "label":  "Outline only: the shader\u0027s empty pattern, only the rim is drawn"
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "Invisible"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.4
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.sphereOn",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "expect":  "False",
+                      "label":  "Invisible: the sphere is switched off"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "expectAlpha",
+                      "args":  {
+                                   "effect":  "Staff_shield",
+                                   "percent":  "0",
+                                   "why":  "(invisible: opacity 0, so light and smoke follow)",
+                                   "settle":  0.2
+                               }
+                  },
+                  {
+                      "do":  "setConfig",
+                      "values":  {
+                                     "Staff of Shield - Look/Pattern":  "GameDefault"
+                                 }
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.5
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.material",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "notContains":  "ComfortMagicBubbles/Pattern",
+                      "label":  "the game\u0027s default: the game\u0027s material is back"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "ComfortMagicBubbles.bubble.sphereOn",
+                      "args":  {
+                                   "who":  "me",
+                                   "effect":  "Staff_shield"
+                               },
+                      "expect":  "True",
+                      "label":  "the sphere is back on after Invisible"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "expectAlpha",
+                      "args":  {
+                                   "effect":  "Staff_shield",
+                                   "percent":  "21",
+                                   "why":  "(game material again: opacity 40 % of the game\u0027s 52 %)",
+                                   "settle":  0.4
+                               }
+                  }
+              ],
+    "timeout":  120
+}
