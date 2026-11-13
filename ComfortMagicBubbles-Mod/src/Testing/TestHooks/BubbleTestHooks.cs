@@ -128,6 +128,44 @@ internal static class BubbleTestHooks
         return hammerOut ? "hammer out" : "hammer away";
     }
 
+    /// What the game says about the local player's attack right now (for the Aiming rule): drawing a bow, the draw time,
+    /// whether an attack is running and what the attack / hold flags read. Expected outcome: a text line.
+    [TestHook("ComfortMagicBubbles.bubble.attackState")]
+    static string AttackState()
+    {
+        var player = Player.m_localPlayer;
+        if (player == null) return Reason("no local player");
+        var t = HarmonyLib.Traverse.Create(player);
+        var weapon = player.GetCurrentWeapon();
+        return $"weapon {(weapon != null ? weapon.m_dropPrefab?.name : "none")}, drawingBow {player.IsDrawingBow()}, " +
+               $"drawTime {t.Field("m_attackDrawTime").GetValue()}, currentAttack {(t.Field("m_currentAttack").GetValue() != null)}, " +
+               $"inAttack {player.InAttack()}, attackHold {t.Field("m_attackHold").GetValue()}, blocking {player.IsBlocking()}";
+    }
+
+    static bool _forceHold;
+    static HarmonyLib.Harmony _holdPatch;
+
+    /// Holds the attack button down for the local player (the lab's pressKey is one tap, no hold) until it is called with false.
+    /// Expected outcome: "hold on" / "hold off".
+    [TestHook("ComfortMagicBubbles.bubble.holdAttack")]
+    static string HoldAttack(bool on)
+    {
+        if (_holdPatch == null)
+        {
+            _holdPatch = new HarmonyLib.Harmony("com.kydldev.ComfortMagicBubbles.testhold");
+            _holdPatch.Patch(HarmonyLib.AccessTools.Method(typeof(Player), "SetControls"),
+                prefix: new HarmonyLib.HarmonyMethod(typeof(BubbleTestHooks), nameof(ForceHoldPrefix)));
+        }
+
+        _forceHold = on;
+        return on ? "hold on" : "hold off";
+    }
+
+    static void ForceHoldPrefix(Player __instance, ref bool attackHold)
+    {
+        if (_forceHold && __instance == Player.m_localPlayer) attackHold = true;
+    }
+
     /// The name of the player the lab knows, e.g. to check that a puppet exists. Expected outcome: a comma list of player names.
     [TestHook("ComfortMagicBubbles.bubble.players")]
     static string Players()

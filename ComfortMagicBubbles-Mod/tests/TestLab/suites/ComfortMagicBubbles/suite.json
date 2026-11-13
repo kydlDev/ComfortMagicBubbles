@@ -149,6 +149,8 @@
                   "bubble-reflection",
                   "bubble-weapon-probe",
                   "bubble-mounted",
+                  "bubble-aim-probe",
+                  "bubble-aiming",
                   "meta-two-is-no-crowd"
               ]
 }
