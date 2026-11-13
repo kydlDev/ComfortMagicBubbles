@@ -1,5 +1,7 @@
 // ComfortMagicBubbles - procedural bubble patterns (own work, no third-party textures).
-// _Pattern: 0 Stardust (thin shell of stars + lines), 1 Stardust Dense (every star + lines), 2 Clear Sky (stars, no lines), 3 Hex, 4 Cage, 5 Comb.
+// _Pattern: 0 Stardust (thin shell of stars + lines), 1 Stardust Dense (every star + lines), 2 Clear Sky (stars, no lines), 3 Hex, 4 Cage, 5 Comb,
+// 6 Outline only, 7 Glass (the game's bubble below 100 % reflection, 2026-11-14: the background tinted in _Color at _Opacity, rim and reflection;
+// no lighting at all, so no highlight points).
 // Built-in pipeline. Pass 1 refracts the background (only when _Distortion > 0; 0 = distortion-free),
 // pass 2 adds the pattern, the rim and the environment reflection in the player's colour.
 Shader "ComfortMagicBubbles/Pattern"
@@ -8,7 +10,7 @@ Shader "ComfortMagicBubbles/Pattern"
     {
         [HDR] _Color ("Colour", Color) = (0.3, 0.7, 1, 1)
         _Opacity ("Opacity", Range(0, 1)) = 1
-        _Pattern ("Pattern (0 Stardust, 1 Dense, 2 Clear Sky, 3 Hex, 4 Cage, 5 Comb, 6 Outline)", Range(0, 6)) = 0
+        _Pattern ("Pattern (0 Stardust, 1 Dense, 2 Clear Sky, 3 Hex, 4 Cage, 5 Comb, 6 Outline, 7 Glass)", Range(0, 7)) = 0
         _Strength ("Pattern strength", Range(0, 2)) = 1
         _Speed ("Animation speed", Range(0, 4)) = 1
         _Density ("Pattern density (higher = larger, fewer)", Range(0.25, 4)) = 1
@@ -40,7 +42,8 @@ Shader "ComfortMagicBubbles/Pattern"
             #include "UnityCG.cginc"
 
             sampler2D _CMBGrab;
-            float _Opacity, _Distortion;
+            fixed4 _Color;
+            float _Opacity, _Distortion, _Pattern;
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
             struct v2f { float4 pos : SV_POSITION; float4 grab : TEXCOORD0; float3 wn : TEXCOORD1; float3 dir : TEXCOORD2; };
@@ -57,12 +60,15 @@ Shader "ComfortMagicBubbles/Pattern"
 
             fixed4 frag(v2f i) : SV_Target
             {
-                clip(_Distortion - 0.0005);
+                bool glass = _Pattern > 6.5;
+                if (!glass) clip(_Distortion - 0.0005);
                 float t = _Time.y;
                 float2 wave = float2(sin(i.dir.x * 4 + t * 0.9) + sin(i.dir.y * 6 - t * 0.7), cos(i.dir.z * 5 + t * 0.8) + cos(i.dir.x * 7 + t * 0.5)) * 0.25;
                 float2 offset = (mul((float3x3)UNITY_MATRIX_V, normalize(i.wn)).xy + wave) * _Distortion;
                 float2 uv = i.grab.xy / i.grab.w + offset;
                 fixed3 bg = tex2D(_CMBGrab, uv).rgb;
+                // Glass: what is behind the bubble, seen through glass of the bubble's colour (multiplied, so it tints and never turns milky).
+                if (glass) return fixed4(bg * lerp(fixed3(1, 1, 1), _Color.rgb, 0.85), saturate(_Opacity));
                 return fixed4(bg, saturate(_Opacity * 0.85));
             }
             ENDCG
@@ -235,12 +241,14 @@ Shader "ComfortMagicBubbles/Pattern"
                 else if (_Pattern < 3.5) pattern = hexes(dir);
                 else if (_Pattern < 4.5) pattern = cage(dir);
                 else if (_Pattern < 5.5) pattern = comb(dir);
-                else pattern = 0; // 6 Outline only: nothing on the surface, just the rim below
+                else pattern = 0; // 6 Outline only / 7 Glass: nothing on the surface, just the rim below
 
                 // Outline only (6): a thinner rim and no reflection on the inside, so nothing is left on the surface.
-                bool outline = _Pattern > 5.5;
+                // Glass (7): the tint is drawn by pass 1; here only a soft rim (the game's bubble edge) and the reflection.
+                bool outline = _Pattern > 5.5 && _Pattern < 6.5;
+                bool glass = _Pattern > 6.5;
                 float fres = pow(1 - saturate(dot(n, v)), outline ? _RimPower * 2.0 : _RimPower);
-                float intensity = pattern * _Strength + fres * _RimStrength;
+                float intensity = pattern * _Strength + fres * _RimStrength * (glass ? 0.5 : 1.0);
 
                 // environment reflection (the game's reflection probe), strongest at the rim
                 half4 probe = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, reflect(-v, n), 1);

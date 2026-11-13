@@ -50,16 +50,12 @@ internal readonly struct BubbleLook
     internal float ScaleAlpha(float originalAlpha) => originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;
 
     /// <summary>
-    /// The Glossiness (smoothness) the game's bubble shader gets: the game's own value at 100 %, rising to 1 (mirror-smooth) at 0 %.
-    /// Measured in game 2026-11-13 (zz-look-experiment, whiteness inside the bubble vs the game's look): smoothness 1 is the clearest (-0.036)
-    /// with only a pin-point highlight; LOWERING it fills the bubble with an even haze (0.4: +0.082, 0: +0.036 / +0.052) - the "washed" look.
-    /// Expected outcome: a value between the game's own value and 1.
+    /// True when the game's default bubble is drawn as clear glass by the mod's own shader (user, 2026-11-14, option 2): the game's pattern with
+    /// Reflection below 100 %. Valheim's bubble shader always draws the sun's highlight (it has no switch for it; measured 2026-11-13: lowering its
+    /// smoothness only spreads the highlight into an even haze - the "washed" look, raising it leaves a pin-point), the mod's shader has no light
+    /// highlights at all and scales its reflection with the setting. Expected outcome: false at 100 % (the game's own material stays).
     /// </summary>
-    internal float ClearGlossiness(float gameValue)
-    {
-        var game = Math.Max(0f, Math.Min(1f, gameValue));
-        return game + ((1f - game) * (MaxReflection - ReflectionPercent) / MaxReflection);
-    }
+    internal bool UsesClearGlass => Pattern.IsGame && ReflectionPercent < MaxReflection;
 
     /// <summary>True while the opacity is the game's own (100 %, no auto-fade): nothing has to be faded.</summary>
     internal bool IsGameOpacity => OpacityPercent == MaxOpacity && Fade.Opacity >= BubbleFade.Full;

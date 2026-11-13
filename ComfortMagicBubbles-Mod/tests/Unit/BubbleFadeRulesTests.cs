@@ -260,19 +260,15 @@ public class BubbleFadeRulesTests
         Assert.That(BubbleFadeRules.Causes(settings, facts), Is.EqualTo(BubbleFadeCauses.None));
     }
 
-    // Reflection 100 % = the game's smoothness; towards 0 % it rises to 1 (clear, pin-point highlight), never below the game's (haze, 2026-11-13).
-    [TestCase(100, 0.8f, 0.8f)]
-    [TestCase(50, 0.8f, 0.9f)]
-    [TestCase(0, 0.8f, 1f)]
-    [TestCase(0, 0.2f, 1f)]
-    [TestCase(25, 0.2f, 0.8f)]
-    [TestCase(100, 1f, 1f)]
-    [TestCase(150, 0.8f, 0.8f)]
-    [TestCase(-20, 0.8f, 1f)]
-    [TestCase(50, 1.5f, 1f)]
-    [TestCase(50, -0.5f, 0.5f)]
-    public void Reflection_RaisesTheSmoothnessTowardsClear_AndIsClamped(int percent, float gameValue, float expected) =>
-        Assert.That(new BubbleLook(100, false, percent).ClearGlossiness(gameValue), Is.EqualTo(expected).Within(Tolerance));
+    // Option 2 (user, 2026-11-14): the game's bubble is drawn as clear glass by the mod's shader below 100 % reflection; 100 % and every pattern keep their material.
+    [TestCase(BubblePattern.GameDefault, 100, false)]
+    [TestCase(BubblePattern.GameDefault, 99, true)]
+    [TestCase(BubblePattern.GameDefault, 0, true)]
+    [TestCase(BubblePattern.GameDefault, 150, false)]
+    [TestCase(BubblePattern.Hex, 0, false)]
+    [TestCase(BubblePattern.Invisible, 0, false)]
+    public void ClearGlass_OnlyForTheGamesBubble_BelowFullReflection(BubblePattern pattern, int percent, bool expected) =>
+        Assert.That(new BubbleLook(100, false, percent, new BubblePatternSettings(pattern, 100, 100, 100)).UsesClearGlass, Is.EqualTo(expected));
 
     [Test]
     public void Reflection_DefaultIsTheGamesOwn_AndSurvivesTheFade()

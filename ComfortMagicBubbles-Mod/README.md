@@ -6,7 +6,7 @@ Makes the magic bubbles of Valheim readable and pretty: change the **opacity, co
 - **Opacity 0-100 %** per weapon (Staff of Shield, Staff of Frost Orbs, Goblin Shaman shield). The bubble's light and the Goblin smoke follow it.
 - **Colour** per weapon and per wearer (you, other players, tames): the game's colour or your own RGB colour.
 - **Distortion-free** switch: removes the see-through warping so you can look through the bubble without a blur.
-- **Reflection** slider: how much the bubble mirrors the sky (100 % = the game's look).
+- **Reflection** slider: how much the bubble mirrors the sky (100 % = the game's look). Below 100 % the game's bubble is drawn as clear glass in its colour: no light highlights.
 - **Patterns**: the game's own look, three Stardust variants (blue, gold, violet), Clear Sky, Hex, Comb, Cage, **Outline only** (just the rim, nothing on the surface) and **Invisible - no bubble** (removes everything). Strength, speed and density can be tuned. All patterns work with colour, opacity, reflection and auto-fade.
 - **Auto-fade**: bubbles dim by themselves (blended over half a second) when
   - **Crowd**: 3 or more bubbled characters (players or tames, you included when you wear one) are within 20 m,

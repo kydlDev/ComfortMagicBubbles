@@ -1,6 +1,6 @@
 {
   "name": "bubble-reflection-look-milky",
-  "description": "NEGATIVE test of bubble-reflection-look: puts the old bug back (sphere Metallic 0 and Glossiness 0, as Reflection 0 % did before 2026-11-13) and runs the same whiteness check - it must FAIL, which proves the measurement sees a milky bubble.",
+  "description": "NEGATIVE test of bubble-reflection-look: puts the old bug back on the game's material (sphere Metallic 0 and Glossiness 0, as Reflection 0 % did before 2026-11-13; since 2026-11-14 0 % draws clear glass instead, so the bug is put on the 100 % material) and runs the same whiteness check - it must FAIL, which proves the measurement sees a milky bubble.",
   "expectFailure": "not whiter than the game's look",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
@@ -10,8 +10,6 @@
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
     { "do": "wait", "seconds": 2 },
     { "do": "hook", "label": "whiteness at Reflection 100 % (the game's look) = base", "name": "ComfortMagicBubbles.bubble.whiteness", "args": { "who": "me", "effect": "Staff_shield", "mark": "base" }, "regex": "^\\d\\.\\d{3}$", "stop": true },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 0 } },
-    { "do": "wait", "seconds": 1 },
     { "do": "hook", "label": "the old bug: Metallic 0", "name": "ComfortMagicBubbles.bubble.forceMetallic", "args": { "who": "me", "effect": "Staff_shield", "value": 0 }, "expect": "metallic 0.00" },
     { "do": "hook", "label": "the old bug: Glossiness 0", "name": "ComfortMagicBubbles.bubble.setFloat", "args": { "who": "me", "effect": "Staff_shield", "prop": "_Glossiness", "value": 0 }, "expect": "_Glossiness = 0.000" },
     { "do": "hook", "label": "the old bug is in place when measured", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "0.00/0.00" },
