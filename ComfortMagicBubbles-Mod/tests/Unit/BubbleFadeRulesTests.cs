@@ -260,14 +260,19 @@ public class BubbleFadeRulesTests
         Assert.That(BubbleFadeRules.Causes(settings, facts), Is.EqualTo(BubbleFadeCauses.None));
     }
 
+    // Reflection 100 % = the game's smoothness; towards 0 % it rises to 1 (clear, pin-point highlight), never below the game's (haze, 2026-11-13).
+    [TestCase(100, 0.8f, 0.8f)]
+    [TestCase(50, 0.8f, 0.9f)]
+    [TestCase(0, 0.8f, 1f)]
+    [TestCase(0, 0.2f, 1f)]
+    [TestCase(25, 0.2f, 0.8f)]
     [TestCase(100, 1f, 1f)]
-    [TestCase(50, 1f, 0.5f)]
-    [TestCase(50, 0.8f, 0.4f)]
-    [TestCase(0, 1f, 0f)]
-    [TestCase(150, 1f, 1f)]
-    [TestCase(-20, 1f, 0f)]
-    public void Reflection_ScalesTheGamesValue_AndIsClamped(int percent, float gameValue, float expected) =>
-        Assert.That(new BubbleLook(100, false, percent).ScaleReflection(gameValue), Is.EqualTo(expected).Within(Tolerance));
+    [TestCase(150, 0.8f, 0.8f)]
+    [TestCase(-20, 0.8f, 1f)]
+    [TestCase(50, 1.5f, 1f)]
+    [TestCase(50, -0.5f, 0.5f)]
+    public void Reflection_RaisesTheSmoothnessTowardsClear_AndIsClamped(int percent, float gameValue, float expected) =>
+        Assert.That(new BubbleLook(100, false, percent).ClearGlossiness(gameValue), Is.EqualTo(expected).Within(Tolerance));
 
     [Test]
     public void Reflection_DefaultIsTheGamesOwn_AndSurvivesTheFade()
