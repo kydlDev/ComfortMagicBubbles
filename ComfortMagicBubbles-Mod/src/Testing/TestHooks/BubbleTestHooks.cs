@@ -208,7 +208,8 @@ internal static class BubbleTestHooks
         if (sphere == null) return problem;
         var material = sphere.sharedMaterial;
         if (material == null || !material.HasProperty("_Color")) return Reason("sphere material has no _Color");
-        return Mathf.RoundToInt(material.GetColor("_Color").a * 100f).ToString();
+        var alpha = material.HasProperty("_Opacity") ? material.GetFloat("_Opacity") : material.GetColor("_Color").a;
+        return Mathf.RoundToInt(alpha * 100f).ToString();
     }
 
     /// The sphere's _RefractionIntensity (distortion) with two decimals, or "no refraction" when the material has none.
@@ -375,6 +376,20 @@ internal static class BubbleTestHooks
 
     static string Describe(Attack attack) =>
         attack == null ? "-" : $"{attack.m_attackType}/{attack.m_bowDraw}/{attack.m_drawAnimationState}/{attack.m_chargeAnimationBool}/{attack.m_requiresReload}";
+
+    /// The shader of a bubble's sphere material and, for the pattern shader, its pattern values: "shader NAME" or
+    /// "shader NAME pattern P density D strength S speed V reflection R distortion X". Expected outcome: a non-empty text.
+    [TestHook("ComfortMagicBubbles.bubble.material")]
+    static string Material(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        if (sphere == null) return problem;
+        var m = sphere.sharedMaterial;
+        var text = $"shader {m.shader.name}";
+        if (!m.HasProperty("_Pattern")) return text;
+        return $"{text} pattern {m.GetFloat("_Pattern"):0.#} density {m.GetFloat("_Density"):0.##} strength {m.GetFloat("_Strength"):0.##} " +
+               $"speed {m.GetFloat("_Speed"):0.##} reflection {m.GetFloat("_Reflection"):0.###} distortion {m.GetFloat("_Distortion"):0.###}";
+    }
 
     /// Lists the shader properties of a bubble's sphere material with their current values (name:type=value, comma separated) - what can be tuned
     /// beside colour and refraction (e.g. a reflection / specular / fresnel term). Expected outcome: a non-empty list.

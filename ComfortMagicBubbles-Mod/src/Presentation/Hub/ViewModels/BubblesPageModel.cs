@@ -28,9 +28,21 @@ namespace ComfortMagicBubbles.Presentation.Hub.ViewModels
                     var entries = pair.Value;
                     rows.Add(new BubbleRowPage(pair.Key, entries.UseGame.Value, entries.Hex, on => entries.UseGame.Value = on, hex => entries.SetHex(hex)));
                 }
-                kinds.Add(new BubbleKindPage(BubbleLabels.Kind(kind), opacity.Value, distortion.Value, v => opacity.Value = v, on => distortion.Value = on, rows, reflection.Value, v => reflection.Value = v));
+                kinds.Add(new BubbleKindPage(BubbleLabels.Kind(kind), opacity.Value, distortion.Value, v => opacity.Value = v, on => distortion.Value = on, rows, reflection.Value, v => reflection.Value = v, Pattern(feature, kind)));
             }
             return new BubblesPage(kinds, AutoFade(feature.Fade));
+        }
+
+        /// <summary>The pattern block of a kind from its config entries; null while they are not bound. The hub offers patterns only when the shader loaded.</summary>
+        static PatternPage Pattern(BubblesFeature feature, BubbleKind kind)
+        {
+            var pattern = feature.Looks.PatternEntry(kind);
+            var strength = feature.Looks.StrengthEntry(kind);
+            var speed = feature.Looks.SpeedEntry(kind);
+            var density = feature.Looks.DensityEntry(kind);
+            if (pattern == null || strength == null || speed == null || density == null || !Integrations.Unity.PatternShader.Available) return null;
+            return new PatternPage(BubblePatterns.Labels(), BubblePatterns.Info(pattern.Value).Label, strength.Value, speed.Value, density.Value,
+                label => pattern.Value = BubblePatterns.FromLabel(label), v => strength.Value = v, v => speed.Value = v, v => density.Value = v);
         }
 
         /// <summary>The auto-fade block from the config entries; null while they are not bound.</summary>

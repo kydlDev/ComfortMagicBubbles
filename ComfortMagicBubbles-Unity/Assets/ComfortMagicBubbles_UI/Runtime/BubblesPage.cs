@@ -33,14 +33,42 @@ namespace ComfortMagicBubbles.Ui
         internal Action<int> OnReflection { get; }
         internal IList<BubbleRowPage> Rows { get; }
 
+        /// <summary>The pattern block (null while the mod has none to offer).</summary>
+        internal PatternPage Pattern { get; }
+
         internal BubbleKindPage(string title, int opacity, bool distortionFree, Action<int> onOpacity, Action<bool> onDistortionFree, IList<BubbleRowPage> rows,
-            int reflection = 100, Action<int> onReflection = null)
+            int reflection = 100, Action<int> onReflection = null, PatternPage pattern = null)
         {
+            Pattern = pattern;
             Title = title; Opacity = opacity; DistortionFree = distortionFree; Reflection = reflection;
             OnReflection = onReflection ?? (v => { });
             OnOpacity = onOpacity ?? (v => { });
             OnDistortionFree = onDistortionFree ?? (v => { });
             Rows = rows ?? new List<BubbleRowPage>();
+        }
+    }
+
+    /// <summary>The pattern choice of a bubble kind: the names, the chosen one and three sliders (percent of the pattern's authored value).</summary>
+    internal sealed class PatternPage
+    {
+        internal IList<string> Choices { get; }
+        internal string Chosen { get; }
+        internal int Strength { get; }
+        internal int Speed { get; }
+        internal int Density { get; }
+        internal Action<string> OnChosen { get; }
+        internal Action<int> OnStrength { get; }
+        internal Action<int> OnSpeed { get; }
+        internal Action<int> OnDensity { get; }
+
+        internal PatternPage(IList<string> choices, string chosen, int strength, int speed, int density,
+            Action<string> onChosen, Action<int> onStrength, Action<int> onSpeed, Action<int> onDensity)
+        {
+            Choices = choices ?? new List<string>(); Chosen = chosen; Strength = strength; Speed = speed; Density = density;
+            OnChosen = onChosen ?? (v => { });
+            OnStrength = onStrength ?? (v => { });
+            OnSpeed = onSpeed ?? (v => { });
+            OnDensity = onDensity ?? (v => { });
         }
     }
 

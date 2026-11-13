@@ -4,6 +4,7 @@ using KydlCore.Common;
 using UnityEngine;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
+using ComfortMagicBubbles.Integrations.Unity;
 
 namespace ComfortMagicBubbles.Integrations.Valheim;
 
@@ -23,11 +24,22 @@ internal sealed class StyledBubble : MonoBehaviour
     static readonly int RefractionId = Shader.PropertyToID("_RefractionIntensity");
     static readonly int MetallicId = Shader.PropertyToID("_Metallic");
     static readonly int GlossinessId = Shader.PropertyToID("_Glossiness");
+    static readonly int PatternId = Shader.PropertyToID("_Pattern");
+    static readonly int OpacityId = Shader.PropertyToID("_Opacity");
+    static readonly int StrengthId = Shader.PropertyToID("_Strength");
+    static readonly int SpeedId = Shader.PropertyToID("_Speed");
+    static readonly int DensityId = Shader.PropertyToID("_Density");
+    static readonly int ReflectionId = Shader.PropertyToID("_Reflection");
+    static readonly int DistortionId = Shader.PropertyToID("_Distortion");
+    /// <summary>The pattern shader's reflection at 100 % (its default); the Reflection setting scales it.</summary>
+    const float PatternReflection = 0.5f;
     static readonly HashSet<StyledBubble> Live = new HashSet<StyledBubble>();
 
     BubbleKind _kind;
     Character _wearer;
     Material _material;
+    Material _patternMaterial;
+    bool _patternShown;
     Color _gameColor, _gameTint;
     float _gameRefraction, _gameMetallic, _gameGlossiness;
     BubbleLights _lights;
@@ -130,8 +142,9 @@ internal sealed class StyledBubble : MonoBehaviour
         }
 
         var shown = Render();
-        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
+        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, pattern {_look.Pattern.Pattern} (shown {_patternShown}), colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
             $"auto-fade {_fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
+        if (_patternShown) return Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), shown.ScaleAlpha(1f));
         return !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
     }
 
@@ -139,16 +152,61 @@ internal sealed class StyledBubble : MonoBehaviour
     BubbleLook Render()
     {
         var shown = _look.WithFade(_fade);
-        Write(ColorId, _gameColor, shown);
-        Write(TintId, _gameTint, shown);
-        if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
-        if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, shown.ScaleReflection(_gameMetallic));
-        if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, shown.ScaleReflection(_gameGlossiness));
-        _lights.Apply(_recolour, _colour, shown);
-        _smoke.Apply(_recolour, _colour, shown);
+        _patternShown = !shown.Pattern.IsGame && PatternShader.Available && _sphere != null;
+        var lightsRecolour = _recolour;
+        var lightsColour = _colour;
+        if (_patternShown)
+        {
+            WritePattern(shown);
+            if (!_recolour)
+            {
+                // The pattern's own colour also tints the bubble's light and smoke while the player keeps the game colour.
+                var own = BubblePatterns.Info(shown.Pattern.Pattern).Colour;
+                lightsRecolour = true;
+                lightsColour = new Color(own.R / 255f, own.G / 255f, own.B / 255f);
+            }
+        }
+        else
+        {
+            ShowMaterial(_material);
+            Write(ColorId, _gameColor, shown);
+            Write(TintId, _gameTint, shown);
+            if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
+            if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, shown.ScaleReflection(_gameMetallic));
+            if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, shown.ScaleReflection(_gameGlossiness));
+        }
+
+        _lights.Apply(lightsRecolour, lightsColour, shown);
+        _smoke.Apply(lightsRecolour, lightsColour, shown);
         return shown;
     }
 
+    /// <summary>
+    /// Draws the chosen pattern with the player's settings (D-028): the colour is the colour row (or the pattern's own colour), opacity and the
+    /// auto-fade are folded into the shader's opacity, reflection scales the shader's reflection, distortion-free switches the refraction off.
+    /// </summary>
+    void WritePattern(BubbleLook shown)
+    {
+        if (_patternMaterial == null) _patternMaterial = new Material(PatternShader.Shader) { name = "CMB pattern " + name };
+        var settings = shown.Pattern;
+        var info = BubblePatterns.Info(settings.Pattern);
+        var colour = _recolour ? _colour : new Color(info.Colour.R / 255f, info.Colour.G / 255f, info.Colour.B / 255f);
+        _patternMaterial.SetFloat(PatternId, info.ShaderId);
+        _patternMaterial.SetColor(ColorId, colour);
+        _patternMaterial.SetFloat(OpacityId, shown.ScaleAlpha(1f));
+        _patternMaterial.SetFloat(StrengthId, settings.StrengthPercent / 100f);
+        _patternMaterial.SetFloat(SpeedId, settings.SpeedPercent / 100f);
+        _patternMaterial.SetFloat(DensityId, info.Density * settings.DensityPercent / 100f);
+        _patternMaterial.SetFloat(ReflectionId, PatternReflection * shown.ReflectionPercent / BubbleLook.MaxReflection);
+        _patternMaterial.SetFloat(DistortionId, shown.DistortionFree ? 0f : _gameRefraction);
+        ShowMaterial(_patternMaterial);
+    }
+
+    /// <summary>Puts a material on the Sphere (only when it is not already there).</summary>
+    void ShowMaterial(Material material)
+    {
+        if (_sphere != null && _sphere.sharedMaterial != material) _sphere.sharedMaterial = material;
+    }
     BubbleTarget Target(out string playerName)
     {
         var player = _wearer as Player;
@@ -228,5 +286,7 @@ internal sealed class StyledBubble : MonoBehaviour
             ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) is gone - its material copy '{_material.name}' is destroyed");
             Destroy(_material);
         }
+
+        if (_patternMaterial != null) Destroy(_patternMaterial);
     }
 }

@@ -34,12 +34,24 @@
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Opacity", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Distortion-free", "value": "false" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Reflection", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern density", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Opacity", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Distortion-free", "value": "false" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Reflection", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern density", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Opacity", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Distortion-free", "value": "false" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Reflection", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern density", "value": "100" },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
                                 "section":  "General",
@@ -151,6 +163,7 @@
                   "bubble-mounted",
                   "bubble-aim-probe",
                   "bubble-aiming",
+                  "bubble-pattern",
                   "meta-two-is-no-crowd"
               ]
 }
