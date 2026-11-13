@@ -23,6 +23,10 @@ Edits to the file are picked up while the game runs.
 ## Multiplayer
 Every player needs the mod (same minor version).
 
+## Credits
+
+The hologram-style bubble patterns are based on the [Shield Shader FREE](https://assetstore.unity.com/packages/vfx/shaders/shield-shader-free-349218) pack by SR Studios Kerala (Unity Asset Store, Extension Asset licence). The pack's source is not part of this repository; the mod ships only the compiled result.
+
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
 
