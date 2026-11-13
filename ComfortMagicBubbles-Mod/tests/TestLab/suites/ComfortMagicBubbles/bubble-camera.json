@@ -7,15 +7,16 @@
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Enabled": true, "Auto-fade/Camera close - Fade to": 50, "Auto-fade/Camera close - Start distance": 0 } },
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(start distance 0: the camera is outside the shell, nothing dims)", "settle": 0.8 } },
+    { "do": "wait", "seconds": 3, "label": "the game camera finishes following the player after the arena move" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(start distance 0: the camera is outside the shell, nothing dims)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Start distance": 10 } },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "34", "why": "(start 10 m, fade to 50: 3 m outside the shell = 70 % of the way = 65 % left)", "settle": 0.8 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "34", "why": "(start 10 m, fade to 50: 3 m outside the shell = 70 % of the way = 65 % left)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Fade to": 100 } },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(fade to 100 %: the rule dims nothing)", "settle": 0.8 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(fade to 100 %: the rule dims nothing)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Fade to": 50 } },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "34", "why": "(fade to 50 again)", "settle": 0.8 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "34", "why": "(fade to 50 again)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Enabled": false } },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Camera rule off)", "settle": 0.8 } }
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Camera rule off)", "settle": 2 } }
   ],
   "timeout": 90
 }
