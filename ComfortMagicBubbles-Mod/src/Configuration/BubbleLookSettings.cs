@@ -28,7 +28,7 @@ internal sealed class BubbleLookSettings
             _distortionFree[kind] = config.Bind(section, "Distortion-free", false,
                 $"ON: {what} no longer bends the view behind it (no refraction). OFF: the game's own look. Applies to every wearer and every colour.");
             _reflection[kind] = config.Bind(section, "Reflection", BubbleLook.MaxReflection, new ConfigDescription(
-                $"How much of the game's own shine (reflection of the surroundings) {what} keeps, in percent. 100 = unchanged, 0 = no reflection. Applies to every wearer and every colour.",
+                $"How much of the game's own shine (reflection of the surroundings) {what} keeps, in percent. 100 = unchanged; below 100 the game's bubble is drawn as clear glass (no light highlights), 0 = no reflection. Applies to every wearer and every colour.",
                 new AcceptableValueRange<int>(BubbleLook.MinReflection, BubbleLook.MaxReflection)));
             _pattern[kind] = config.Bind(section, "Pattern", BubblePattern.GameDefault,
                 $"The pattern drawn on {what}. GameDefault keeps the game's own bubble. The pattern uses your colour rows, opacity, reflection and distortion-free setting. Applies to every wearer.");

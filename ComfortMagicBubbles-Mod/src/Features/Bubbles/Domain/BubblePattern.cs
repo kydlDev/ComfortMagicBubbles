@@ -47,6 +47,9 @@ internal readonly struct BubblePatternInfo
 /// <summary>The pattern catalogue: names for the config and the hub, and the shader values of each pattern.</summary>
 internal static class BubblePatterns
 {
+    /// <summary>The shader's _Pattern value of the clear glass that replaces the game's bubble below 100 % reflection (see BubbleLook.UsesClearGlass).</summary>
+    internal const int GlassShaderId = 7;
+
     static readonly Dictionary<BubblePattern, BubblePatternInfo> Table = new Dictionary<BubblePattern, BubblePatternInfo>
     {
         { BubblePattern.GameDefault, new BubblePatternInfo("Game's default", -1, 1f, BubbleRgb.White) },

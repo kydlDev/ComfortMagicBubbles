@@ -6,4 +6,4 @@
 - Auto-fade rules: Crowd, Interior, Camera close, Mounted, Aiming, Building, Night.
 - KY hub (F6) "Bubbles" tab with live changes.
 - Colour rows: 'Pick colour' opens a preview; Apply saves the colour and turns 'Default color' off so it is used. A small square on each row shows the saved colour.
-- Reflection 0 % now gives a clear default bubble: no washed-out / milky look and only a pin-point highlight (the bubble gets smoother instead of matte).
+- Reflection below 100 % on the game's default bubble draws it as clear glass in its colour (the mod's own shader): no light highlights, no washed-out look; the reflection follows the slider, 100 % is the game's own bubble.

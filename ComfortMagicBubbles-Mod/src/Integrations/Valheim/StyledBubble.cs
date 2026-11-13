@@ -144,7 +144,7 @@ internal sealed class StyledBubble : MonoBehaviour
         var shown = Render();
         ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, pattern {_look.Pattern.Pattern} (shown {_patternShown}), colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
             $"auto-fade {_fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
-        if (_patternShown) return Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), shown.ScaleAlpha(1f));
+        if (_patternShown) return Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown));
         return !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
     }
 
@@ -155,13 +155,14 @@ internal sealed class StyledBubble : MonoBehaviour
         var invisible = shown.Pattern.IsInvisible;
         if (invisible) shown = shown.Hidden();
         if (_sphere != null) _sphere.enabled = !invisible;
-        _patternShown = !shown.Pattern.IsGame && !invisible && PatternShader.Available && _sphere != null;
+        // A pattern, or the clear glass that replaces the game's bubble below 100 % reflection (BubbleLook.UsesClearGlass), is drawn by the mod's shader.
+        _patternShown = (!shown.Pattern.IsGame || shown.UsesClearGlass) && !invisible && PatternShader.Available && _sphere != null;
         var lightsRecolour = _recolour;
         var lightsColour = _colour;
         if (_patternShown)
         {
             WritePattern(shown);
-            if (!_recolour)
+            if (!_recolour && !shown.Pattern.IsGame)
             {
                 // The pattern's own colour also tints the bubble's light and smoke while the player keeps the game colour.
                 var own = BubblePatterns.Info(shown.Pattern.Pattern).Colour;
@@ -175,11 +176,9 @@ internal sealed class StyledBubble : MonoBehaviour
             Write(ColorId, _gameColor, shown);
             Write(TintId, _gameTint, shown);
             if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
-            // Reflection (user, 2026-11-13: 0 % must remove the light points and leave a clear bubble): Metallic stays the game's - scaled to 0 it
-            // turned the bubble into a matte surface of its white base colour (milky, screenshot 20261113-225137 shot-002). The smoothness RISES to 1
-            // towards 0 %: a lower smoothness spreads the reflection into an even haze (measured, see BubbleLook.ClearGlossiness).
+            // The game's material is only shown at Reflection 100 % (below it the clear glass takes over): its own shine, untouched.
             if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, _gameMetallic);
-            if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, shown.ClearGlossiness(_gameGlossiness));
+            if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, _gameGlossiness);
         }
 
         _lights.Apply(lightsRecolour, lightsColour, shown);
@@ -196,10 +195,13 @@ internal sealed class StyledBubble : MonoBehaviour
         if (_patternMaterial == null) _patternMaterial = new Material(PatternShader.Shader) { name = "CMB pattern " + name };
         var settings = shown.Pattern;
         var info = BubblePatterns.Info(settings.Pattern);
-        var colour = _recolour ? _colour : new Color(info.Colour.R / 255f, info.Colour.G / 255f, info.Colour.B / 255f);
-        _patternMaterial.SetFloat(PatternId, info.ShaderId);
+        var glass = shown.UsesClearGlass;
+        // Clear glass keeps what the game's bubble had: its colour (or the player's colour row) and its opacity (x the Opacity setting).
+        var own = glass ? new Color(_gameColor.r, _gameColor.g, _gameColor.b) : new Color(info.Colour.R / 255f, info.Colour.G / 255f, info.Colour.B / 255f);
+        var colour = _recolour ? _colour : own;
+        _patternMaterial.SetFloat(PatternId, glass ? BubblePatterns.GlassShaderId : info.ShaderId);
         _patternMaterial.SetColor(ColorId, colour);
-        _patternMaterial.SetFloat(OpacityId, shown.ScaleAlpha(1f));
+        _patternMaterial.SetFloat(OpacityId, PatternOpacity(shown));
         _patternMaterial.SetFloat(StrengthId, settings.StrengthPercent / 100f);
         _patternMaterial.SetFloat(SpeedId, settings.SpeedPercent / 100f);
         _patternMaterial.SetFloat(DensityId, info.Density * settings.DensityPercent / 100f);
@@ -207,6 +209,9 @@ internal sealed class StyledBubble : MonoBehaviour
         _patternMaterial.SetFloat(DistortionId, shown.DistortionFree ? 0f : _gameRefraction);
         ShowMaterial(_patternMaterial);
     }
+
+    /// <summary>The pattern shader's opacity: full for a pattern, the game's own alpha for the clear glass (both x the Opacity setting and the auto-fade).</summary>
+    float PatternOpacity(BubbleLook shown) => shown.ScaleAlpha(shown.UsesClearGlass ? _gameColor.a : 1f);
 
     /// <summary>Puts a material on the Sphere (only when it is not already there).</summary>
     void ShowMaterial(Material material)

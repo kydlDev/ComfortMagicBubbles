@@ -1,19 +1,21 @@
 {
   "name": "bubble-reflection",
-  "description": "Reflection option (user, 2026-11-13): the bubble shader's Glossiness follows the weapon's Reflection setting (100 = the game's 0.80, 0 = 1.00: clear, no haze), live; Metallic stays the game's 1.00 (scaled to 0 it made the bubble milky, user 2026-11-13); the game's own again at 100",
+  "description": "Reflection option on the game's bubble (user, 2026-11-13 / 2026-11-14 option 2): at 100 % the game's own material with its shine (Metallic / Glossiness 1.00 / 0.80 on the Staff of Shield); below 100 % the mod's shader draws it as clear glass (pattern 7: no light highlights) whose reflection follows the setting (50 % = 0.25, 0 % = 0), with the game's opacity and distortion kept; back at 100 % the game's material returns. The look itself: bubble-reflection-look.",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
-    { "do": "hook", "label": "untouched: the game's own shine", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.80" },
+    { "do": "hook", "label": "100 %: the game's own material", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "contains": "shader Custom/Distortion" },
+    { "do": "hook", "label": "100 %: the game's own shine", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.80" },
     { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 50 } },
-    { "do": "hook", "label": "reflection 50 %: smoothness halfway to 1, metallic stays", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.90" },
+    { "do": "hook", "label": "50 %: clear glass, half the reflection", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "regex": "^shader ComfortMagicBubbles/Pattern pattern 7 .* reflection 0\\.25 distortion 0\\.1$" },
     { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 0 } },
-    { "do": "hook", "label": "reflection 0 %: smoothness 1 (clear, pin-point highlight), metallic stays (no milky bubble)", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/1.00" },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(reflection does not touch the opacity)", "settle": 0.3 } },
+    { "do": "hook", "label": "0 %: clear glass, no reflection, the game's distortion", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "regex": "^shader ComfortMagicBubbles/Pattern pattern 7 .* reflection 0 distortion 0\\.1$" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(the glass keeps the game's opacity)", "settle": 0.3 } },
     { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 100 } },
-    { "do": "hook", "label": "reflection 100 %: the game's shine is back", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.80" }
+    { "do": "hook", "label": "100 % again: the game's material is back", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "contains": "shader Custom/Distortion" },
+    { "do": "hook", "label": "100 % again: the game's shine", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.80" }
   ],
   "timeout": 90
 }
