@@ -8,7 +8,7 @@ Shader "ComfortMagicBubbles/Pattern"
     {
         [HDR] _Color ("Colour", Color) = (0.3, 0.7, 1, 1)
         _Opacity ("Opacity", Range(0, 1)) = 1
-        _Pattern ("Pattern (0 Stardust, 1 Dense, 2 Clear Sky, 3 Hex, 4 Cage, 5 Comb)", Range(0, 5)) = 0
+        _Pattern ("Pattern (0 Stardust, 1 Dense, 2 Clear Sky, 3 Hex, 4 Cage, 5 Comb, 6 Outline)", Range(0, 6)) = 0
         _Strength ("Pattern strength", Range(0, 2)) = 1
         _Speed ("Animation speed", Range(0, 4)) = 1
         _Density ("Pattern density (higher = larger, fewer)", Range(0.25, 4)) = 1
@@ -234,7 +234,8 @@ Shader "ComfortMagicBubbles/Pattern"
                 else if (_Pattern < 2.5) pattern = stardust(dir, 2);
                 else if (_Pattern < 3.5) pattern = hexes(dir);
                 else if (_Pattern < 4.5) pattern = cage(dir);
-                else pattern = comb(dir);
+                else if (_Pattern < 5.5) pattern = comb(dir);
+                else pattern = 0; // 6 Outline only: nothing on the surface, just the rim below
 
                 float fres = pow(1 - saturate(dot(n, v)), _RimPower);
                 float intensity = pattern * _Strength + fres * _RimStrength;

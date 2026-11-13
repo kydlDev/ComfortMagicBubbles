@@ -14,6 +14,12 @@ public enum BubblePattern
     Hex,
     Comb,
     Cage,
+
+    /// <summary>Nothing on the surface, only the glowing outline (rim) of the sphere.</summary>
+    Outline,
+
+    /// <summary>No bubble at all: no sphere, no light, no smoke.</summary>
+    Invisible,
 }
 
 /// <summary>What one pattern is made of: its name, which pattern the shader draws, its starting density and its starting colour (the player's colour rows override the colour).</summary>
@@ -51,6 +57,8 @@ internal static class BubblePatterns
         { BubblePattern.Hex, new BubblePatternInfo("Hex", 3, 1f, new BubbleRgb(255, 128, 230)) },
         { BubblePattern.Comb, new BubblePatternInfo("Comb", 5, 1f, new BubbleRgb(255, 166, 64)) },
         { BubblePattern.Cage, new BubblePatternInfo("Cage", 4, 1f, new BubbleRgb(102, 255, 204)) },
+        { BubblePattern.Outline, new BubblePatternInfo("Outline only", 6, 1f, new BubbleRgb(191, 230, 255)) },
+        { BubblePattern.Invisible, new BubblePatternInfo("Invisible - no bubble", -1, 1f, BubbleRgb.White) },
     };
 
     /// <summary>The info of a pattern (the game's default for an unknown value).</summary>
@@ -97,4 +105,7 @@ internal readonly struct BubblePatternSettings
 
     /// <summary>True when the game's bubble material stays (no pattern chosen).</summary>
     internal bool IsGame => Pattern == BubblePattern.GameDefault;
+
+    /// <summary>True when the bubble is hidden completely (sphere, light and smoke).</summary>
+    internal bool IsInvisible => Pattern == BubblePattern.Invisible;
 }

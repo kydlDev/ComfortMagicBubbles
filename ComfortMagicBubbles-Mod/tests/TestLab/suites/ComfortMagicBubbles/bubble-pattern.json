@@ -45,9 +45,17 @@
     { "do": "wait", "seconds": 0.4 },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "contains": "pattern 5 ", "label": "Comb" },
 
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "Outline" } },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "contains": "pattern 6 ", "label": "Outline only: the shader's empty pattern, only the rim is drawn" },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "Invisible" } },
+    { "do": "wait", "seconds": 0.4 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.sphereOn", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "False", "label": "Invisible: the sphere is switched off" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "0", "why": "(invisible: opacity 0, so light and smoke follow)", "settle": 0.2 } },
     { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "GameDefault" } },
     { "do": "wait", "seconds": 0.5 },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "notContains": "ComfortMagicBubbles/Pattern", "label": "the game's default: the game's material is back" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.sphereOn", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "True", "label": "the sphere is back on after Invisible" },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "21", "why": "(game material again: opacity 40 % of the game's 52 %)", "settle": 0.4 } }
   ],
   "timeout": 120
