@@ -1,7 +1,5 @@
 using KydlCore.Common;
 using ComfortMagicBubbles.Bootstrap;
-using ComfortMagicBubbles.Features.Example.Infrastructure;
-using ComfortMagicBubbles.Presentation.Hub.Commands;
 using ComfortMagicBubbles.Presentation.Hub.Registration;
 
 namespace ComfortMagicBubbles.Testing.TestHooks
@@ -27,20 +25,8 @@ namespace ComfortMagicBubbles.Testing.TestHooks
         [TestHook("ComfortMagicBubbles.featureRunning")]
         static bool FeatureRunning(string id) { return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id); }
 
-        /// Is the example tab registered in the KY hub right now (no stale tab after the feature stops)?
-        [TestHook("ComfortMagicBubbles.exampleTab")]
-        static bool ExampleTab() { return global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, HubTabs.ExampleId); }
-
-        /// EXAMPLE: the same path as the hub slider (dispatcher -> handler -> rules -> executor). Returns the response, e.g. "Success: clamped into range".
-        [TestHook("ComfortMagicBubbles.example.set")]
-        static string ExampleSet(double value)
-        {
-            if (ModInstaller.Current == null) return "Failed: mod not installed";
-            return ExampleCommands.SetValue(ModInstaller.Current.Deps.Commands, (float)value).ToString();
-        }
-
-        /// EXAMPLE: the current value.
-        [TestHook("ComfortMagicBubbles.example.value")]
-        static double ExampleValue() { return ExampleFeature.Instance != null ? ExampleFeature.Instance.Value : double.NaN; }
+        /// Is the Bubbles tab registered in the KY hub right now (no stale tab after the feature stops)?
+        [TestHook("ComfortMagicBubbles.bubblesTab")]
+        static bool BubblesTab() { return global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, HubTabs.BubblesId); }
     }
 }

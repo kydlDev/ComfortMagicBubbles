@@ -12,11 +12,7 @@ namespace ComfortMagicBubbles.Ui
         {
             { "comfortmagicbubbles_menu_title", "ComfortMagicBubbles" },
             { "comfortmagicbubbles_menu_footer", "Esc to close" },
-            { "comfortmagicbubbles_tab_example", "Example" },
             { "comfortmagicbubbles_tab_settings", "Settings" },
-            { "comfortmagicbubbles_tab_example_section", "Example" },
-            { "comfortmagicbubbles_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). Replace its content in ExampleTabView." },
-            { "comfortmagicbubbles_tab_example_slider", "Example value" },
         };
 
 

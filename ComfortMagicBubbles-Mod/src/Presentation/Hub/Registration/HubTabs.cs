@@ -15,8 +15,8 @@ namespace ComfortMagicBubbles.Presentation.Hub.Registration
     /// </summary>
     internal static class HubTabs
     {
-        internal const string ExampleId = "example", SettingsId = "settings", BubblesId = "bubbles";
-        const int BubblesOrder = 0, ExampleOrder = 50, SettingsOrder = 100;
+        internal const string SettingsId = "settings", BubblesId = "bubbles";
+        const int BubblesOrder = 0, SettingsOrder = 100;
 
         /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is registered.
         internal static bool RegisterModPage(ConfigFile config)
@@ -37,17 +37,6 @@ namespace ComfortMagicBubbles.Presentation.Hub.Registration
 
         /// The Bubbles feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
         internal static bool RemoveBubblesTab() { return RemoveTab(BubblesId); }
-
-        /// The example feature's tab (its Start). `page` builds the view model each time the tab is opened. Expected outcome: the tab is registered.
-        internal static bool AddExampleTab(Func<ExamplePage> page)
-        {
-            var tab = global::KydlCore.Features.Hub.Contracts.KyHub.AddTab(Plugin.ModGuid, ExampleId, Loc.T("comfortmagicbubbles_tab_example"), () => ExampleTabView.Build(k => Loc.T(k), page()), ExampleOrder);
-            ModLog.Verbose("HubTabs: example tab " + (tab != null ? "registered" : "FAILED"));
-            return tab != null;
-        }
-
-        /// The example feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
-        internal static bool RemoveExampleTab() { return RemoveTab(ExampleId); }
 
         /// Mod unload: every tab of this mod is removed. Expected outcome: the settings tab is gone.
         internal static bool UnregisterModPage() { return RemoveTab(SettingsId); }
