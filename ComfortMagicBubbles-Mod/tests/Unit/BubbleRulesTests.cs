@@ -8,6 +8,9 @@ namespace ComfortMagicBubbles.Tests.Unit
         [TestCase("vfx_StaffShield(Clone)", BubbleKind.StaffShield)]
         [TestCase("vfx_FrostOrbs(Clone)", BubbleKind.FrostOrbs)]
         [TestCase("vfx_GoblinShield", BubbleKind.GoblinShield)]
+        [TestCase("vfx_GoblinShield(Clone)", BubbleKind.GoblinShield)]
+        [TestCase("vfx_FrostOrbs", BubbleKind.FrostOrbs)]
+        [TestCase("  vfx_StaffShield(Clone) ", BubbleKind.StaffShield)]
         public void TryGetKind_KnownPrefabs(string prefab, BubbleKind expected)
         {
             Assert.That(BubbleRules.TryGetKind(prefab, out var kind), Is.True);
@@ -18,6 +21,12 @@ namespace ComfortMagicBubbles.Tests.Unit
         [TestCase("")]
         [TestCase("fx_StaffShield_Hit(Clone)")]
         [TestCase("vfx_GoblinShield_old")]
+        [TestCase("vfx_StaffShield(Clone)(Clone)")]
+        [TestCase("vfx_StaffShield(clone)")]
+        [TestCase("VFX_StaffShield")]
+        [TestCase("xvfx_FrostOrbs")]
+        [TestCase("vfx_FrostOrb")]
+        [TestCase("   ")]
         public void TryGetKind_UnknownPrefabs(string prefab)
         {
             Assert.That(BubbleRules.TryGetKind(prefab, out _), Is.False);

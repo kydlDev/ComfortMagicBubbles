@@ -9,21 +9,35 @@ internal static class BubbleRules
     /// <summary>Which bubble a spawned start-effect prefab is. Expected outcome: true and <paramref name="kind"/> set for the three known prefabs (with or without "(Clone)"); false otherwise.</summary>
     internal static bool TryGetKind(string prefabName, out BubbleKind kind)
     {
+        // Asked for every object the world creates: no string is built here (the first version trimmed and cut "(Clone)" off, 40-64 bytes per
+        // object - tests/_quality/benchmarks.md). Only a name with white space around it takes the trimming path.
         kind = BubbleKind.StaffShield;
-        var name = prefabName?.Trim();
-        if (name != null && name.EndsWith(CloneSuffix)) name = name.Substring(0, name.Length - CloneSuffix.Length);
-        var known = name == StaffShieldPrefab || name == FrostOrbsPrefab || name == GoblinShieldPrefab;
-        if (name == FrostOrbsPrefab)
+        var name = NeedsTrim(prefabName) ? prefabName.Trim() : prefabName;
+        var frostOrbs = Is(name, FrostOrbsPrefab);
+        var goblinShield = Is(name, GoblinShieldPrefab);
+        if (frostOrbs)
         {
             kind = BubbleKind.FrostOrbs;
         }
-        else if (name == GoblinShieldPrefab)
+        else if (goblinShield)
         {
             kind = BubbleKind.GoblinShield;
         }
 
-        return known;
+        return frostOrbs || goblinShield || Is(name, StaffShieldPrefab);
     }
+
+    /// <summary>True when the object name is the prefab's name, alone or followed by "(Clone)" (exact, ordinal comparison).</summary>
+    static bool Is(string name, string prefab)
+    {
+        var plain = name != null && name.Length == prefab.Length;
+        var clone = name != null && name.Length == prefab.Length + CloneSuffix.Length
+            && string.CompareOrdinal(name, prefab.Length, CloneSuffix, 0, CloneSuffix.Length) == 0;
+        return (plain || clone) && string.CompareOrdinal(name, 0, prefab, 0, prefab.Length) == 0;
+    }
+
+    static bool NeedsTrim(string name) =>
+        !string.IsNullOrEmpty(name) && (char.IsWhiteSpace(name[0]) || char.IsWhiteSpace(name[name.Length - 1]));
 
     /// <summary>Who wears the bubble: the local player, another player, a tamed animal, or any other creature (e.g. a goblin shaman's allies).</summary>
     internal static BubbleTarget Classify(bool isPlayer, bool isLocalPlayer, bool isTamed)
