@@ -1,0 +1,32 @@
+{
+  "name": "bubble-pattern-kinds",
+  "description": "D-028: the pattern setting is per bubble kind and reaches every wearer - own Frost Orbs (Hex) and Goblin Shaman shield (Cage) draw their pattern while the Staff of Shield keeps the game's material; another player's Staff of Shield bubble (Clear sky, simulated replica) and a tamed animal's Frost Orbs / Goblin shield bubbles take the pattern too, with its own colour while the colour row is on Default",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "use", "block": "arenaWithPlayer2" },
+    { "do": "hook", "label": "the second player is in the world", "name": "ComfortMagicBubbles.bubble.players", "contains": "Bjornita" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear the arena" },
+    { "do": "setConfig", "values": { "Staff of Frost Orbs - Look/Pattern": "Hex", "Staff of Frost Orbs - Look/Opacity": 40, "Goblin Shaman shield - Look/Pattern": "Cage" } },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_FrostOrbs" } },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_FrostOrbs" }, "contains": "shader ComfortMagicBubbles/Pattern pattern 3 ", "label": "own Frost Orbs: the Hex pattern" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_FrostOrbs", "percent": "40", "why": "(Frost Orbs opacity reaches its pattern)", "settle": 0.5 } },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "GoblinShaman_shield" } },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "contains": "shader ComfortMagicBubbles/Pattern pattern 4 ", "label": "own Goblin Shaman shield: the Cage pattern" },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "notContains": "ComfortMagicBubbles/Pattern", "label": "the Staff of Shield keeps the game's material: the pattern is per kind" },
+
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "ClearSky" } },
+    { "do": "hook", "label": "her bubble appears", "name": "ComfortMagicBubbles.bubble.spawnReplica", "args": { "who": "Bjornita", "effect": "Staff_shield" }, "expect": "spawned" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "label": "another player's bubble: the Clear sky pattern in its own colour (her colour row is on Default)", "name": "ComfortMagicBubbles.bubble.replicaLook", "args": {}, "contains": "#BFE6FF" },
+    { "do": "hook", "label": "her simulated bubble is removed", "name": "ComfortMagicBubbles.bubble.clearReplica", "args": {}, "expect": "removed" },
+
+    { "do": "use", "block": "spawnCreature", "args": { "tag": "pet", "prefab": "Boar", "tamed": true } },
+    { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "pet", "effect": "Staff_FrostOrbs" } },
+    { "do": "use", "block": "expectCreatureLook", "args": { "tag": "pet", "effect": "Staff_FrostOrbs", "look": "#FF80E6/40", "why": "(a tame's Frost Orbs: Hex colour, Frost Orbs opacity 40)" } },
+    { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "pet", "effect": "GoblinShaman_shield" } },
+    { "do": "use", "block": "expectCreatureLook", "args": { "tag": "pet", "effect": "GoblinShaman_shield", "look": "#66FFCC", "why": "(a tame's Goblin shield: Cage colour)" } },
+    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
+  ],
+  "timeout": 150
+}
