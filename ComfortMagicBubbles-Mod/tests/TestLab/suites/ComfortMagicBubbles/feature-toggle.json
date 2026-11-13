@@ -13,14 +13,14 @@
       "do": "hook",
       "name": "ComfortMagicBubbles.featureRunning",
       "args": {
-        "id": "example"
+        "id": "bubbles"
       },
       "expect": true,
       "label": "running at start"
     },
     {
       "do": "hook",
-      "name": "ComfortMagicBubbles.exampleTab",
+      "name": "ComfortMagicBubbles.bubblesTab",
       "expect": true,
       "label": "tab registered"
     },
@@ -36,7 +36,7 @@
         "check": "hook",
         "name": "ComfortMagicBubbles.featureRunning",
         "args": {
-          "id": "example"
+          "id": "bubbles"
         },
         "expect": false
       },
@@ -44,7 +44,7 @@
     },
     {
       "do": "hook",
-      "name": "ComfortMagicBubbles.exampleTab",
+      "name": "ComfortMagicBubbles.bubblesTab",
       "expect": false,
       "label": "tab removed while off"
     },
@@ -54,8 +54,8 @@
       "args": {
         "mod": "com.kydldev.ComfortMagicBubbles"
       },
-      "notContains": "example",
-      "label": "hub lists no example tab"
+      "notContains": "bubbles",
+      "label": "hub lists no bubbles tab"
     },
     {
       "do": "setConfig",
@@ -69,7 +69,7 @@
         "check": "hook",
         "name": "ComfortMagicBubbles.featureRunning",
         "args": {
-          "id": "example"
+          "id": "bubbles"
         },
         "expect": true
       },
@@ -77,7 +77,7 @@
     },
     {
       "do": "hook",
-      "name": "ComfortMagicBubbles.exampleTab",
+      "name": "ComfortMagicBubbles.bubblesTab",
       "expect": true,
       "label": "tab back"
     }

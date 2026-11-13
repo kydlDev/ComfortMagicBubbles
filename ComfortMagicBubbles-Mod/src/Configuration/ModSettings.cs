@@ -28,10 +28,6 @@ namespace ComfortMagicBubbles.Configuration
         /// Read at call time, never cached, so a config change applies at once.
         public static bool FeatureOn(ConfigEntry<bool> ownEnable) { return On && (ownEnable == null || ownEnable.Value); }
 
-        // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing -----------------------------------
-        public static readonly Tunable<float> ExampleSpeed = new Tunable<float>("Example", "ExampleSpeed", 1f, 0f, 10f,
-            "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with ModSettings.ExampleSpeed.Value.");
-
         /// Expected outcome: every player entry is bound (returns that check).
         public static bool Bind(ConfigFile c)
         {
