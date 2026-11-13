@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "ComfortMagicBubbles",
     "description":  "ComfortMagicBubbles: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers (MIGRATION_DECISIONS C14-C21)",
     "requireMods":  [
@@ -12,246 +12,46 @@
                         }
                     ],
     "configOverrides":  [
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Enable",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Blend seconds",
-                                "value":  "0.5"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Crowd - Enabled",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Crowd - Fade to",
-                                "value":  "30"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Crowd - Characters",
-                                "value":  "3"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Crowd - Radius",
-                                "value":  "20"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Interior - Enabled",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Interior - Fade to",
-                                "value":  "30"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Camera close - Enabled",
-                                "value":  "false"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Camera close - Fade to",
-                                "value":  "30"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Mounted - Enabled",
-                                "value":  "false"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Mounted - Fade to",
-                                "value":  "30"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Aiming - Enabled",
-                                "value":  "false"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Aiming - Fade to",
-                                "value":  "30"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Building - Enabled",
-                                "value":  "false"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Building - Fade to",
-                                "value":  "30"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Night - Enabled",
-                                "value":  "false"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Night - Fade to",
-                                "value":  "30"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Auto-fade",
-                                "key":  "Camera close - Start distance",
-                                "value":  "3"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Look",
-                                "key":  "Opacity",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Look",
-                                "key":  "Distortion-free",
-                                "value":  "false"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Look",
-                                "key":  "Reflection",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Look",
-                                "key":  "Pattern",
-                                "value":  "GameDefault"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Look",
-                                "key":  "Pattern strength",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Look",
-                                "key":  "Pattern speed",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Look",
-                                "key":  "Pattern density",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Look",
-                                "key":  "Opacity",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Look",
-                                "key":  "Distortion-free",
-                                "value":  "false"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Look",
-                                "key":  "Reflection",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Look",
-                                "key":  "Pattern",
-                                "value":  "GameDefault"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Look",
-                                "key":  "Pattern strength",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Look",
-                                "key":  "Pattern speed",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Look",
-                                "key":  "Pattern density",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Look",
-                                "key":  "Opacity",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Look",
-                                "key":  "Distortion-free",
-                                "value":  "false"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Look",
-                                "key":  "Reflection",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Look",
-                                "key":  "Pattern",
-                                "value":  "GameDefault"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Look",
-                                "key":  "Pattern strength",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Look",
-                                "key":  "Pattern speed",
-                                "value":  "100"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Look",
-                                "key":  "Pattern density",
-                                "value":  "100"
-                            },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Enable", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Blend seconds", "value": "0.5" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Enabled", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Characters", "value": "3" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Radius", "value": "20" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Interior - Enabled", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Interior - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Camera close - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Camera close - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Mounted - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Mounted - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Aiming - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Aiming - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Building - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Building - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Night - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Night - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Camera close - Start distance", "value": "3" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Reflection", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern density", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Reflection", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern density", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Reflection", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern density", "value": "100" },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
                                 "section":  "General",
@@ -364,16 +164,6 @@
                   "bubble-aim-probe",
                   "bubble-aiming",
                   "bubble-pattern",
-                  "meta-two-is-no-crowd",
-                  "rep01-bubble-pattern",
-                  "rep02-bubble-pattern",
-                  "rep03-bubble-pattern",
-                  "rep04-bubble-pattern",
-                  "rep05-bubble-pattern",
-                  "rep06-bubble-pattern",
-                  "rep07-bubble-pattern",
-                  "rep08-bubble-pattern",
-                  "rep09-bubble-pattern",
-                  "rep10-bubble-pattern"
+                  "meta-two-is-no-crowd"
               ]
 }
