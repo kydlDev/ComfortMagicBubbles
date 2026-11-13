@@ -1,0 +1,23 @@
+{
+  "name": "bubble-crowd-who-counts",
+  "description": "D-020 auto-fade, Crowd rule: players and tamed animals count, a wild creature with a bubble does not - you + another player + a wild Goblin are 2 (no fade); the moment the Goblin is tamed they are 3 and the bubbles dim",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
+    { "do": "peerJoin", "name": "Bjornita", "dx": 4, "dz": 0 },
+    { "do": "wait", "seconds": 2 },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
+    { "do": "hook", "label": "the other player's bubble appears", "name": "ComfortMagicBubbles.bubble.spawnReplica", "args": { "who": "Bjornita", "effect": "Staff_shield" }, "expect": "spawned", "stop": true },
+    { "do": "use", "block": "spawnCreature", "args": { "tag": "wild", "prefab": "Goblin" } },
+    { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "wild", "effect": "Staff_shield" } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(you + another player + a WILD creature = 2 counted: no fade)" } },
+    { "do": "hook", "label": "the Goblin becomes a tamed animal", "name": "ComfortMagicBubbles.creature.tame", "args": { "tag": "wild" }, "expect": "tamed", "stop": true },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(now 3 counted characters: fade to 30 %)" } },
+    { "do": "hook", "label": "the other player's bubble dims too", "name": "ComfortMagicBubbles.bubble.replicaLook", "args": {}, "contains": "/16" },
+    { "do": "hook", "label": "her simulated bubble is removed", "name": "ComfortMagicBubbles.bubble.clearReplica", "args": {}, "expect": "removed" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(her bubble is gone: 2 left, back to normal)" } },
+    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
+  ],
+  "timeout": 120
+}

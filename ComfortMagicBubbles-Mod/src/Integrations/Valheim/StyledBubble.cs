@@ -10,11 +10,14 @@ namespace ComfortMagicBubbles.Integrations.Valheim;
 /// <summary>
 /// One bubble the mod looks after. Remembers the game's own values once, then (re)applies the settings: the main look (opacity, distortion-free -
 /// every bubble, D-011) and the colour extra (only while "Default color" is off, D-008). Called again when a setting changes, so the bubble on
-/// screen follows the config / hub live. With the feature off it restores the game's own values.
+/// screen follows the config / hub live. Every frame it blends towards what the auto-fade rules ask for (D-019) and repaints only while that
+/// value moves. With the feature off it restores the game's own values.
 /// </summary>
 internal sealed class StyledBubble : MonoBehaviour
 {
     const string SphereName = "Sphere";
+    const string StatusKey = "bubble-auto-fade";
+    const double StatusSeconds = 5d;
     static readonly int ColorId = Shader.PropertyToID("_Color");
     static readonly int TintId = Shader.PropertyToID("_TintColor");
     static readonly int RefractionId = Shader.PropertyToID("_RefractionIntensity");
@@ -28,8 +31,26 @@ internal sealed class StyledBubble : MonoBehaviour
     BubbleLights _lights;
     BubbleSmoke _smoke;
 
+    // What the settings asked for at the last Apply (kept so the per-frame blend repaints without asking the settings again).
+    BubbleLook _look = BubbleLook.Game;
+    bool _recolour;
+    Color _colour = Color.white;
+
+    // The auto-fade: where the blend is now and where it is going.
+    BubbleFade _fade = BubbleFade.None;
+    BubbleFade _fadeTarget = BubbleFade.None;
+
     /// <summary>The bubble kind (set by <see cref="Initialise"/>).</summary>
     internal BubbleKind Kind => _kind;
+
+    /// <summary>The character the bubble is on (null once that character is gone).</summary>
+    internal Character Wearer => _wearer;
+
+    /// <summary>The auto-fade factors the bubble shows right now (mid-blend values included).</summary>
+    internal BubbleFade Fade => _fade;
+
+    /// <summary>Every bubble the mod looks after that is on screen now. Read-only for callers.</summary>
+    internal static HashSet<StyledBubble> LiveBubbles => Live;
 
     /// <summary>Reads the game's own values and ties the bubble to its wearer. Expected outcome: true when the bubble has a usable sphere material.</summary>
     internal bool Initialise(BubbleKind kind, Character wearer)
@@ -62,6 +83,13 @@ internal sealed class StyledBubble : MonoBehaviour
         return ready && Paint();
     }
 
+    /// <summary>Re-applies the settings to every bubble on screen.</summary>
+    internal static void RestyleAll()
+    {
+        foreach (var bubble in new List<StyledBubble>(Live))
+            if (bubble != null) bubble.Apply();
+    }
+
     /// <summary>Remembers what the game set, once: restoring and opacity scaling both start from these values.</summary>
     void ReadGameValues(MeshRenderer meshRenderer)
     {
@@ -75,31 +103,41 @@ internal sealed class StyledBubble : MonoBehaviour
             $"refraction {_gameRefraction}, {_lights.Count} light(s), {_smoke.Count} particle system(s)");
     }
 
-    /// <summary>Writes look and colour into the material; the lights and the smoke particles follow (D-016). Expected outcome: true when the bubble colour carries the configured opacity.</summary>
+    /// <summary>
+    /// Asks the settings what this bubble should look like, remembers the answer and writes it (D-016: the lights and the smoke follow).
+    /// Expected outcome: true when the bubble colour carries the configured opacity.
+    /// </summary>
     bool Paint()
     {
         var feature = BubblesFeature.Instance;
         var running = feature != null && feature.Running;
-        var look = running ? feature.LookOf(_kind) : BubbleLook.Game;
         var choice = running ? feature.Choose(_kind, Target(out var playerName), playerName) : BubbleColorChoice.GameDefault;
-        var recolour = running && !choice.UseGameColor;
-        var rgb = recolour ? new Color(choice.Color.R / 255f, choice.Color.G / 255f, choice.Color.B / 255f) : Color.white;
+        _look = running ? feature.LookOf(_kind) : BubbleLook.Game;
+        _recolour = running && !choice.UseGameColor;
+        _colour = _recolour ? new Color(choice.Color.R / 255f, choice.Color.G / 255f, choice.Color.B / 255f) : Color.white;
+        if (!running)
+        {
+            // Feature off: the game's own look at once, no fade left over.
+            _fade = BubbleFade.None;
+            _fadeTarget = BubbleFade.None;
+        }
 
-        Write(ColorId, _gameColor, rgb, recolour, look);
-        Write(TintId, _gameTint, rgb, recolour, look);
-        if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, look.DistortionFree ? 0f : _gameRefraction);
-        var lights = _lights.Apply(recolour, rgb, look);
-        var smoke = _smoke.Apply(recolour, rgb, look);
-        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {look.OpacityPercent}%, distortion-free {look.DistortionFree}, colour {(recolour ? choice.Color.ToHex() : "game")}, " +
-            $"{lights} light(s) and {smoke} particle system(s) follow");
-        return !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, look.ScaleAlpha(_gameColor.a));
+        var shown = Render();
+        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
+            $"auto-fade {_fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
+        return !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
     }
 
-    /// <summary>Re-applies the settings to every bubble on screen.</summary>
-    internal static void RestyleAll()
+    /// <summary>Writes the remembered look, dimmed by the auto-fade as it is now, into material, lights and smoke. Expected outcome: the look written.</summary>
+    BubbleLook Render()
     {
-        foreach (var bubble in new List<StyledBubble>(Live))
-            if (bubble != null) bubble.Apply();
+        var shown = _look.WithFade(_fade);
+        Write(ColorId, _gameColor, shown);
+        Write(TintId, _gameTint, shown);
+        if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
+        _lights.Apply(_recolour, _colour, shown);
+        _smoke.Apply(_recolour, _colour, shown);
+        return shown;
     }
 
     BubbleTarget Target(out string playerName)
@@ -109,12 +147,42 @@ internal sealed class StyledBubble : MonoBehaviour
         return BubbleRules.Classify(player != null, player != null && player == Player.m_localPlayer, _wearer.IsTamed());
     }
 
-    void Write(int propertyId, Color gameValue, Color rgb, bool recolour, BubbleLook look)
+    void Write(int propertyId, Color gameValue, BubbleLook shown)
     {
         if (!_material.HasProperty(propertyId)) return;
-        var colour = recolour ? rgb : gameValue;
-        colour.a = look.ScaleAlpha(gameValue.a);
+        var colour = _recolour ? _colour : gameValue;
+        colour.a = shown.ScaleAlpha(gameValue.a);
         _material.SetColor(propertyId, colour);
+    }
+
+    /// <summary>
+    /// Auto-fade (D-019): asks the rules where this bubble should be, moves one blend step towards it and repaints only when the value moved.
+    /// No allocation while nothing changes; the log lines are built only when a rule starts or stops, and every few seconds for the status.
+    /// </summary>
+    void Update()
+    {
+        var feature = BubblesFeature.Instance;
+        if (_material == null || _wearer == null || feature == null || !feature.Running) return;
+
+        var settings = feature.FadeSettings;
+        var target = BubbleFadeRules.Target(settings, BubbleSituation.FactsFor(_wearer, settings));
+        if (!target.Equals(_fadeTarget))
+        {
+            ModLog.State($"auto-fade of '{name}' ({_kind}) on {_wearer.name}", _fadeTarget.ToString(), target.ToString(), BubbleSituation.Describe());
+            _fadeTarget = target;
+        }
+
+        var next = BubbleFadeRules.Step(_fade, target, Time.deltaTime, settings.BlendSeconds);
+        if (!next.Equals(_fade))
+        {
+            _fade = next;
+            Render();
+        }
+
+        if (ModLog.IsDue(StatusKey, StatusSeconds))
+        {
+            ModLog.Every(StatusKey, StatusSeconds, $"StyledBubble: {Live.Count} bubble(s) on screen; '{name}' ({_kind}) on {_wearer.name}: auto-fade {_fade} (target {_fadeTarget}); {BubbleSituation.Describe()}");
+        }
     }
 
     void OnEnable() => Live.Add(this);
