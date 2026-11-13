@@ -3,10 +3,8 @@
   "description": "D-020 auto-fade, Crowd rule: players and tamed animals count, a wild creature with a bubble does not - you + another player + a wild Goblin are 2 (no fade); the moment the Goblin is tamed they are 3 and the bubbles dim",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
-    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
-    { "do": "peerJoin", "name": "Bjornita", "dx": 4, "dz": 0 },
-    { "do": "wait", "seconds": 2 },
+    { "do": "use", "block": "arenaWithPlayer2" },
+    { "do": "setConfig", "values": { "Auto-fade/Crowd - Radius": 40 } },
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
     { "do": "hook", "label": "the other player's bubble appears", "name": "ComfortMagicBubbles.bubble.spawnReplica", "args": { "who": "Bjornita", "effect": "Staff_shield" }, "expect": "spawned", "stop": true },
     { "do": "use", "block": "spawnCreature", "args": { "tag": "wild", "prefab": "Goblin" } },

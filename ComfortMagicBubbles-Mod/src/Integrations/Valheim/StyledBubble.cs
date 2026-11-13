@@ -39,6 +39,8 @@ internal sealed class StyledBubble : MonoBehaviour
     // The auto-fade: where the blend is now and where it is going.
     BubbleFade _fade = BubbleFade.None;
     BubbleFade _fadeTarget = BubbleFade.None;
+    BubbleFadeCauses _causes = BubbleFadeCauses.None;
+    MeshRenderer _sphere;
 
     /// <summary>The bubble kind (set by <see cref="Initialise"/>).</summary>
     internal BubbleKind Kind => _kind;
@@ -93,6 +95,7 @@ internal sealed class StyledBubble : MonoBehaviour
     /// <summary>Remembers what the game set, once: restoring and opacity scaling both start from these values.</summary>
     void ReadGameValues(MeshRenderer meshRenderer)
     {
+        _sphere = meshRenderer;
         _material = meshRenderer.material;
         _gameColor = _material.HasProperty(ColorId) ? _material.GetColor(ColorId) : Color.white;
         _gameTint = _material.HasProperty(TintId) ? _material.GetColor(TintId) : Color.white;
@@ -165,12 +168,20 @@ internal sealed class StyledBubble : MonoBehaviour
         if (_material == null || _wearer == null || feature == null || !feature.Running) return;
 
         var settings = feature.FadeSettings;
-        var target = BubbleFadeRules.Target(settings, BubbleSituation.FactsFor(_wearer, settings));
-        if (!target.Equals(_fadeTarget))
+        var facts = BubbleSituation.FactsFor(_wearer, settings);
+        MeasureCamera(ref facts);
+        var target = BubbleFadeRules.Target(settings, facts);
+
+        // The log follows the rules that apply, not the factors: the camera rule moves its factor every frame.
+        var causes = BubbleFadeRules.Causes(settings, facts);
+        if (causes != _causes)
         {
-            ModLog.State($"auto-fade of '{name}' ({_kind}) on {_wearer.name}", _fadeTarget.ToString(), target.ToString(), BubbleSituation.Describe());
-            _fadeTarget = target;
+            ModLog.State($"auto-fade rules of '{name}' ({_kind}) on {_wearer.name}", _causes.ToString(), causes.ToString(),
+                $"target {target}, camera {facts.CameraDistanceMetres:0.0} m from the centre, radius {facts.BubbleRadiusMetres:0.0} m; {BubbleSituation.Describe()}");
+            _causes = causes;
         }
+
+        _fadeTarget = target;
 
         var next = BubbleFadeRules.Step(_fade, target, Time.deltaTime, settings.BlendSeconds);
         if (!next.Equals(_fade))
@@ -183,6 +194,20 @@ internal sealed class StyledBubble : MonoBehaviour
         {
             ModLog.Every(StatusKey, StatusSeconds, $"StyledBubble: {Live.Count} bubble(s) on screen; '{name}' ({_kind}) on {_wearer.name}: auto-fade {_fade} (target {_fadeTarget}); {BubbleSituation.Describe()}");
         }
+    }
+
+    /// <summary>
+    /// Camera rule facts: the distance from the camera to the shell's centre and the shell's radius, both measured from the Sphere renderer's
+    /// world bounds (so a bubble that grows or shrinks is followed). Without a camera or sphere the radius stays 0 and the rule does not apply.
+    /// </summary>
+    void MeasureCamera(ref BubbleFadeFacts facts)
+    {
+        var camera = Camera.main;
+        if (_sphere == null || camera == null) return;
+
+        var bounds = _sphere.bounds;
+        facts.BubbleRadiusMetres = bounds.extents.x;
+        facts.CameraDistanceMetres = Vector3.Distance(camera.transform.position, bounds.center);
     }
 
     void OnEnable() => Live.Add(this);

@@ -20,6 +20,17 @@
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Radius", "value": "20" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Interior - Enabled", "value": "true" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Interior - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Camera close - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Camera close - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Mounted - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Mounted - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Aiming - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Aiming - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Building - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Building - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Night - Enabled", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Night - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Camera close - Start distance", "value": "3" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Opacity", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Distortion-free", "value": "false" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Opacity", "value": "100" },
@@ -126,6 +137,9 @@
                   "bubble-crowd",
                   "bubble-crowd-who-counts",
                   "bubble-interior",
+                  "bubble-night",
+                  "bubble-building",
+                  "bubble-camera",
                   "meta-two-is-no-crowd"
               ]
 }

@@ -32,6 +32,29 @@ internal static class BubbleFadeRules
     }
 
     /// <summary>
+    /// The rules that apply to this bubble right now (a rule that is switched off never does), for the log. Expected outcome:
+    /// <see cref="BubbleFadeCauses.None"/> while the functionality is off or nothing applies; one flag per applying rule otherwise.
+    /// </summary>
+    internal static BubbleFadeCauses Causes(BubbleFadeSettings settings, BubbleFadeFacts facts)
+    {
+        var causes = BubbleFadeCauses.None;
+        if (settings.Enabled)
+        {
+            causes |= Flag(settings.Crowd.On && IsCrowd(settings, facts), BubbleFadeCauses.Crowd);
+            causes |= Flag(settings.Interior.On && facts.Indoors, BubbleFadeCauses.Interior);
+            causes |= Flag(CameraClose(settings, facts) < BubbleFade.Full, BubbleFadeCauses.CameraClose);
+            causes |= Flag(settings.Mounted.On && facts.Mounted, BubbleFadeCauses.Mounted);
+            causes |= Flag(settings.Aiming.On && facts.Aiming, BubbleFadeCauses.Aiming);
+            causes |= Flag(settings.Building.On && facts.Building, BubbleFadeCauses.Building);
+            causes |= Flag(settings.Night.On && facts.Night, BubbleFadeCauses.Night);
+        }
+
+        return causes;
+    }
+
+    static BubbleFadeCauses Flag(bool applies, BubbleFadeCauses cause) => applies ? cause : BubbleFadeCauses.None;
+
+    /// <summary>
     /// Crowd (user, 2026-11-13): "3 characters with bubbles (including the player), count either tamed animals or players, in an area less
     /// than 20m". Expected outcome: true for a bubble whose wearer is one of at least <see cref="BubbleFadeSettings.CrowdCount"/> counted characters.
     /// </summary>

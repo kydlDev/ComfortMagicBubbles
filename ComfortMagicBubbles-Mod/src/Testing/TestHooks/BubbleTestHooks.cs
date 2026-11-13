@@ -91,6 +91,43 @@ internal static class BubbleTestHooks
 
     const float InteriorTestHeight = 5000f, GroundClearance = 0.5f;
 
+    /// Makes it night or day with the game's own debug time of day (the lab freezes time anyway). Expected outcome: "night requested" / "day requested"
+    /// (EnvMan.IsNight follows on the game's next update: read it back with the timeOfDay hook).
+    [TestHook("ComfortMagicBubbles.bubble.night")]
+    static string Night(bool night)
+    {
+        var env = EnvMan.instance;
+        if (env == null) return Reason("no EnvMan");
+        env.m_debugTimeOfDay = true;
+        env.m_debugTime = night ? 0f : 0.5f;
+        return night ? "night requested" : "day requested";
+    }
+
+    /// What the game says about the time right now. Expected outcome: "night" or "day".
+    [TestHook("ComfortMagicBubbles.bubble.timeOfDay")]
+    static string TimeOfDay() => EnvMan.instance != null && EnvMan.IsNight() ? "night" : "day";
+
+    /// Takes the hammer out or puts every item away: the game's build mode (InPlaceMode, set on its next update) is what the Building rule reads.
+    /// Expected outcome: "hammer out" / "hammer away".
+    [TestHook("ComfortMagicBubbles.bubble.building")]
+    static string Building(bool hammerOut)
+    {
+        var player = Player.m_localPlayer;
+        if (player == null) return Reason("no local player");
+        if (hammerOut)
+        {
+            var hammer = player.GetInventory().GetAllItems().Find(i => i.m_shared.m_name == "$item_hammer");
+            if (hammer == null) return Reason("no hammer in the inventory (give it first)");
+            player.EquipItem(hammer);
+        }
+        else
+        {
+            player.UnequipAllItems();
+        }
+
+        return hammerOut ? "hammer out" : "hammer away";
+    }
+
     /// The name of the player the lab knows, e.g. to check that a puppet exists. Expected outcome: a comma list of player names.
     [TestHook("ComfortMagicBubbles.bubble.players")]
     static string Players()

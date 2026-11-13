@@ -222,6 +222,44 @@ public class BubbleFadeRulesTests
         Assert.That(new[] { next.Opacity, next.Light }, Is.EqualTo(new[] { 0.8f, 0.8f }).Within(Tolerance));
     }
 
+    [Test]
+    public void Causes_NothingApplies_None() => Assert.That(BubbleFadeRules.Causes(Defaults(), Quiet()), Is.EqualTo(BubbleFadeCauses.None));
+
+    [Test]
+    public void Causes_NamesEveryRuleThatApplies()
+    {
+        var facts = Quiet();
+        facts.Indoors = true;
+        facts.Mounted = true;
+        facts.Night = true;
+        facts.CameraDistanceMetres = 3f;
+        Assert.That(BubbleFadeRules.Causes(Defaults(), facts),
+            Is.EqualTo(BubbleFadeCauses.Interior | BubbleFadeCauses.Mounted | BubbleFadeCauses.Night | BubbleFadeCauses.CameraClose));
+    }
+
+    [Test]
+    public void Causes_StayTheSameWhileOnlyTheCameraFactorMoves()
+    {
+        var near = Quiet();
+        near.CameraDistanceMetres = 4f;
+        var nearer = Quiet();
+        nearer.CameraDistanceMetres = 3f;
+        Assert.That(BubbleFadeRules.Causes(Defaults(), near), Is.EqualTo(BubbleFadeRules.Causes(Defaults(), nearer)).And.EqualTo(BubbleFadeCauses.CameraClose));
+    }
+
+    [Test]
+    public void Causes_ARuleSwitchedOffOrTheFunctionalityOff_IsNeverNamed()
+    {
+        var settings = Defaults();
+        settings.Building = new BubbleFadeRule(false, 30);
+        var facts = Quiet();
+        facts.Building = true;
+        facts.Aiming = true;
+        Assert.That(BubbleFadeRules.Causes(settings, facts), Is.EqualTo(BubbleFadeCauses.Aiming));
+        settings.Enabled = false;
+        Assert.That(BubbleFadeRules.Causes(settings, facts), Is.EqualTo(BubbleFadeCauses.None));
+    }
+
     // The fade multiplies the configured look: opacity 50 % and a fade to 30 % leave 15 % of the game's alpha / light; Night dims the light further.
     [Test]
     public void Look_WithFade_ScalesAlphaAndLight()

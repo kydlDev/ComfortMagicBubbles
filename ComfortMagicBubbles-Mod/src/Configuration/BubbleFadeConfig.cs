@@ -9,7 +9,6 @@ namespace ComfortMagicBubbles.Configuration;
 /// The player's auto-fade settings (D-019 / D-020): the config section [Auto-fade] with its own Enable (a functionality of the mod,
 /// PROJECT_RULES 11) and, per rule, a switch, a "fade to" and its thresholds. The entries are the saved truth; <see cref="Current"/> is their
 /// plain-value copy for the rules, rebuilt the moment an entry changes, so a change applies at once.
-/// Rules that are not built yet (camera close, mounted, aiming, building, night) have no entries and stay off in <see cref="Current"/>.
 /// </summary>
 internal sealed class BubbleFadeConfig
 {
@@ -17,12 +16,15 @@ internal sealed class BubbleFadeConfig
     internal const string EnableKey = "Enable", BlendKey = "Blend seconds";
     internal const string CrowdOnKey = "Crowd - Enabled", CrowdFadeToKey = "Crowd - Fade to", CrowdCountKey = "Crowd - Characters", CrowdRadiusKey = "Crowd - Radius";
     internal const string InteriorOnKey = "Interior - Enabled", InteriorFadeToKey = "Interior - Fade to";
+    internal const string CameraOnKey = "Camera close - Enabled", CameraFadeToKey = "Camera close - Fade to", CameraStartKey = "Camera close - Start distance";
+    internal const string MountedOnKey = "Mounted - Enabled", MountedFadeToKey = "Mounted - Fade to";
+    internal const string AimingOnKey = "Aiming - Enabled", AimingFadeToKey = "Aiming - Fade to";
+    internal const string BuildingOnKey = "Building - Enabled", BuildingFadeToKey = "Building - Fade to";
+    internal const string NightOnKey = "Night - Enabled", NightFadeToKey = "Night - Fade to";
 
-    static readonly BubbleFadeRule Off = new BubbleFadeRule(false, BubbleFadeRule.MaxPercent);
-
-    ConfigEntry<bool> _enable, _crowdOn, _interiorOn;
-    ConfigEntry<int> _crowdFadeTo, _crowdCount, _interiorFadeTo;
-    ConfigEntry<float> _blend, _crowdRadius;
+    ConfigEntry<bool> _enable, _crowdOn, _interiorOn, _cameraOn, _mountedOn, _aimingOn, _buildingOn, _nightOn;
+    ConfigEntry<int> _crowdFadeTo, _crowdCount, _interiorFadeTo, _cameraFadeTo, _mountedFadeTo, _aimingFadeTo, _buildingFadeTo, _nightFadeTo;
+    ConfigEntry<float> _blend, _crowdRadius, _cameraStart;
 
     /// <summary>The settings as the rules read them. Before <see cref="Bind"/>: everything off.</summary>
     internal BubbleFadeSettings Current { get; private set; } = new BubbleFadeSettings { Enabled = false };
@@ -55,11 +57,34 @@ internal sealed class BubbleFadeConfig
                 "Interior rule: every bubble dims while you are inside a dungeon, cave or any other interior."));
             _interiorFadeTo = Watch(config.Bind(Section, InteriorFadeToKey, BubbleFadeRule.DefaultFadeToPercent, new ConfigDescription(
                 "Interior rule: how far the bubbles dim, in percent of their normal look (100 = not at all, 0 = invisible).", fadeTo)));
+            _cameraOn = Watch(config.Bind(Section, CameraOnKey, true,
+                "Camera rule: a bubble dims more and more the closer the camera comes to it, and is fully dimmed with the camera at or inside its shell."));
+            _cameraFadeTo = Watch(config.Bind(Section, CameraFadeToKey, BubbleFadeRule.DefaultFadeToPercent, new ConfigDescription(
+                "Camera rule: how far a bubble dims with the camera at its shell, in percent of its normal look (100 = not at all, 0 = invisible).", fadeTo)));
+            _cameraStart = Watch(config.Bind(Section, CameraStartKey, BubbleFadeSettings.DefaultCameraStartMetres, new ConfigDescription(
+                "Camera rule: the dimming starts this far outside the shell, in metres (0 = only at the shell).",
+                new AcceptableValueRange<float>(BubbleFadeSettings.MinCameraStartMetres, BubbleFadeSettings.MaxCameraStartMetres))));
+            _mountedOn = Watch(config.Bind(Section, MountedOnKey, true,
+                "Mounted rule: while you ride, your bubble and your mount's bubble dim."));
+            _mountedFadeTo = Watch(config.Bind(Section, MountedFadeToKey, BubbleFadeRule.DefaultFadeToPercent, new ConfigDescription(
+                "Mounted rule: how far the bubbles dim, in percent of their normal look (100 = not at all, 0 = invisible).", fadeTo)));
+            _aimingOn = Watch(config.Bind(Section, AimingOnKey, true,
+                "Aiming rule: your own bubble dims while you draw a bow (a charging staff cannot be told apart from the game's data)."));
+            _aimingFadeTo = Watch(config.Bind(Section, AimingFadeToKey, BubbleFadeRule.DefaultFadeToPercent, new ConfigDescription(
+                "Aiming rule: how far your bubble dims, in percent of its normal look (100 = not at all, 0 = invisible).", fadeTo)));
+            _buildingOn = Watch(config.Bind(Section, BuildingOnKey, true,
+                "Building rule: your own bubble dims while you have the hammer out (build mode)."));
+            _buildingFadeTo = Watch(config.Bind(Section, BuildingFadeToKey, BubbleFadeRule.DefaultFadeToPercent, new ConfigDescription(
+                "Building rule: how far your bubble dims, in percent of its normal look (100 = not at all, 0 = invisible).", fadeTo)));
+            _nightOn = Watch(config.Bind(Section, NightOnKey, true,
+                "Night rule: at night the light of the bubbles dims (the shell itself stays as it is)."));
+            _nightFadeTo = Watch(config.Bind(Section, NightFadeToKey, BubbleFadeRule.DefaultFadeToPercent, new ConfigDescription(
+                "Night rule: how far the bubble light dims, in percent of its normal brightness (100 = not at all, 0 = dark).", fadeTo)));
             Watch(_enable);
         }
 
         Rebuild(null, EventArgs.Empty);
-        return _enable != null && _interiorFadeTo != null && Current.Enabled == _enable.Value;
+        return _enable != null && _nightFadeTo != null && Current.Enabled == _enable.Value;
     }
 
     ConfigEntry<T> Watch<T>(ConfigEntry<T> entry)
@@ -78,14 +103,18 @@ internal sealed class BubbleFadeConfig
             CrowdCount = _crowdCount.Value,
             CrowdRadiusMetres = _crowdRadius.Value,
             Interior = new BubbleFadeRule(_interiorOn.Value, _interiorFadeTo.Value),
-            CameraClose = Off,
-            Mounted = Off,
-            Aiming = Off,
-            Building = Off,
-            Night = Off,
+            CameraClose = new BubbleFadeRule(_cameraOn.Value, _cameraFadeTo.Value),
+            CameraStartMetres = _cameraStart.Value,
+            Mounted = new BubbleFadeRule(_mountedOn.Value, _mountedFadeTo.Value),
+            Aiming = new BubbleFadeRule(_aimingOn.Value, _aimingFadeTo.Value),
+            Building = new BubbleFadeRule(_buildingOn.Value, _buildingFadeTo.Value),
+            Night = new BubbleFadeRule(_nightOn.Value, _nightFadeTo.Value),
         };
         ModLog.Verbose($"BubbleFadeConfig: auto-fade {(Current.Enabled ? "on" : "off")}, blend {Current.BlendSeconds:0.##} s; " +
-            $"crowd {(Current.Crowd.On ? "on" : "off")} -> {Current.Crowd.FadeToPercent} % from {Current.CrowdCount} character(s) within {Current.CrowdRadiusMetres:0.#} m; " +
-            $"interior {(Current.Interior.On ? "on" : "off")} -> {Current.Interior.FadeToPercent} %");
+            $"crowd {Describe(Current.Crowd)} from {Current.CrowdCount} character(s) within {Current.CrowdRadiusMetres:0.#} m; interior {Describe(Current.Interior)}; " +
+            $"camera {Describe(Current.CameraClose)} from {Current.CameraStartMetres:0.#} m; mounted {Describe(Current.Mounted)}; aiming {Describe(Current.Aiming)}; " +
+            $"building {Describe(Current.Building)}; night {Describe(Current.Night)}");
     }
+
+    static string Describe(BubbleFadeRule rule) => $"{(rule.On ? "on" : "off")} -> {rule.FadeToPercent} %";
 }
