@@ -175,7 +175,9 @@ internal sealed class StyledBubble : MonoBehaviour
             Write(ColorId, _gameColor, shown);
             Write(TintId, _gameTint, shown);
             if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
-            if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, shown.ScaleReflection(_gameMetallic));
+            // Reflection scales only the smoothness (user, 2026-11-13: 0 % must remove the light points and leave a clear bubble). Metallic stays the
+            // game's: scaled to 0 it turned the bubble into a matte surface of its white base colour - "washed", milky (screenshot 20261113-225137 shot-002).
+            if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, _gameMetallic);
             if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, shown.ScaleReflection(_gameGlossiness));
         }
 

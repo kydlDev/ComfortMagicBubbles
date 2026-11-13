@@ -6,3 +6,4 @@
 - Auto-fade rules: Crowd, Interior, Camera close, Mounted, Aiming, Building, Night.
 - KY hub (F6) "Bubbles" tab with live changes.
 - Colour rows: 'Pick colour' opens a preview; Apply saves the colour and turns 'Default color' off so it is used. A small square on each row shows the saved colour.
+- Reflection 0 % now removes the light points and the shine without turning the game's default bubble milky (only the smoothness is lowered).
