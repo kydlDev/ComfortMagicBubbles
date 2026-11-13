@@ -1,17 +1,21 @@
 // ComfortMagicBubbles - procedural bubble patterns (own work, no third-party textures).
-// One shader for every pattern: 0 Stardust, 1 Hex, 2 Cage, 3 Comb. Built-in pipeline, additive, distortion-free.
+// _Pattern: 0 Stardust (thin shell of stars), 1 Stardust Dense (every star), 2 Hex, 3 Cage, 4 Comb.
+// Built-in pipeline. Pass 1 refracts the background (only when _Distortion > 0; 0 = distortion-free),
+// pass 2 adds the pattern, the rim and the environment reflection in the player's colour.
 Shader "ComfortMagicBubbles/Pattern"
 {
     Properties
     {
         [HDR] _Color ("Colour", Color) = (0.3, 0.7, 1, 1)
         _Opacity ("Opacity", Range(0, 1)) = 1
-        _Pattern ("Pattern (0 Stardust, 1 Hex, 2 Cage, 3 Comb)", Range(0, 3)) = 0
+        _Pattern ("Pattern (0 Stardust, 1 Stardust Dense, 2 Hex, 3 Cage, 4 Comb)", Range(0, 4)) = 0
         _Strength ("Pattern strength", Range(0, 2)) = 1
         _Speed ("Animation speed", Range(0, 4)) = 1
         _Density ("Pattern density (higher = larger, fewer)", Range(0.25, 4)) = 1
         _RimPower ("Rim power", Range(0.5, 8)) = 3
         _RimStrength ("Rim strength", Range(0, 2)) = 1
+        _Reflection ("Reflection", Range(0, 1)) = 0.5
+        _Distortion ("Distortion (0 = distortion-free)", Range(0, 0.3)) = 0
         _BackgroundStars ("Background stars", Range(0, 1)) = 1
         _MilkyWay ("Milky way band", Range(0, 1)) = 1
         _Links ("Constellation lines", Range(0, 1)) = 1
@@ -20,6 +24,51 @@ Shader "ComfortMagicBubbles/Pattern"
     SubShader
     {
         Tags { "Queue" = "Transparent" "RenderType" = "Transparent" "IgnoreProjector" = "True" }
+
+        GrabPass { "_CMBGrab" }
+
+        // Pass 1: the refractive layer. Skipped completely while distortion is 0.
+        Pass
+        {
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
+            Cull Back
+
+            CGPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #include "UnityCG.cginc"
+
+            sampler2D _CMBGrab;
+            float _Opacity, _Distortion;
+
+            struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
+            struct v2f { float4 pos : SV_POSITION; float4 grab : TEXCOORD0; float3 wn : TEXCOORD1; float3 dir : TEXCOORD2; };
+
+            v2f vert(appdata v)
+            {
+                v2f o;
+                o.pos = UnityObjectToClipPos(v.vertex);
+                o.grab = ComputeGrabScreenPos(o.pos);
+                o.wn = UnityObjectToWorldNormal(v.normal);
+                o.dir = normalize(v.vertex.xyz);
+                return o;
+            }
+
+            fixed4 frag(v2f i) : SV_Target
+            {
+                clip(_Distortion - 0.0005);
+                float t = _Time.y;
+                float2 wave = float2(sin(i.dir.x * 4 + t * 0.9) + sin(i.dir.y * 6 - t * 0.7), cos(i.dir.z * 5 + t * 0.8) + cos(i.dir.x * 7 + t * 0.5)) * 0.25;
+                float2 offset = (mul((float3x3)UNITY_MATRIX_V, normalize(i.wn)).xy + wave) * _Distortion;
+                float2 uv = i.grab.xy / i.grab.w + offset;
+                fixed3 bg = tex2D(_CMBGrab, uv).rgb;
+                return fixed4(bg, saturate(_Opacity * 0.85));
+            }
+            ENDCG
+        }
+
+        // Pass 2: pattern + rim + reflection, additive.
         Pass
         {
             Blend SrcAlpha One
@@ -32,7 +81,7 @@ Shader "ComfortMagicBubbles/Pattern"
             #include "UnityCG.cginc"
 
             fixed4 _Color;
-            float _Opacity, _Pattern, _Strength, _Speed, _Density, _RimPower, _RimStrength;
+            float _Opacity, _Pattern, _Strength, _Speed, _Density, _RimPower, _RimStrength, _Reflection;
             float _BackgroundStars, _MilkyWay, _Links, _Twinkle;
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
@@ -67,8 +116,9 @@ Shader "ComfortMagicBubbles/Pattern"
                 return float3(c * d.x + s * d.z, d.y, -s * d.x + c * d.z);
             }
 
-            // Constellations: one star per cell, lines between neighbouring stars, big stars twinkle.
-            float stardust(float3 dir)
+            // mode 0 Stardust: stars + constellation lines on the surface, thin shell of stars.
+            // mode 1 Dense: the same, every star of the neighbourhood (many more stars).
+            float stardust(float3 dir, int mode)
             {
                 float t = _Time.y;
                 float R = 5.0 / _Density;
@@ -82,20 +132,23 @@ Shader "ComfortMagicBubbles/Pattern"
                 {
                     float3 o = float3(x, y, z), id = c + o;
                     float3 h = hash33(id);
-                    // every star is projected onto the sphere so lines between stars lie ON the surface
-                    float3 us = normalize(id + h);
-                    float shell = step(abs(length(id + h) - R), 0.35);
                     float tw = 1 + _Twinkle * 0.45 * sin(t * (1 + h.x * 3) + h.y * 6.2831);
-                    star += smoothstep(0.2 * (0.5 + h.z), 0, length(d - us) * R) * tw * 1.6 * shell;
                     float3 h2 = hash33(id + 7.7);
-                    if (h2.x < 0.9 && shell > 0)
+                    float3 axis = h2.y < 0.33 ? float3(1, 0, 0) : (h2.y < 0.66 ? float3(0, 1, 0) : float3(0, 0, 1));
+                    float3 nb = id + axis + hash33(id + axis);
                     {
-                        float3 axis = h2.y < 0.33 ? float3(1, 0, 0) : (h2.y < 0.66 ? float3(0, 1, 0) : float3(0, 0, 1));
-                        float3 sp2 = id + axis + hash33(id + axis);
-                        float3 us2 = normalize(sp2);
-                        float3 pa = d - us, ba = us2 - us;
-                        float hh = saturate(dot(pa, ba) / (dot(ba, ba) + 1e-5));
-                        link += smoothstep(0.06, 0, length(pa - ba * hh) * R) * 0.8 * step(abs(length(sp2) - R), 0.35);
+                        // stars are projected onto the sphere so the lines between them lie ON the surface
+                        float3 us = normalize(id + h);
+                        float shell = mode == 0 ? step(abs(length(id + h) - R), 0.35) : 1.0;
+                        star += smoothstep(0.2 * (0.5 + h.z), 0, length(d - us) * R) * tw * 1.6 * shell;
+                        if (h2.x < (mode == 0 ? 0.9 : 0.55) && shell > 0)
+                        {
+                            float3 us2 = normalize(nb);
+                            float3 pa = d - us, ba = us2 - us;
+                            float hh = saturate(dot(pa, ba) / (dot(ba, ba) + 1e-5));
+                            float shell2 = mode == 0 ? step(abs(length(nb) - R), 0.35) : 1.0;
+                            link += smoothstep(0.06, 0, length(pa - ba * hh) * R) * 0.8 * shell2;
+                        }
                     }
                 }
                 float v = star + link * _Links;
@@ -167,15 +220,25 @@ Shader "ComfortMagicBubbles/Pattern"
             fixed4 frag(v2f i) : SV_Target
             {
                 float3 dir = normalize(i.dir);
+                float3 n = normalize(i.wn), v = normalize(i.wv);
                 float pattern;
-                if (_Pattern < 0.5) pattern = stardust(dir);
-                else if (_Pattern < 1.5) pattern = hexes(dir);
-                else if (_Pattern < 2.5) pattern = cage(dir);
+                if (_Pattern < 0.5) pattern = stardust(dir, 0);
+                else if (_Pattern < 1.5) pattern = stardust(dir, 1);
+                else if (_Pattern < 2.5) pattern = hexes(dir);
+                else if (_Pattern < 3.5) pattern = cage(dir);
                 else pattern = comb(dir);
 
-                float fres = pow(1 - saturate(dot(normalize(i.wn), normalize(i.wv))), _RimPower);
+                float fres = pow(1 - saturate(dot(n, v)), _RimPower);
                 float intensity = pattern * _Strength + fres * _RimStrength;
-                return fixed4(_Color.rgb * intensity, saturate(intensity) * _Opacity * _Color.a);
+
+                // environment reflection (the game's reflection probe), strongest at the rim
+                half4 probe = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, reflect(-v, n), 1);
+                float3 env = DecodeHDR(probe, unity_SpecCube0_HDR);
+                float3 reflected = env * (0.15 + 0.85 * fres) * _Reflection;
+
+                float3 col = _Color.rgb * intensity + reflected;
+                float alpha = saturate(max(intensity, dot(reflected, 0.33))) * _Opacity * _Color.a;
+                return fixed4(col, alpha);
             }
             ENDCG
         }
