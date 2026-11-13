@@ -212,6 +212,14 @@ internal static class BubbleTestHooks
         return Mathf.RoundToInt(alpha * 100f).ToString();
     }
 
+    /// Whether the bubble's sphere is switched on: "True" / "False", or "none" / "no sphere".
+    [TestHook("ComfortMagicBubbles.bubble.sphereOn")]
+    static string SphereOn(string who, string effect)
+    {
+        var sphere = FindSphere(who, effect, out var problem);
+        return sphere == null ? problem : sphere.enabled.ToString();
+    }
+
     /// The sphere's _RefractionIntensity (distortion) with two decimals, or "no refraction" when the material has none.
     [TestHook("ComfortMagicBubbles.bubble.refraction")]
     static string Refraction(string who, string effect)

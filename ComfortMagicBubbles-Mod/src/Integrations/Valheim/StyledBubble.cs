@@ -152,7 +152,10 @@ internal sealed class StyledBubble : MonoBehaviour
     BubbleLook Render()
     {
         var shown = _look.WithFade(_fade);
-        _patternShown = !shown.Pattern.IsGame && PatternShader.Available && _sphere != null;
+        var invisible = shown.Pattern.IsInvisible;
+        if (invisible) shown = shown.Hidden();
+        if (_sphere != null) _sphere.enabled = !invisible;
+        _patternShown = !shown.Pattern.IsGame && !invisible && PatternShader.Available && _sphere != null;
         var lightsRecolour = _recolour;
         var lightsColour = _colour;
         if (_patternShown)

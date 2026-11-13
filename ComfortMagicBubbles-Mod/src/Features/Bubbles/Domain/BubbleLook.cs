@@ -43,6 +43,9 @@ internal readonly struct BubbleLook
     /// <summary>The same settings, dimmed by the auto-fade factors (D-019). Expected outcome: a look whose alpha and light are scaled by them too.</summary>
     internal BubbleLook WithFade(BubbleFade fade) => new BubbleLook(OpacityPercent, DistortionFree, ReflectionPercent, fade, Pattern);
 
+    /// <summary>The same look at opacity 0: lights and smoke follow it to nothing (the "Invisible" pattern).</summary>
+    internal BubbleLook Hidden() => new BubbleLook(MinOpacity, DistortionFree, ReflectionPercent, Fade, Pattern);
+
     /// <summary>The alpha the bubble gets, from the game's own alpha (0..1). Expected outcome: a value between 0 and the original.</summary>
     internal float ScaleAlpha(float originalAlpha) => originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;
 
