@@ -3,6 +3,7 @@
   "description": "D-028: the pattern setting is per bubble kind and reaches every wearer - own Frost Orbs (Hex) and Goblin Shaman shield (Cage) draw their pattern while the Staff of Shield keeps the game's material; another player's Staff of Shield bubble (Clear sky, simulated replica) and a tamed animal's Frost Orbs / Goblin shield bubbles take the pattern too, with its own colour while the colour row is on Default",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "use", "block": "arenaWithPlayer2" },
     { "do": "hook", "label": "the second player is in the world", "name": "ComfortMagicBubbles.bubble.players", "contains": "Bjornita" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear the arena" },

@@ -30,7 +30,7 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
     /// <summary>Extra factor for the light only.</summary>
     internal float Light => Full - _lightLoss;
 
-    public bool Equals(BubbleFade other) => _opacityLoss.Equals(other._opacityLoss) && _lightLoss.Equals(other._lightLoss);
+    public bool Equals(BubbleFade other) => _opacityLoss.CompareTo(other._opacityLoss) == 0 && _lightLoss.CompareTo(other._lightLoss) == 0;
 
     public override bool Equals(object obj) => obj is BubbleFade other && Equals(other);
 

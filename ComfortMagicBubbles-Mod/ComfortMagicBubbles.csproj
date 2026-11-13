@@ -33,4 +33,8 @@
   </ItemGroup>
 
   <Import Project="..\..\Claude\shared\Kydl.Mod.targets" />
+  <!-- test-quality runs only (Stryker mutates this project): the unit tests use its internal types directly (src\Bootstrap\QualityInternals.cs) -->
+  <PropertyGroup Condition="'$(KydlQuality)' == 'true'">
+    <DefineConstants>$(DefineConstants);KYDL_QUALITY</DefineConstants>
+  </PropertyGroup>
 </Project>

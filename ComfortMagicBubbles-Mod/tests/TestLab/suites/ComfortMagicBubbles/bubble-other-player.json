@@ -3,6 +3,7 @@
   "description": "D-007 / D-009 / D-012: a bubble another client owns (simulated replicated bubble at the second player) gets an automatic row (Other players colour, Default color ON); a picked colour on her row applies to her bubble only, not to yours",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "use", "block": "arenaWithPlayer2" },
     { "do": "hook", "label": "the second player is in the world", "name": "ComfortMagicBubbles.bubble.players", "contains": "Bjornita" },
     { "do": "setConfig", "values": { "Staff of Shield - Other players/Default color": false, "Staff of Shield - Other players/Red": 0, "Staff of Shield - Other players/Green": 255, "Staff of Shield - Other players/Blue": 0 } },
