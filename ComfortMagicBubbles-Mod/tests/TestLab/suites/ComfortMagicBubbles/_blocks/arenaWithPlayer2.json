@@ -1,0 +1,7 @@
+{
+  "steps": [
+    { "do": "use", "block": "arena" },
+    { "do": "peerJoin", "name": "Bjornita", "dx": 4, "dz": 0 },
+    { "do": "wait", "seconds": 2 }
+  ]
+}

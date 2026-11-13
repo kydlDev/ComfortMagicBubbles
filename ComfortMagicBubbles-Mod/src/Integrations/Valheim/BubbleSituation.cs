@@ -22,6 +22,9 @@ internal static class BubbleSituation
     static float _radius;
     static int _lastCrowd;
     static bool _lastIndoors;
+    static bool _riding, _aiming, _building, _night;
+    static Character _mount;
+    static int _lastFlags;
 
     /// <summary>The facts of one bubble in this frame. Expected outcome: the shared facts plus whether this bubble's wearer is one of the crowd.</summary>
     internal static BubbleFadeFacts FactsFor(Character wearer, BubbleFadeSettings settings)
@@ -32,6 +35,10 @@ internal static class BubbleSituation
             BubbledCharactersNearby = Crowd.Count,
             InCrowdArea = Counts(wearer),
             Indoors = _indoors,
+            Mounted = wearer != null && _hasPlayer && _riding && (wearer == Player.m_localPlayer || wearer == _mount),
+            Aiming = wearer != null && _hasPlayer && _aiming && wearer == Player.m_localPlayer,
+            Building = wearer != null && _hasPlayer && _building && wearer == Player.m_localPlayer,
+            Night = _night,
         };
     }
 
@@ -51,6 +58,11 @@ internal static class BubbleSituation
         _hasPlayer = player != null;
         _indoors = _hasPlayer && player.InInterior();
         _centre = _hasPlayer ? player.transform.position : Vector3.zero;
+        _riding = _hasPlayer && player.IsRiding();
+        _mount = _riding && player.GetDoodadController() is Sadle saddle ? saddle.GetCharacter() : null;
+        _aiming = _hasPlayer && player.IsDrawingBow();
+        _building = _hasPlayer && player.InPlaceMode();
+        _night = EnvMan.instance != null && EnvMan.IsNight();
         _radius = settings.CrowdRadiusMetres;
         Crowd.Clear();
         foreach (var bubble in StyledBubble.LiveBubbles)
@@ -63,14 +75,21 @@ internal static class BubbleSituation
         }
 
         // The count is what the Crowd rule decides on: every change is on record (run t008b-1 could not show why a fade did not come back).
-        if (Crowd.Count != _lastCrowd || _indoors != _lastIndoors)
+        var flags = (_riding ? 1 : 0) | (_aiming ? 2 : 0) | (_building ? 4 : 0) | (_night ? 8 : 0);
+        if (Crowd.Count != _lastCrowd || _indoors != _lastIndoors || flags != _lastFlags)
         {
-            ModLog.State("bubble surroundings", $"{_lastCrowd} bubbled player(s) / tame(s), indoors {_lastIndoors}", $"{Crowd.Count} bubbled player(s) / tame(s), indoors {_indoors}",
+            ModLog.State("bubble surroundings", $"{_lastCrowd} bubbled player(s) / tame(s), indoors {_lastIndoors}, {SituationText(_lastFlags)}",
+                $"{Crowd.Count} bubbled player(s) / tame(s), indoors {_indoors}, {SituationText(flags)}",
                 $"counted within {_radius:0.#} m of the local player at {_centre:F0}, {StyledBubble.LiveBubbles.Count} bubble(s) on screen");
             _lastCrowd = Crowd.Count;
             _lastIndoors = _indoors;
+            _lastFlags = flags;
         }
     }
+
+    /// <summary>Riding / aiming / building / night as text (built only when one of them changed).</summary>
+    static string SituationText(int flags) =>
+        $"riding {(flags & 1) != 0}, aiming {(flags & 2) != 0}, building {(flags & 4) != 0}, night {(flags & 8) != 0}";
 
     /// <summary>A player or a tamed animal within the crowd radius of the local player (wild creatures never count).</summary>
     static bool Counts(Character wearer) =>

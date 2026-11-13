@@ -27,7 +27,7 @@ internal struct BubbleFadeFacts
     /// <summary>This bubble is the local player's and he draws a bow or charges a staff.</summary>
     internal bool Aiming { get; set; }
 
-    /// <summary>The local player has the hammer out (build mode).</summary>
+    /// <summary>This bubble is the local player's and he has the hammer out (build mode).</summary>
     internal bool Building { get; set; }
 
     /// <summary>It is night in the game.</summary>
