@@ -40,11 +40,71 @@ namespace ComfortMagicBubbles.Ui
         }
     }
 
+    /// <summary>A number setting of an auto-fade rule (a slider): label, range, current value and the callback that writes it to the config.</summary>
+    internal sealed class FadeNumberPage
+    {
+        internal string Label { get; }
+        internal float Min { get; }
+        internal float Max { get; }
+        internal bool WholeNumbers { get; }
+        internal float Value { get; }
+        internal Action<float> OnValue { get; }
+
+        internal FadeNumberPage(string label, float min, float max, bool wholeNumbers, float value, Action<float> onValue)
+        {
+            Label = label; Min = min; Max = max; WholeNumbers = wholeNumbers; Value = value;
+            OnValue = onValue ?? (v => { });
+        }
+    }
+
+    /// <summary>One auto-fade rule: its switch, how far it dims ("fade to", percent) and its number settings.</summary>
+    internal sealed class FadeRulePage
+    {
+        internal string Title { get; }
+        internal string Note { get; }
+        internal bool On { get; }
+        internal int FadeToPercent { get; }
+        internal Action<bool> OnOn { get; }
+        internal Action<int> OnFadeTo { get; }
+        internal IList<FadeNumberPage> Numbers { get; }
+
+        internal FadeRulePage(string title, string note, bool on, int fadeToPercent, Action<bool> onOn, Action<int> onFadeTo, IList<FadeNumberPage> numbers)
+        {
+            Title = title; Note = note; On = on; FadeToPercent = fadeToPercent;
+            OnOn = onOn ?? (v => { });
+            OnFadeTo = onFadeTo ?? (v => { });
+            Numbers = numbers ?? new List<FadeNumberPage>();
+        }
+    }
+
+    /// <summary>The auto-fade block of the Bubbles tab: the functionality switch, the blend time and one entry per rule.</summary>
+    internal sealed class AutoFadePage
+    {
+        internal bool Enabled { get; }
+        internal Action<bool> OnEnabled { get; }
+        internal FadeNumberPage Blend { get; }
+        internal IList<FadeRulePage> Rules { get; }
+
+        internal AutoFadePage(bool enabled, Action<bool> onEnabled, FadeNumberPage blend, IList<FadeRulePage> rules)
+        {
+            Enabled = enabled; Blend = blend;
+            OnEnabled = onEnabled ?? (v => { });
+            Rules = rules ?? new List<FadeRulePage>();
+        }
+    }
+
     /// <summary>The data contract of the Bubbles tab (filled by src/Presentation/Hub/ViewModels/BubblesPageModel or by the Unity preview). No game types.</summary>
     internal sealed class BubblesPage
     {
         internal IList<BubbleKindPage> Kinds { get; }
 
-        internal BubblesPage(IList<BubbleKindPage> kinds) { Kinds = kinds ?? new List<BubbleKindPage>(); }
+        /// <summary>The auto-fade block; null = not shown.</summary>
+        internal AutoFadePage AutoFade { get; }
+
+        internal BubblesPage(IList<BubbleKindPage> kinds, AutoFadePage autoFade = null)
+        {
+            Kinds = kinds ?? new List<BubbleKindPage>();
+            AutoFade = autoFade;
+        }
     }
 }

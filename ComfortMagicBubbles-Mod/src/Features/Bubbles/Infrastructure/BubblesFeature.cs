@@ -73,6 +73,9 @@ internal sealed class BubblesFeature : IFeature
     /// <summary>The main look (opacity, distortion-free) of a bubble kind: the same for every wearer (D-011).</summary>
     internal BubbleLook LookOf(BubbleKind kind) => _looks.Get(kind);
 
+    /// <summary>The auto-fade config entries, for the hub tab to show and change.</summary>
+    internal BubbleFadeConfig Fade => _fade;
+
     /// <summary>The auto-fade settings as plain values (D-019), always in step with the [Auto-fade] config section. Read every frame by the bubbles.</summary>
     internal BubbleFadeSettings FadeSettings => _fade.Current;
 

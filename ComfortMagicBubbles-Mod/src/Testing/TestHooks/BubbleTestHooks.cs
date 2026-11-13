@@ -266,6 +266,50 @@ internal static class BubbleTestHooks
         return page != null ? page.Opacity.ToString() : Reason($"no hub page for '{kind}'");
     }
 
+    /// What the hub's Auto-fade block shows for a rule as "on/fade-to%" (e.g. "true/30"); rule "Auto-fade" = the functionality switch ("true/-").
+    /// Expected outcome: the values of the config entries.
+    [TestHook("ComfortMagicBubbles.bubble.hubFade")]
+    static string HubFade(string rule)
+    {
+        var fade = HubFadePage();
+        if (fade == null) return Reason("no hub auto-fade block");
+        if (rule == "Auto-fade") return $"{fade.Enabled.ToString().ToLowerInvariant()}/-";
+        var found = FindFadeRule(fade, rule);
+        return found != null ? $"{found.On.ToString().ToLowerInvariant()}/{found.FadeToPercent}" : Reason($"no hub auto-fade rule '{rule}'");
+    }
+
+    /// Changes a rule of the hub's Auto-fade block the way the hub does: action "on" / "off" or "fadeTo" with value. Expected outcome: "ok".
+    [TestHook("ComfortMagicBubbles.bubble.hubSetFade")]
+    static string HubSetFade(string rule, string action, float value)
+    {
+        var fade = HubFadePage();
+        if (fade == null) return Reason("no hub auto-fade block");
+        if (rule == "Auto-fade")
+        {
+            fade.OnEnabled(action == "on");
+            return "ok";
+        }
+
+        var found = FindFadeRule(fade, rule);
+        if (found == null) return Reason($"no hub auto-fade rule '{rule}'");
+        if (action == "fadeTo") found.OnFadeTo((int)value);
+        else found.OnOn(action == "on");
+        return "ok";
+    }
+
+    static Ui.AutoFadePage HubFadePage()
+    {
+        var feature = Features.Bubbles.Infrastructure.BubblesFeature.Instance;
+        return feature != null && feature.Running ? Presentation.Hub.ViewModels.BubblesPageModel.Build(feature).AutoFade : null;
+    }
+
+    static Ui.FadeRulePage FindFadeRule(Ui.AutoFadePage fade, string rule)
+    {
+        foreach (var r in fade.Rules)
+            if (r.Title == rule) return r;
+        return null;
+    }
+
     static Ui.BubbleKindPage HubKind(string kind)
     {
         var feature = Features.Bubbles.Infrastructure.BubblesFeature.Instance;
