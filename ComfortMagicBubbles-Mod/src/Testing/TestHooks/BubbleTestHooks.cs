@@ -445,6 +445,14 @@ internal static class BubbleTestHooks
                 view.scrollOffset = new Vector2(0f, y);
                 count++;
             });
+
+            // The hub scrolls with the kit's own KydlCore.Ui.UiScroll (not a Unity ScrollView): its root element carries it in userData.
+            UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.VisualElement>(document.rootVisualElement, "kydl-scroll").ForEach(element =>
+            {
+                if (!(element.userData is KydlCore.Ui.UiScroll scroll)) return;
+                scroll.ScrollTo(y);
+                count++;
+            });
         }
 
         return $"scrolled {count} view(s)";
