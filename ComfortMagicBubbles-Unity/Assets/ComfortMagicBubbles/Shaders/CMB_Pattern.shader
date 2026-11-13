@@ -237,13 +237,15 @@ Shader "ComfortMagicBubbles/Pattern"
                 else if (_Pattern < 5.5) pattern = comb(dir);
                 else pattern = 0; // 6 Outline only: nothing on the surface, just the rim below
 
-                float fres = pow(1 - saturate(dot(n, v)), _RimPower);
+                // Outline only (6): a thinner rim and no reflection on the inside, so nothing is left on the surface.
+                bool outline = _Pattern > 5.5;
+                float fres = pow(1 - saturate(dot(n, v)), outline ? _RimPower * 2.0 : _RimPower);
                 float intensity = pattern * _Strength + fres * _RimStrength;
 
                 // environment reflection (the game's reflection probe), strongest at the rim
                 half4 probe = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, reflect(-v, n), 1);
                 float3 env = DecodeHDR(probe, unity_SpecCube0_HDR);
-                float3 reflected = env * (0.15 + 0.85 * fres) * _Reflection;
+                float3 reflected = env * ((outline ? 0.0 : 0.15) + 0.85 * fres) * _Reflection;
 
                 float3 col = _Color.rgb * intensity + reflected;
                 float alpha = saturate(max(intensity, dot(reflected, 0.33))) * _Opacity * _Color.a;
