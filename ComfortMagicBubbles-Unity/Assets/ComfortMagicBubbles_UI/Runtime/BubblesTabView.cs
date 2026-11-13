@@ -63,9 +63,29 @@ namespace ComfortMagicBubbles.Ui
             content.Add(UiControls.Row("Opacity (%)", UiControls.Slider(0, 100, kind.Opacity, "0", v => kind.OnOpacity((int)Math.Round(v)))));
             content.Add(UiControls.Toggle("Distortion-free (no bending of the view)", kind.DistortionFree, kind.OnDistortionFree));
             content.Add(UiControls.Row("Reflection (%)", UiControls.Slider(0, 100, kind.Reflection, "0", v => kind.OnReflection((int)Math.Round(v)))));
+            if (kind.Pattern != null) AddPattern(content, kind);
             content.Add(UiControls.Heading("Colour - " + kind.Title));
             content.Add(UiControls.Note("An extra on top of the look. 'Default color' ON keeps the game's own colour for that target; turn it OFF to use the colour you pick."));
             foreach (var row in kind.Rows) content.Add(Row(row));
+        }
+
+        /// <summary>The pattern block: a drop-down with the patterns and the strength / speed / density sliders (shown for every pattern but the game's own).</summary>
+        static void AddPattern(VisualElement content, BubbleKindPage kind)
+        {
+            var pattern = kind.Pattern;
+            content.Add(UiControls.Heading("Pattern - " + kind.Title));
+            content.Add(UiControls.Note("Draws a pattern on the bubble. It uses the colour you pick below (or its own colour while 'Default color' is on), the opacity, reflection and distortion settings above."));
+            var sliders = new VisualElement();
+            sliders.Add(UiControls.Row("Strength (%)", UiControls.Slider(0, 200, pattern.Strength, "0", v => pattern.OnStrength((int)Math.Round(v)))));
+            sliders.Add(UiControls.Row("Speed (%)", UiControls.Slider(0, 400, pattern.Speed, "0", v => pattern.OnSpeed((int)Math.Round(v)))));
+            sliders.Add(UiControls.Row("Density (%)", UiControls.Slider(25, 400, pattern.Density, "0", v => pattern.OnDensity((int)Math.Round(v)))));
+            sliders.style.display = pattern.Chosen == pattern.Choices[0] ? DisplayStyle.None : DisplayStyle.Flex;
+            content.Add(UiControls.Row("Pattern", UiControls.Dropdown(pattern.Choices, pattern.Chosen, t => t, chosen =>
+            {
+                pattern.OnChosen(chosen);
+                sliders.style.display = chosen == pattern.Choices[0] ? DisplayStyle.None : DisplayStyle.Flex;
+            })));
+            content.Add(sliders);
         }
 
         static VisualElement Row(BubbleRowPage row)

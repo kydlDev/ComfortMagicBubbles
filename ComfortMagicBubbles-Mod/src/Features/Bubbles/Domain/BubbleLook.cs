@@ -20,13 +20,17 @@ internal readonly struct BubbleLook
     /// <summary>What the auto-fade rules add on top of the settings right now (D-019); <see cref="BubbleFade.None"/> without them.</summary>
     internal BubbleFade Fade { get; }
 
-    internal BubbleLook(int opacityPercent, bool distortionFree, int reflectionPercent = MaxReflection)
-        : this(opacityPercent, distortionFree, reflectionPercent, BubbleFade.None)
+    /// <summary>The pattern the bubble shows (D-028); <see cref="BubblePatternSettings.Game"/> keeps the game's own bubble.</summary>
+    internal BubblePatternSettings Pattern { get; }
+
+    internal BubbleLook(int opacityPercent, bool distortionFree, int reflectionPercent = MaxReflection, BubblePatternSettings? pattern = null)
+        : this(opacityPercent, distortionFree, reflectionPercent, BubbleFade.None, pattern ?? BubblePatternSettings.Game)
     {
     }
 
-    BubbleLook(int opacityPercent, bool distortionFree, int reflectionPercent, BubbleFade fade)
+    BubbleLook(int opacityPercent, bool distortionFree, int reflectionPercent, BubbleFade fade, BubblePatternSettings pattern)
     {
+        Pattern = pattern;
         ReflectionPercent = Math.Max(MinReflection, Math.Min(MaxReflection, reflectionPercent));
         OpacityPercent = Math.Max(MinOpacity, Math.Min(MaxOpacity, opacityPercent));
         DistortionFree = distortionFree;
@@ -37,7 +41,7 @@ internal readonly struct BubbleLook
     internal static BubbleLook Game => new BubbleLook(MaxOpacity, false);
 
     /// <summary>The same settings, dimmed by the auto-fade factors (D-019). Expected outcome: a look whose alpha and light are scaled by them too.</summary>
-    internal BubbleLook WithFade(BubbleFade fade) => new BubbleLook(OpacityPercent, DistortionFree, ReflectionPercent, fade);
+    internal BubbleLook WithFade(BubbleFade fade) => new BubbleLook(OpacityPercent, DistortionFree, ReflectionPercent, fade, Pattern);
 
     /// <summary>The alpha the bubble gets, from the game's own alpha (0..1). Expected outcome: a value between 0 and the original.</summary>
     internal float ScaleAlpha(float originalAlpha) => originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;

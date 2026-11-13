@@ -13,6 +13,7 @@ internal static class BubbleProbe
     const string SphereName = "Sphere";
     const float FullByte = 255f, FullPercent = 100f;
     static readonly int ColorId = Shader.PropertyToID("_Color");
+    static readonly int PatternOpacityId = Shader.PropertyToID("_Opacity");
     static readonly AccessTools.FieldRef<StatusEffect, GameObject[]> Instances =
         AccessTools.FieldRefAccess<StatusEffect, GameObject[]>("m_startEffectInstances");
 
@@ -74,12 +75,15 @@ internal static class BubbleProbe
     static string Hex(Color colour) =>
         $"#{Mathf.RoundToInt(colour.r * FullByte):X2}{Mathf.RoundToInt(colour.g * FullByte):X2}{Mathf.RoundToInt(colour.b * FullByte):X2}";
 
-    /// <summary>Colour and opacity of a bubble as "#RRGGBB/NN" (NN = the _Color alpha in whole percent), or "no sphere".</summary>
+    /// <summary>
+    /// Colour and opacity of a bubble as "#RRGGBB/NN" (NN = the _Color alpha in whole percent; for a pattern bubble the shader's _Opacity), or "no sphere".
+    /// </summary>
     internal static string Look(MeshRenderer sphere)
     {
         var material = sphere != null ? sphere.sharedMaterial : null;
         var readable = material != null && material.HasProperty(ColorId);
         var colour = readable ? material.GetColor(ColorId) : Color.clear;
+        if (readable && material.HasProperty(PatternOpacityId)) colour.a = material.GetFloat(PatternOpacityId);
         return readable ? $"{Hex(colour)}/{Mathf.RoundToInt(colour.a * FullPercent)}" : NoSphere;
     }
 }

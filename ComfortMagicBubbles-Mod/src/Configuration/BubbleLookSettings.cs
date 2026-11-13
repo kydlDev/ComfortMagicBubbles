@@ -10,6 +10,10 @@ internal sealed class BubbleLookSettings
     readonly Dictionary<BubbleKind, ConfigEntry<int>> _opacity = new Dictionary<BubbleKind, ConfigEntry<int>>();
     readonly Dictionary<BubbleKind, ConfigEntry<bool>> _distortionFree = new Dictionary<BubbleKind, ConfigEntry<bool>>();
     readonly Dictionary<BubbleKind, ConfigEntry<int>> _reflection = new Dictionary<BubbleKind, ConfigEntry<int>>();
+    readonly Dictionary<BubbleKind, ConfigEntry<BubblePattern>> _pattern = new Dictionary<BubbleKind, ConfigEntry<BubblePattern>>();
+    readonly Dictionary<BubbleKind, ConfigEntry<int>> _strength = new Dictionary<BubbleKind, ConfigEntry<int>>();
+    readonly Dictionary<BubbleKind, ConfigEntry<int>> _speed = new Dictionary<BubbleKind, ConfigEntry<int>>();
+    readonly Dictionary<BubbleKind, ConfigEntry<int>> _density = new Dictionary<BubbleKind, ConfigEntry<int>>();
 
     /// <summary>Binds the look section of every kind. Expected outcome: every kind has both entries.</summary>
     internal bool Bind(ConfigFile config)
@@ -26,8 +30,19 @@ internal sealed class BubbleLookSettings
             _reflection[kind] = config.Bind(section, "Reflection", BubbleLook.MaxReflection, new ConfigDescription(
                 $"How much of the game's own shine (reflection of the surroundings) {what} keeps, in percent. 100 = unchanged, 0 = no reflection. Applies to every wearer and every colour.",
                 new AcceptableValueRange<int>(BubbleLook.MinReflection, BubbleLook.MaxReflection)));
+            _pattern[kind] = config.Bind(section, "Pattern", BubblePattern.GameDefault,
+                $"The pattern drawn on {what}. GameDefault keeps the game's own bubble. The pattern uses your colour rows, opacity, reflection and distortion-free setting. Applies to every wearer.");
+            _strength[kind] = config.Bind(section, "Pattern strength", BubblePatternSettings.Authored, new ConfigDescription(
+                "How bright the pattern is, in percent of its authored brightness. 100 = as authored, 0 = no pattern (rim only).",
+                new AcceptableValueRange<int>(BubblePatternSettings.MinStrength, BubblePatternSettings.MaxStrength)));
+            _speed[kind] = config.Bind(section, "Pattern speed", BubblePatternSettings.Authored, new ConfigDescription(
+                "How fast the pattern moves, in percent of its authored speed. 100 = as authored, 0 = standing still.",
+                new AcceptableValueRange<int>(BubblePatternSettings.MinSpeed, BubblePatternSettings.MaxSpeed)));
+            _density[kind] = config.Bind(section, "Pattern density", BubblePatternSettings.Authored, new ConfigDescription(
+                "How large the pattern motifs are, in percent of the authored size. Higher = larger and fewer, lower = smaller and more.",
+                new AcceptableValueRange<int>(BubblePatternSettings.MinDensity, BubblePatternSettings.MaxDensity)));
         }
-        return _opacity.Count == _distortionFree.Count && _opacity.Count == _reflection.Count && _opacity.Count > 0;
+        return _opacity.Count == _distortionFree.Count && _opacity.Count == _reflection.Count && _opacity.Count == _pattern.Count && _opacity.Count > 0;
     }
 
     /// <summary>The opacity entry of a kind (the hub writes it). Null for an unbound kind.</summary>
@@ -39,7 +54,22 @@ internal sealed class BubbleLookSettings
     /// <summary>The reflection entry of a kind (the hub writes it). Null for an unbound kind.</summary>
     internal ConfigEntry<int> ReflectionEntry(BubbleKind kind) => _reflection.TryGetValue(kind, out var entry) ? entry : null;
 
+    /// <summary>The pattern entry of a kind (the hub writes it). Null for an unbound kind.</summary>
+    internal ConfigEntry<BubblePattern> PatternEntry(BubbleKind kind) => _pattern.TryGetValue(kind, out var entry) ? entry : null;
+
+    /// <summary>The pattern strength entry of a kind. Null for an unbound kind.</summary>
+    internal ConfigEntry<int> StrengthEntry(BubbleKind kind) => _strength.TryGetValue(kind, out var entry) ? entry : null;
+
+    /// <summary>The pattern speed entry of a kind. Null for an unbound kind.</summary>
+    internal ConfigEntry<int> SpeedEntry(BubbleKind kind) => _speed.TryGetValue(kind, out var entry) ? entry : null;
+
+    /// <summary>The pattern density entry of a kind. Null for an unbound kind.</summary>
+    internal ConfigEntry<int> DensityEntry(BubbleKind kind) => _density.TryGetValue(kind, out var entry) ? entry : null;
+
     /// <summary>The look of a kind (the game's look for an unbound kind).</summary>
     internal BubbleLook Get(BubbleKind kind) =>
-        _opacity.TryGetValue(kind, out var opacity) ? new BubbleLook(opacity.Value, _distortionFree[kind].Value, _reflection[kind].Value) : BubbleLook.Game;
+        _opacity.TryGetValue(kind, out var opacity)
+            ? new BubbleLook(opacity.Value, _distortionFree[kind].Value, _reflection[kind].Value,
+                new BubblePatternSettings(_pattern[kind].Value, _strength[kind].Value, _speed[kind].Value, _density[kind].Value))
+            : BubbleLook.Game;
 }

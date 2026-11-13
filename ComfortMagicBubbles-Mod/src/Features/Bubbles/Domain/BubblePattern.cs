@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+
+namespace ComfortMagicBubbles.Features.Bubbles.Domain;
+
+/// <summary>The bubble patterns a player can choose per weapon (D-028). <see cref="GameDefault"/> keeps the game's own bubble material.</summary>
+public enum BubblePattern
+{
+    GameDefault,
+    StardustBlue,
+    StardustGold,
+    StardustViolet,
+    ClearSky,
+    Hex,
+    Comb,
+    Cage,
+}
+
+/// <summary>What one pattern is made of: its name, which pattern the shader draws, its starting density and its starting colour (the player's colour rows override the colour).</summary>
+internal readonly struct BubblePatternInfo
+{
+    internal string Label { get; }
+
+    /// <summary>The shader's _Pattern value (0 Stardust, 1 Stardust Dense, 2 Clear Sky, 3 Hex, 4 Cage, 5 Comb).</summary>
+    internal int ShaderId { get; }
+
+    /// <summary>The shader's _Density at 100 % pattern density.</summary>
+    internal float Density { get; }
+
+    internal BubbleRgb Colour { get; }
+
+    internal BubblePatternInfo(string label, int shaderId, float density, BubbleRgb colour)
+    {
+        Label = label;
+        ShaderId = shaderId;
+        Density = density;
+        Colour = colour;
+    }
+}
+
+/// <summary>The pattern catalogue: names for the config and the hub, and the shader values of each pattern.</summary>
+internal static class BubblePatterns
+{
+    static readonly Dictionary<BubblePattern, BubblePatternInfo> Table = new Dictionary<BubblePattern, BubblePatternInfo>
+    {
+        { BubblePattern.GameDefault, new BubblePatternInfo("Game's default", -1, 1f, BubbleRgb.White) },
+        { BubblePattern.StardustBlue, new BubblePatternInfo("Stardust - blue", 0, 1f, new BubbleRgb(128, 191, 255)) },
+        { BubblePattern.StardustGold, new BubblePatternInfo("Stardust - gold", 0, 0.6f, new BubbleRgb(255, 204, 128)) },
+        { BubblePattern.StardustViolet, new BubblePatternInfo("Stardust - violet", 1, 2f, new BubbleRgb(204, 153, 255)) },
+        { BubblePattern.ClearSky, new BubblePatternInfo("Stardust - clear sky", 2, 1f, new BubbleRgb(191, 230, 255)) },
+        { BubblePattern.Hex, new BubblePatternInfo("Hex", 3, 1f, new BubbleRgb(255, 128, 230)) },
+        { BubblePattern.Comb, new BubblePatternInfo("Comb", 5, 1f, new BubbleRgb(255, 166, 64)) },
+        { BubblePattern.Cage, new BubblePatternInfo("Cage", 4, 1f, new BubbleRgb(102, 255, 204)) },
+    };
+
+    /// <summary>The info of a pattern (the game's default for an unknown value).</summary>
+    internal static BubblePatternInfo Info(BubblePattern pattern) =>
+        Table.TryGetValue(pattern, out var info) ? info : Table[BubblePattern.GameDefault];
+
+    /// <summary>The pattern names in the order the hub lists them.</summary>
+    internal static IList<string> Labels()
+    {
+        var labels = new List<string>();
+        foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern))) labels.Add(Info(pattern).Label);
+        return labels;
+    }
+
+    /// <summary>The pattern with this name (the game's default for an unknown name). Expected outcome: the pattern whose label it is.</summary>
+    internal static BubblePattern FromLabel(string label)
+    {
+        foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern)))
+            if (Info(pattern).Label == label) return pattern;
+        return BubblePattern.GameDefault;
+    }
+}
+
+/// <summary>The pattern choice and its three sliders of one bubble kind (percent of the pattern's own value; 100 = as authored).</summary>
+internal readonly struct BubblePatternSettings
+{
+    internal const int MinStrength = 0, MaxStrength = 200, MinSpeed = 0, MaxSpeed = 400, MinDensity = 25, MaxDensity = 400, Authored = 100;
+
+    internal BubblePattern Pattern { get; }
+    internal int StrengthPercent { get; }
+    internal int SpeedPercent { get; }
+    internal int DensityPercent { get; }
+
+    internal BubblePatternSettings(BubblePattern pattern, int strengthPercent, int speedPercent, int densityPercent)
+    {
+        Pattern = pattern;
+        StrengthPercent = Math.Max(MinStrength, Math.Min(MaxStrength, strengthPercent));
+        SpeedPercent = Math.Max(MinSpeed, Math.Min(MaxSpeed, speedPercent));
+        DensityPercent = Math.Max(MinDensity, Math.Min(MaxDensity, densityPercent));
+    }
+
+    /// <summary>The game's own bubble: no pattern.</summary>
+    internal static BubblePatternSettings Game => new BubblePatternSettings(BubblePattern.GameDefault, Authored, Authored, Authored);
+
+    /// <summary>True when the game's bubble material stays (no pattern chosen).</summary>
+    internal bool IsGame => Pattern == BubblePattern.GameDefault;
+}
