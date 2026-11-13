@@ -1,5 +1,5 @@
 // ComfortMagicBubbles - procedural bubble patterns (own work, no third-party textures).
-// _Pattern: 0 Stardust (thin shell of stars), 1 Stardust Dense (every star), 2 Hex, 3 Cage, 4 Comb.
+// _Pattern: 0 Stardust (thin shell of stars + lines), 1 Stardust Dense (every star + lines), 2 Clear Sky (stars, no lines), 3 Hex, 4 Cage, 5 Comb.
 // Built-in pipeline. Pass 1 refracts the background (only when _Distortion > 0; 0 = distortion-free),
 // pass 2 adds the pattern, the rim and the environment reflection in the player's colour.
 Shader "ComfortMagicBubbles/Pattern"
@@ -8,7 +8,7 @@ Shader "ComfortMagicBubbles/Pattern"
     {
         [HDR] _Color ("Colour", Color) = (0.3, 0.7, 1, 1)
         _Opacity ("Opacity", Range(0, 1)) = 1
-        _Pattern ("Pattern (0 Stardust, 1 Stardust Dense, 2 Hex, 3 Cage, 4 Comb)", Range(0, 4)) = 0
+        _Pattern ("Pattern (0 Stardust, 1 Dense, 2 Clear Sky, 3 Hex, 4 Cage, 5 Comb)", Range(0, 5)) = 0
         _Strength ("Pattern strength", Range(0, 2)) = 1
         _Speed ("Animation speed", Range(0, 4)) = 1
         _Density ("Pattern density (higher = larger, fewer)", Range(0.25, 4)) = 1
@@ -118,13 +118,14 @@ Shader "ComfortMagicBubbles/Pattern"
 
             // mode 0 Stardust: stars + constellation lines on the surface, thin shell of stars.
             // mode 1 Dense: the same, every star of the neighbourhood (many more stars).
+            // mode 2 Clear Sky: stars only, no constellation lines.
             float stardust(float3 dir, int mode)
             {
                 float t = _Time.y;
                 float R = 5.0 / _Density;
                 float3 p = rotY(dir, t * 0.05 * _Speed) * R;
                 float3 d = normalize(p);
-                float3 c = floor(p);
+                float3 c = floor(p), f = frac(p);
                 float star = 0, link = 0;
                 for (int x = -1; x <= 1; x++)
                 for (int y = -1; y <= 1; y++)
@@ -136,6 +137,12 @@ Shader "ComfortMagicBubbles/Pattern"
                     float3 h2 = hash33(id + 7.7);
                     float3 axis = h2.y < 0.33 ? float3(1, 0, 0) : (h2.y < 0.66 ? float3(0, 1, 0) : float3(0, 0, 1));
                     float3 nb = id + axis + hash33(id + axis);
+                    if (mode == 2)
+                    {
+                        // Clear Sky: stars in the 3D cells that the surface cuts, calm, no lines
+                        star += smoothstep(0.2 * (0.5 + h.z), 0, length(f - (o + h))) * tw * 1.6;
+                    }
+                    else
                     {
                         // stars are projected onto the sphere so the lines between them lie ON the surface
                         float3 us = normalize(id + h);
@@ -224,8 +231,9 @@ Shader "ComfortMagicBubbles/Pattern"
                 float pattern;
                 if (_Pattern < 0.5) pattern = stardust(dir, 0);
                 else if (_Pattern < 1.5) pattern = stardust(dir, 1);
-                else if (_Pattern < 2.5) pattern = hexes(dir);
-                else if (_Pattern < 3.5) pattern = cage(dir);
+                else if (_Pattern < 2.5) pattern = stardust(dir, 2);
+                else if (_Pattern < 3.5) pattern = hexes(dir);
+                else if (_Pattern < 4.5) pattern = cage(dir);
                 else pattern = comb(dir);
 
                 float fres = pow(1 - saturate(dot(n, v)), _RimPower);
