@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
@@ -25,6 +26,15 @@ internal sealed class BubbleFadeConfig
     ConfigEntry<bool> _enable, _crowdOn, _interiorOn, _cameraOn, _mountedOn, _aimingOn, _buildingOn, _nightOn;
     ConfigEntry<int> _crowdFadeTo, _crowdCount, _interiorFadeTo, _cameraFadeTo, _mountedFadeTo, _aimingFadeTo, _buildingFadeTo, _nightFadeTo;
     ConfigEntry<float> _blend, _crowdRadius, _cameraStart;
+
+    /// <summary>The functionality switch entry ([Auto-fade] Enable) for the hub. Null before <see cref="Bind"/>.</summary>
+    internal ConfigEntry<bool> EnableEntry => _enable;
+
+    /// <summary>The blend time entry for the hub. Null before <see cref="Bind"/>.</summary>
+    internal FadeNumberEntry BlendEntry => _blend == null ? null : FadeNumberEntry.Of("Blend (seconds)", _blend, BubbleFadeSettings.MinBlendSeconds, BubbleFadeSettings.MaxBlendSeconds);
+
+    /// <summary>The rules for the hub, in the order the tab shows them. Empty before <see cref="Bind"/>.</summary>
+    internal IList<FadeRuleEntries> Rules { get; private set; } = new FadeRuleEntries[0];
 
     /// <summary>The settings as the rules read them. Before <see cref="Bind"/>: everything off.</summary>
     internal BubbleFadeSettings Current { get; private set; } = new BubbleFadeSettings { Enabled = false };
@@ -81,6 +91,19 @@ internal sealed class BubbleFadeConfig
             _nightFadeTo = Watch(config.Bind(Section, NightFadeToKey, BubbleFadeRule.DefaultFadeToPercent, new ConfigDescription(
                 "Night rule: how far the bubble light dims, in percent of its normal brightness (100 = not at all, 0 = dark).", fadeTo)));
             Watch(_enable);
+            Rules = new[]
+            {
+                new FadeRuleEntries("Crowd", "Several bubbled players / tames close together.", _crowdOn, _crowdFadeTo,
+                    FadeNumberEntry.Of("Characters", _crowdCount, BubbleFadeSettings.MinCrowdCount, BubbleFadeSettings.MaxCrowdCount),
+                    FadeNumberEntry.Of("Radius (m)", _crowdRadius, BubbleFadeSettings.MinCrowdRadiusMetres, BubbleFadeSettings.MaxCrowdRadiusMetres)),
+                new FadeRuleEntries("Interior", "Inside a dungeon, cave or any other interior.", _interiorOn, _interiorFadeTo),
+                new FadeRuleEntries("Camera close", "The camera comes close to a bubble.", _cameraOn, _cameraFadeTo,
+                    FadeNumberEntry.Of("Starts (m outside the shell)", _cameraStart, BubbleFadeSettings.MinCameraStartMetres, BubbleFadeSettings.MaxCameraStartMetres)),
+                new FadeRuleEntries("Mounted", "While you ride: your and your mount's bubble.", _mountedOn, _mountedFadeTo),
+                new FadeRuleEntries("Aiming", "While you draw a bow: your bubble.", _aimingOn, _aimingFadeTo),
+                new FadeRuleEntries("Building", "With the hammer out: your bubble.", _buildingOn, _buildingFadeTo),
+                new FadeRuleEntries("Night", "At night: only the light of the bubbles.", _nightOn, _nightFadeTo),
+            };
         }
 
         Rebuild(null, EventArgs.Empty);

@@ -29,7 +29,28 @@ namespace ComfortMagicBubbles.Presentation.Hub.ViewModels
                 }
                 kinds.Add(new BubbleKindPage(BubbleLabels.Kind(kind), opacity.Value, distortion.Value, v => opacity.Value = v, on => distortion.Value = on, rows));
             }
-            return new BubblesPage(kinds);
+            return new BubblesPage(kinds, AutoFade(feature.Fade));
         }
+
+        /// <summary>The auto-fade block from the config entries; null while they are not bound.</summary>
+        static AutoFadePage AutoFade(BubbleFadeConfig fade)
+        {
+            var enable = fade.EnableEntry;
+            if (enable == null) return null;
+            var rules = new List<FadeRulePage>();
+            foreach (var rule in fade.Rules)
+            {
+                var on = rule.On;
+                var fadeTo = rule.FadeTo;
+                var numbers = new List<FadeNumberPage>();
+                foreach (var number in rule.Numbers) numbers.Add(Number(number));
+                rules.Add(new FadeRulePage(rule.Title, rule.Note, on.Value, fadeTo.Value, v => on.Value = v, v => fadeTo.Value = v, numbers));
+            }
+
+            return new AutoFadePage(enable.Value, v => enable.Value = v, Number(fade.BlendEntry), rules);
+        }
+
+        static FadeNumberPage Number(FadeNumberEntry entry) =>
+            entry == null ? null : new FadeNumberPage(entry.Label, entry.Min, entry.Max, entry.WholeNumbers, entry.Get(), entry.Set);
     }
 }
