@@ -32,10 +32,18 @@ internal static class BubbleSituation
     static bool IsAiming(Player player)
     {
         if (player.IsDrawingBow()) return true;
-        if (!AttackHold(player) || !player.InAttack()) return false;
+        if (!AttackHold(player)) return false;
         var skill = player.GetCurrentWeapon()?.m_shared.m_skillType;
-        return skill == Skills.SkillType.ElementalMagic || skill == Skills.SkillType.BloodMagic;
+        if (skill != Skills.SkillType.ElementalMagic && skill != Skills.SkillType.BloodMagic) return false;
+
+        // A held staff attack runs in cycles: InAttack drops for a few frames between two casts while the button stays down.
+        // The grace time keeps the fade through those gaps (a lab run saw the bubble flick back to 17 %).
+        if (player.InAttack()) _lastStaffAttack = Time.time;
+        return Time.time - _lastStaffAttack < StaffGraceSeconds;
     }
+
+    const float StaffGraceSeconds = 0.6f;
+    static float _lastStaffAttack = float.NegativeInfinity;
     static Character _mount;
     static int _lastFlags;
 
