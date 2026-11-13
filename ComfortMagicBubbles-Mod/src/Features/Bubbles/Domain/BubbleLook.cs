@@ -4,7 +4,7 @@ namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>
 /// The main look settings of one bubble kind (D-011): global per weapon, never per receiving target. Opacity is a percentage of the game's own
-/// opacity (100 = unchanged); distortion-free removes the refraction of the bubble; reflection is a percentage of the game's own reflection (the shader's Metallic / Glossiness, 100 = unchanged, 0 = none).
+/// opacity (100 = unchanged); distortion-free removes the refraction of the bubble; reflection is a percentage of the game's own reflection (the shader's Glossiness, 100 = unchanged, 0 = no light points; Metallic stays the game's, 2026-11-13).
 /// </summary>
 internal readonly struct BubbleLook
 {
@@ -49,7 +49,7 @@ internal readonly struct BubbleLook
     /// <summary>The alpha the bubble gets, from the game's own alpha (0..1). Expected outcome: a value between 0 and the original.</summary>
     internal float ScaleAlpha(float originalAlpha) => originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;
 
-    /// <summary>The reflection value (Metallic or Glossiness) the bubble gets, from the game's own value. Expected outcome: a value between 0 and the original.</summary>
+    /// <summary>The reflection value (Glossiness) the bubble gets, from the game's own value. Expected outcome: a value between 0 and the original.</summary>
     internal float ScaleReflection(float gameValue) => gameValue * ReflectionPercent / MaxReflection;
 
     /// <summary>True while the opacity is the game's own (100 %, no auto-fade): nothing has to be faded.</summary>
