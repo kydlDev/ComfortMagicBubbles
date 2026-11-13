@@ -49,8 +49,17 @@ internal readonly struct BubbleLook
     /// <summary>The alpha the bubble gets, from the game's own alpha (0..1). Expected outcome: a value between 0 and the original.</summary>
     internal float ScaleAlpha(float originalAlpha) => originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;
 
-    /// <summary>The reflection value (Glossiness) the bubble gets, from the game's own value. Expected outcome: a value between 0 and the original.</summary>
-    internal float ScaleReflection(float gameValue) => gameValue * ReflectionPercent / MaxReflection;
+    /// <summary>
+    /// The Glossiness (smoothness) the game's bubble shader gets: the game's own value at 100 %, rising to 1 (mirror-smooth) at 0 %.
+    /// Measured in game 2026-11-13 (zz-look-experiment, whiteness inside the bubble vs the game's look): smoothness 1 is the clearest (-0.036)
+    /// with only a pin-point highlight; LOWERING it fills the bubble with an even haze (0.4: +0.082, 0: +0.036 / +0.052) - the "washed" look.
+    /// Expected outcome: a value between the game's own value and 1.
+    /// </summary>
+    internal float ClearGlossiness(float gameValue)
+    {
+        var game = Math.Max(0f, Math.Min(1f, gameValue));
+        return game + ((1f - game) * (MaxReflection - ReflectionPercent) / MaxReflection);
+    }
 
     /// <summary>True while the opacity is the game's own (100 %, no auto-fade): nothing has to be faded.</summary>
     internal bool IsGameOpacity => OpacityPercent == MaxOpacity && Fade.Opacity >= BubbleFade.Full;

@@ -119,6 +119,7 @@ namespace ComfortMagicBubbles.Ui
             ShowSwatch();
 
             var picker = new UiColorPicker(saved, hex => pending = hex, false);
+            var hexField = picker.Root.Q<TextField>();
             var panel = new VisualElement(); panel.style.flexShrink = 0; panel.style.display = DisplayStyle.None;
             panel.Add(picker.Root);
             var open = false;
@@ -131,6 +132,14 @@ namespace ComfortMagicBubbles.Ui
 
             var apply = UiControls.Button("Apply", () =>
             {
+                // The picker keeps its hex box equal to the colour shown (sliders and swatches write it too), so the box is the truth: text put
+                // into it without a change event (TestLab's `type`, a paste) is applied as well. Anything that is not #RRGGBB keeps `pending`.
+                var typed = hexField != null ? hexField.value?.Trim() : null;
+                if (!string.IsNullOrEmpty(typed))
+                {
+                    var withHash = typed.StartsWith("#") ? typed : "#" + typed;
+                    if (withHash.Length == 7 && UnityEngine.ColorUtility.TryParseHtmlString(withHash, out _)) pending = withHash.ToUpperInvariant();
+                }
                 row.OnHex(pending);
                 saved = pending;
                 if (useGame) { useGame = false; row.OnUseGame(false); ShowToggle(false); }
@@ -140,6 +149,13 @@ namespace ComfortMagicBubbles.Ui
             panel.Add(UiControls.Line(apply, UiControls.Note("Saves the colour and turns 'Default color' off for this row.")));
 
             var edit = UiControls.Button("Pick colour", () => SetOpen(!open));
+
+            // Fixed names so TestLab drives this row like a player (click / type by object name): CmbPick_<Row>, CmbHex_<Row>, CmbApply_<Row>.
+            var id = row.Label.Replace(" ", "");
+            edit.name = "CmbPick_" + id;
+            apply.name = "CmbApply_" + id;
+            if (hexField != null) hexField.name = "CmbHex_" + id;
+
             box.Add(UiControls.Row(row.Label, UiControls.Line(toggleSlot, edit, swatch)));
             box.Add(panel);
             return box;

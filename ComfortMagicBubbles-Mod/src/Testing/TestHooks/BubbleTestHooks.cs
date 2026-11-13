@@ -398,7 +398,7 @@ internal static class BubbleTestHooks
         return null;
     }
 
-    static MeshRenderer FindSphere(string who, string effect, out string problem)
+    internal static MeshRenderer FindSphere(string who, string effect, out string problem)
     {
         problem = null;
         var player = FindPlayer(who);
