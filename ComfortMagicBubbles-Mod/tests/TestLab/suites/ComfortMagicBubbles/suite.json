@@ -33,10 +33,13 @@
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Camera close - Start distance", "value": "3" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Opacity", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Reflection", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Opacity", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Reflection", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Opacity", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Reflection", "value": "100" },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
                                 "section":  "General",
@@ -141,6 +144,9 @@
                   "bubble-building",
                   "bubble-camera",
                   "bubble-hub-fade",
+                  "bubble-hub-view",
+                  "bubble-shader-probe",
+                  "bubble-reflection",
                   "meta-two-is-no-crowd"
               ]
 }

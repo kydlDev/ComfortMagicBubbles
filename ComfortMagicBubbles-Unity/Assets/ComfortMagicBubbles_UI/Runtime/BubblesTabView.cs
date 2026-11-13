@@ -62,6 +62,7 @@ namespace ComfortMagicBubbles.Ui
             content.Add(UiControls.Note("The same for every bubble of this weapon, whoever wears it, and for every colour below."));
             content.Add(UiControls.Row("Opacity (%)", UiControls.Slider(0, 100, kind.Opacity, "0", v => kind.OnOpacity((int)Math.Round(v)))));
             content.Add(UiControls.Toggle("Distortion-free (no bending of the view)", kind.DistortionFree, kind.OnDistortionFree));
+            content.Add(UiControls.Row("Reflection (%)", UiControls.Slider(0, 100, kind.Reflection, "0", v => kind.OnReflection((int)Math.Round(v)))));
             content.Add(UiControls.Heading("Colour - " + kind.Title));
             content.Add(UiControls.Note("An extra on top of the look. 'Default color' ON keeps the game's own colour for that target; turn it OFF to use the colour you pick."));
             foreach (var row in kind.Rows) content.Add(Row(row));

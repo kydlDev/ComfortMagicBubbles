@@ -1,0 +1,19 @@
+{
+  "name": "bubble-reflection",
+  "description": "Reflection option (user, 2026-11-13): the bubble shader's Metallic / Glossiness (the game's shine, 1.00 / 0.80 on the Staff of Shield) scale with the weapon's Reflection setting (100 = game's, 0 = none), live, and are the game's own again at 100",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
+    { "do": "hook", "label": "untouched: the game's own shine", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.80" },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 50 } },
+    { "do": "hook", "label": "reflection 50 %: half the shine", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "0.50/0.40" },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 0 } },
+    { "do": "hook", "label": "reflection 0 %: no shine", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "0.00/0.00" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(reflection does not touch the opacity)", "settle": 0.3 } },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 100 } },
+    { "do": "hook", "label": "reflection 100 %: the game's shine is back", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.80" }
+  ],
+  "timeout": 90
+}
