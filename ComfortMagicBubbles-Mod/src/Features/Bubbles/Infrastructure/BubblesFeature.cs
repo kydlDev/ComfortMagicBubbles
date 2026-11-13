@@ -21,6 +21,7 @@ internal sealed class BubblesFeature : IFeature
     readonly ConfigFile _config;
     readonly BubbleColorSettings _colors;
     readonly BubbleLookSettings _looks = new BubbleLookSettings();
+    readonly BubbleFadeConfig _fade = new BubbleFadeConfig();
 
     /// <summary>The running feature (the Harmony patch and test hooks ask it). Null before the installer built it.</summary>
     internal BubbleColorSettings Colors => _colors;
@@ -45,7 +46,7 @@ internal sealed class BubblesFeature : IFeature
 
     public bool Start()
     {
-        var bound = _colors.Bind() && _looks.Bind(_config);
+        var bound = _colors.Bind() && _looks.Bind(_config) && _fade.Bind(_config);
         Running = bound;
         var tab = bound && HubTabs.AddBubblesTab(() => BubblesPageModel.Build(this));
         if (bound)
@@ -71,6 +72,9 @@ internal sealed class BubblesFeature : IFeature
 
     /// <summary>The main look (opacity, distortion-free) of a bubble kind: the same for every wearer (D-011).</summary>
     internal BubbleLook LookOf(BubbleKind kind) => _looks.Get(kind);
+
+    /// <summary>The auto-fade settings as plain values (D-019), always in step with the [Auto-fade] config section. Read every frame by the bubbles.</summary>
+    internal BubbleFadeSettings FadeSettings => _fade.Current;
 
     /// <summary>Look settings are read live from their entries, so a restyle right at the change sees the new value. Colour rows restyle through <see cref="Restyle"/> once the book is updated.</summary>
     void OnSettingChanged(object sender, SettingChangedEventArgs e)

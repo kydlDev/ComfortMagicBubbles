@@ -1,0 +1,32 @@
+{
+  "name": "bubble-crowd",
+  "description": "D-019 / D-020 auto-fade, Crowd rule: with 3 characters wearing a bubble within 20 m (you + tamed animals) every one of those bubbles dims to 30 %, light included; 2 are no crowd; the count, the fade-to, the rule switch and the Auto-fade switch all apply live",
+  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
+    { "do": "setConfig", "values": { "Auto-fade/Crowd - Radius": 40 } },
+    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
+    { "do": "use", "block": "spawnCreature", "args": { "tag": "pet1", "prefab": "Boar", "tamed": true, "side": -3 } },
+    { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "pet1", "effect": "Staff_shield" } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(2 bubbled characters are no crowd: the game's own 52 %)" } },
+    { "do": "use", "block": "spawnCreature", "args": { "tag": "pet2", "prefab": "Boar", "tamed": true, "side": 3 } },
+    { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "pet2", "effect": "Staff_shield" } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(3 bubbled characters: fade to 30 % of 52 %)" } },
+    { "do": "use", "block": "expectCreatureLook", "args": { "tag": "pet1", "effect": "Staff_shield", "look": "/16", "why": "(the first tame's bubble dims too)" } },
+    { "do": "use", "block": "expectCreatureLook", "args": { "tag": "pet2", "effect": "Staff_shield", "look": "/16", "why": "(the second tame's bubble dims too)" } },
+    { "do": "hook", "label": "the light dims with the bubble (game brightness 1 -> 0.3)", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#FF4D5F/30" },
+    { "do": "setConfig", "values": { "Auto-fade/Crowd - Characters": 4 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(a crowd now needs 4: back to normal)" } },
+    { "do": "setConfig", "values": { "Auto-fade/Crowd - Characters": 3, "Auto-fade/Crowd - Fade to": 50 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "26", "why": "(3 again, fade to 50 %)" } },
+    { "do": "setConfig", "values": { "Auto-fade/Crowd - Enabled": false } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Crowd rule off)" } },
+    { "do": "setConfig", "values": { "Auto-fade/Crowd - Enabled": true } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "26", "why": "(Crowd rule on again)" } },
+    { "do": "setConfig", "values": { "Auto-fade/Enable": false } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Auto-fade switched off: no rule dims)" } },
+    { "do": "hook", "label": "the test creatures are removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 2" }
+  ],
+  "timeout": 120
+}

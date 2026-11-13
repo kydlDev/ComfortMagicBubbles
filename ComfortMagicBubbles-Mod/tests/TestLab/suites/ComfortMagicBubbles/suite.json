@@ -12,6 +12,14 @@
                         }
                     ],
     "configOverrides":  [
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Enable", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Blend seconds", "value": "0.5" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Enabled", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Fade to", "value": "30" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Characters", "value": "3" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Radius", "value": "20" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Interior - Enabled", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Interior - Fade to", "value": "30" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Opacity", "value": "100" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Distortion-free", "value": "false" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Opacity", "value": "100" },
@@ -114,6 +122,10 @@
                   "bubble-creature",
                   "meta-wild-is-not-tame",
                   "bubble-light",
-                  "bubble-smoke"
+                  "bubble-smoke",
+                  "bubble-crowd",
+                  "bubble-crowd-who-counts",
+                  "bubble-interior",
+                  "meta-two-is-no-crowd"
               ]
 }

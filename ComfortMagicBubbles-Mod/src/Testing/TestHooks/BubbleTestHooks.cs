@@ -65,6 +65,32 @@ internal static class BubbleTestHooks
         return sphere != null ? BubbleProbe.SmokeOf(sphere) : problem;
     }
 
+    /// Puts the local player at interior height or back on the ground where he stands. The game treats everything above 3000 m as an interior
+    /// (dungeons are built up there), so this is the real "indoors" state of Character.InInterior without needing a dungeon near the arena.
+    /// He starts to fall up there (the test runs in god mode): check within a second, then bring him back. Expected outcome: "indoors" /
+    /// "outdoors" as the GAME reports it after the move.
+    [TestHook("ComfortMagicBubbles.bubble.indoors")]
+    static string Indoors(bool inside)
+    {
+        var player = Player.m_localPlayer;
+        if (player == null) return Reason("no local player");
+        var at = player.transform.position;
+        var ground = ZoneSystem.instance.GetGroundHeight(at);
+        at.y = inside ? InteriorTestHeight : ground + GroundClearance;
+        var body = player.GetComponent<Rigidbody>();
+        player.transform.position = at;
+        if (body != null)
+        {
+            body.position = at;
+            body.linearVelocity = Vector3.zero;
+        }
+
+        ModLog.Info($"BubbleTestHooks: local player moved to {at:F1} (ground {ground:0.0} m) - the game says indoors {player.InInterior()}");
+        return player.InInterior() ? "indoors" : "outdoors";
+    }
+
+    const float InteriorTestHeight = 5000f, GroundClearance = 0.5f;
+
     /// The name of the player the lab knows, e.g. to check that a puppet exists. Expected outcome: a comma list of player names.
     [TestHook("ComfortMagicBubbles.bubble.players")]
     static string Players()

@@ -1,0 +1,7 @@
+{
+  "params": { "effect": null, "percent": null, "why": null, "settle": 1 },
+  "steps": [
+    { "do": "wait", "seconds": "{{settle}}" },
+    { "do": "hook", "label": "own bubble ({{effect}}) is at {{percent}} % alpha {{why}}", "name": "ComfortMagicBubbles.bubble.alpha", "args": { "who": "me", "effect": "{{effect}}" }, "expect": "{{percent}}" }
+  ]
+}

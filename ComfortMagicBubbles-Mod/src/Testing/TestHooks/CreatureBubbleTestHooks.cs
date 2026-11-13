@@ -20,10 +20,11 @@ internal static class CreatureBubbleTestHooks
 
     static readonly Dictionary<string, Character> Spawned = new Dictionary<string, Character>(StringComparer.Ordinal);
 
-    /// Spawns a creature prefab straight ahead of the player (TestArena.InFront: at least its minimum distance, on the ground) and remembers it
-    /// under the tag; a creature already under that tag is removed first. Expected outcome: "spawned" / the reason.
+    /// Spawns a creature prefab ahead of the player (TestArena.InFront: at least its minimum distance, on the ground; "side" metres to the right,
+    /// so two test creatures do not stand in each other) and remembers it under the tag; a creature already under that tag is removed first.
+    /// Expected outcome: "spawned" / the reason.
     [TestHook("ComfortMagicBubbles.creature.spawn")]
-    static string Spawn(string tag, string prefab, double distance)
+    static string Spawn(string tag, string prefab, double distance, double side = 0d)
     {
         var template = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefab) : null;
         if (template == null || template.GetComponent<Character>() == null)
@@ -32,7 +33,7 @@ internal static class CreatureBubbleTestHooks
         }
 
         Remove(tag);
-        var at = TestArena.InFront(0f, (float)distance);
+        var at = TestArena.InFront((float)side, (float)distance);
         var creature = UnityEngine.Object.Instantiate(template, at, Quaternion.identity).GetComponent<Character>();
         Spawned[tag] = creature;
         FlightRecorder.Track(creature, $"test creature '{tag}' ({prefab})", () => creature != null ? $"tamed {creature.IsTamed()}" : "gone");
