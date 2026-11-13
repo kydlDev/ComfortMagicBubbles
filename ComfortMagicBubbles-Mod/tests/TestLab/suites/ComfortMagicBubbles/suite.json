@@ -163,7 +163,7 @@
                   "bubble-mounted",
                   "bubble-aim-probe",
                   "bubble-aiming",
-                  "bubble-pattern",
+                  "bubble-pattern", "bubble-hub-pattern", "bubble-pattern-view",
                   "meta-two-is-no-crowd"
               ]
 }
