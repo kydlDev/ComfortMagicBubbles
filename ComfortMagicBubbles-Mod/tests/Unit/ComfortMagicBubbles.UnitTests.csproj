@@ -10,15 +10,19 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- shared 3D viewer (from WhipItUp, user 2026-10-27): its pure math is tested here -->
-    <Compile Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerSettings.cs" Link="Ui\ViewerSettings.cs" />
-    <Compile Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerMath.cs" Link="Ui\ViewerMath.cs" />
-    <Compile Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerOrbit.cs" Link="Ui\ViewerOrbit.cs" />
+    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerSettings.cs" Link="Ui\ViewerSettings.cs" />
+    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerMath.cs" Link="Ui\ViewerMath.cs" />
+    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerOrbit.cs" Link="Ui\ViewerOrbit.cs" />
+  </ItemGroup>
+  <!-- test-quality runs (KydlQuality=true): Stryker mutates the MOD project, so the tests must use the mod's own types, not a linked copy (MISTAKES 2026-10-30) -->
+  <ItemGroup Condition="'$(KydlQuality)' == 'true'">
+    <Compile Remove="Mod\**" />
   </ItemGroup>
   <ItemGroup>
     <!-- the mod's pure layers (Domain / Application / Execution): everything linked must compile without Unity (MIGRATION_DECISIONS B10) -->
-    <Compile Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="..\..\src\Features\*\Application\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
-    <Compile Include="..\..\src\Features\*\Execution\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\src\Features\*\Application\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\src\Features\*\Execution\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="UnityEngine.CoreModule"><HintPath>$(ValheimRefs)\UnityEngine.CoreModule.dll</HintPath><Private>true</Private></Reference>
