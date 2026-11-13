@@ -95,3 +95,7 @@ CLAUDE.md
 # SonarQube scanner work files
 .sonarqube/
 **/tests/_quality/sonar-coverage/
+
+# Third-party Asset Store content (Unity Asset Store EULA, Extension Asset): not redistributed in the repo
+ComfortMagicBubbles-Unity/Assets/Shield Shader FREE/
+ComfortMagicBubbles-Unity/Assets/Shield Shader FREE.meta
