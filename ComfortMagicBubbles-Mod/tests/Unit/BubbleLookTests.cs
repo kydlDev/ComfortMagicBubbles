@@ -30,4 +30,6 @@ public class BubbleLookTests
         Assert.That(new[] { BubbleLook.Game.IsGameOpacity, new BubbleLook(99, false).IsGameOpacity }, Is.EqualTo(new[] { true, false }));
 
     [Test] public void DistortionFree_IsKept() => Assert.That(new BubbleLook(100, true).DistortionFree, Is.True);
+
+    [Test] public void Game_KeepsTheRefraction() => Assert.That(BubbleLook.Game.DistortionFree, Is.False);
 }

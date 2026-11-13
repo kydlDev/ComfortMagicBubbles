@@ -46,4 +46,25 @@ public class BubblePatternTests
         var look = new BubbleLook(80, true, 50, new BubblePatternSettings(BubblePattern.Cage, 100, 100, 100));
         Assert.That(look.WithFade(new BubbleFade(0.5f, 1f)).Pattern.Pattern, Is.EqualTo(BubblePattern.Cage));
     }
+
+    /// <summary>The labels are the values saved in the config file: renaming one silently resets every user's choice to the game's default.</summary>
+    [Test]
+    public void Labels_AreTheSavedConfigValues_InHubOrder() =>
+        Assert.That(BubblePatterns.Labels(), Is.EqualTo(new[]
+        {
+            "Game's default", "Stardust - blue", "Stardust - gold", "Stardust - violet", "Stardust - clear sky",
+            "Hex", "Comb", "Cage", "Outline only", "Invisible - no bubble",
+        }));
+
+    [TestCase(BubblePattern.GameDefault)]
+    [TestCase(BubblePattern.Invisible)]
+    public void PatternsWithoutShader_HaveNoShaderId(BubblePattern pattern) => Assert.That(BubblePatterns.Info(pattern).ShaderId, Is.EqualTo(-1));
+
+    [Test]
+    public void IsInvisible_OnlyForInvisible()
+    {
+        Assert.That(new BubblePatternSettings(BubblePattern.Invisible, 100, 100, 100).IsInvisible, Is.True);
+        Assert.That(new BubblePatternSettings(BubblePattern.Hex, 100, 100, 100).IsInvisible, Is.False);
+        Assert.That(BubblePatternSettings.Game.IsInvisible, Is.False);
+    }
 }
