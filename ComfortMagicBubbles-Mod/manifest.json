@@ -1,6 +1,6 @@
 {
   "name": "ComfortMagicBubbles",
-  "version_number": "1.0.0",
+  "version_number": "1.1.0",
   "website_url": "",
   "description": "Adjust opacity, colour and distortion of magic bubbles (Staff of Shield, Staff of Frost Orbs, Goblin Shaman shield), separately for yourself, other players and tames. Client-side only.",
   "dependencies": [

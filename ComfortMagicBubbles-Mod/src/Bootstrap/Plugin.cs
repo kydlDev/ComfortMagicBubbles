@@ -27,7 +27,7 @@ namespace ComfortMagicBubbles.Bootstrap
         // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG heading (tests check it).
         public const string ModGuid = "com.kydldev.ComfortMagicBubbles";
         public const string ModName = "ComfortMagicBubbles";
-        public const string ModVersion = "1.0.0";
+        public const string ModVersion = "1.1.0";
         public const string BundleName = "comfortmagicbubbles";
 
         internal static Plugin Instance;
