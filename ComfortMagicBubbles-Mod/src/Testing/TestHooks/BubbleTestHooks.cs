@@ -148,6 +148,7 @@ internal static class BubbleTestHooks
         ["Staff_shield"] = "vfx_StaffShield", ["Staff_FrostOrbs"] = "vfx_FrostOrbs", ["GoblinShaman_shield"] = "vfx_GoblinShield",
     };
     static GameObject _replica;
+    static readonly HarmonyLib.AccessTools.FieldRef<ZDOMan, Dictionary<ZDOID, ZDO>> ZdosById = HarmonyLib.AccessTools.FieldRefAccess<ZDOMan, Dictionary<ZDOID, ZDO>>("m_objectsByID");
 
     /// Simulates a bubble another client owns: creates the bubble prefab at that player and hands it to the mod's replicated-bubble entry
     /// (the same call the ZNetScene.CreateObject patch makes), without any status effect. Expected outcome: "spawned" / reason.
@@ -159,7 +160,7 @@ internal static class BubbleTestHooks
         if (!PrefabOf.TryGetValue(effect, out var prefabName)) return Reason($"unknown effect '{effect}'");
         var prefab = ZNetScene.instance.GetPrefab(prefabName);
         if (prefab == null) return Reason($"no prefab '{prefabName}'");
-        if (_replica != null) UnityEngine.Object.Destroy(_replica);
+        RemoveReplica();
         _replica = UnityEngine.Object.Instantiate(prefab, player.GetCenterPoint(), Quaternion.identity);
         return Integrations.Valheim.BubbleStyler.WatchReplicated(_replica) ? "spawned" : Reason("WatchReplicated refused the bubble");
     }
@@ -181,10 +182,53 @@ internal static class BubbleTestHooks
     static string ClearReplica()
     {
         if (_replica == null) return "none";
-        UnityEngine.Object.Destroy(_replica);
-        _replica = null;
-        return "removed";
+        return RemoveReplica() ? "removed" : Reason("the replica's network object is still there");
     }
+
+    /// <summary>
+    /// Removes the simulated replicated bubble WITH its network object. The bubble prefab has a ZNetView, so Instantiate gave it a ZDO; a plain
+    /// Object.Destroy left that ZDO behind without an instance, and the game's respawn (ZNetScene.IsAreaReady around the spawn point) then
+    /// waited for it forever: ValheimDiscordRelay's death tests never respawned after this suite ran in the same session (2026-11-14, 4 orphan
+    /// vfx_StaffShield ZDOs). Expected outcome: true when the replica is gone (its ZDO is removed through the game's own path).
+    /// </summary>
+    static bool RemoveReplica()
+    {
+        if (_replica == null) return _replica == null;
+        var view = _replica.GetComponent<ZNetView>();
+        var zdo = view != null && view.IsValid() ? view.GetZDO() : null;
+        if (zdo != null && ZNetScene.instance != null)
+        {
+            view.ClaimOwnership();
+            ZNetScene.instance.Destroy(_replica);
+        }
+        else
+        {
+            UnityEngine.Object.Destroy(_replica);
+        }
+        _replica = null;
+        // ZNetScene.Destroy queues the ZDO's removal (ZDOMan sends it on its next update), so the ZDO can still be listed for a frame here
+        ModLog.Verbose($"BubbleTestHooks: replica removed ({(zdo == null ? "it had no network object" : "network object " + zdo.m_uid + " removed through ZNetScene.Destroy")})");
+        return _replica == null;
+    }
+    /// Bubble ZDOs (Staff shield / Frost orbs / Goblin shield) in the world that have NO instance: orphans like these block the game's
+    /// respawn near them (see RemoveReplica). Expected outcome after a test cleans up: 0.
+    [TestHook("ComfortMagicBubbles.bubble.orphanZdos")]
+    static int OrphanZdos()
+    {
+        if (ZNetScene.instance == null || ZDOMan.instance == null) return -1;
+        var hashes = new HashSet<int>();
+        foreach (var name in PrefabOf.Values) hashes.Add(name.GetStableHashCode());
+        int orphans = 0, all = 0;
+        foreach (var zdo in ZdosById(ZDOMan.instance).Values)
+        {
+            if (zdo == null || !hashes.Contains(zdo.GetPrefab())) continue;
+            all++;
+            if (ZNetScene.instance.FindInstance(zdo) == null) orphans++;
+        }
+        ModLog.Verbose($"BubbleTestHooks: {orphans} of {all} bubble ZDO(s) have no instance");
+        return orphans;
+    }
+
     /// Is the Bubbles tab registered in the KY hub right now?
     [TestHook("ComfortMagicBubbles.bubble.hubTab")]
     static bool HubTab() => global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Bootstrap.Plugin.ModGuid, Presentation.Hub.Registration.HubTabs.BubblesId);
