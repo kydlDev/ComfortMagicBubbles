@@ -1,18 +1,16 @@
 {
   "name": "bubble-reflection-look",
-  "description": "How Reflection 0 % LOOKS on the game's default bubble (user, 2026-11-13: 0 % made the bubble milky / washed out). The camera is rendered and the whiteness inside the bubble (mean of min(R,G,B)) is measured at 100 % (base) and at 0 %: 0 % must not be whiter than 100 %. Negative test: bubble-reflection-look-milky. Screenshots of both for a person.",
+  "description": "How Reflection 0 % LOOKS on the game's default bubble (user, 2026-11-13: 0 % made the bubble milky / washed out). The camera is rendered and the whiteness inside the bubble (mean of min(R,G,B)) is measured at 100 % (base) and at 0 %: 0 % must not be whiter than 100 % and not clearly darker (luminance at most 0.05 lower; the dark-red glass of 2026-11-14 was 0.2 lower). Negative tests: bubble-reflection-look-milky, bubble-reflection-look-dark. Screenshots of both for a person.",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear the arena" },
-    { "do": "setConfig", "values": { "Auto-fade/Enable": false } },
-    { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
-    { "do": "wait", "seconds": 2 },
+    { "do": "use", "block": "lookSetup", "args": { "effect": "Staff_shield" } },
     { "do": "hook", "label": "whiteness at Reflection 100 % (the game's look) = base", "name": "ComfortMagicBubbles.bubble.whiteness", "args": { "who": "me", "effect": "Staff_shield", "mark": "base" }, "regex": "^\\d\\.\\d{3}$", "stop": true },
     { "do": "use", "block": "shot" },
     { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 0 } },
     { "do": "wait", "seconds": 1 },
     { "do": "check", "check": "hook", "label": "Reflection 0 %: not whiter than the game's look (no milky bubble)", "name": "ComfortMagicBubbles.bubble.whiteness", "args": { "who": "me", "effect": "Staff_shield", "mark": "vs" }, "max": 0.03 },
+    { "do": "check", "check": "hook", "label": "Reflection 0 %: not darker than the game's look (no dark red glass)", "name": "ComfortMagicBubbles.bubble.dimming", "args": { "who": "me", "effect": "Staff_shield" }, "max": 0.05 },
     { "do": "use", "block": "shot" }
   ],
   "timeout": 90

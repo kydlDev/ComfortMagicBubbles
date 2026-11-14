@@ -54,7 +54,10 @@
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "0", "why": "(invisible: opacity 0, so light and smoke follow)", "settle": 0.2 } },
     { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "GameDefault" } },
     { "do": "wait", "seconds": 0.5 },
-    { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "notContains": "ComfortMagicBubbles/Pattern", "label": "the game's default: the game's material is back" },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "contains": "ComfortMagicBubbles/Pattern pattern 7", "label": "the game's default at Reflection 0 %: drawn as clear glass (2026-11-14)" },
+    { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 100 } },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "notContains": "ComfortMagicBubbles/Pattern", "label": "the game's default at Reflection 100 %: the game's material is back" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.sphereOn", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "True", "label": "the sphere is back on after Invisible" },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "21", "why": "(game material again: opacity 40 % of the game's 52 %)", "settle": 0.4 } }
   ],
