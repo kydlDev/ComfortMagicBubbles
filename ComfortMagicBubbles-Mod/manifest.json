@@ -1,11 +1,11 @@
 {
   "name": "ComfortMagicBubbles",
-  "version_number": "0.1.0",
+  "version_number": "1.0.0",
   "website_url": "",
   "description": "Adjust opacity, colour and distortion of magic bubbles (Staff of Shield, Staff of Frost Orbs, Goblin Shaman shield), separately for yourself, other players and tames. Client-side only.",
   "dependencies": [
     "denikson-BepInExPack_Valheim-5.4.2202",
     "ValheimModding-Jotunn-2.30.2",
-    "KydlDev-KydlCore-0.1.0"
+    "KydlDev-KydlCore-1.1.0"
   ]
 }
