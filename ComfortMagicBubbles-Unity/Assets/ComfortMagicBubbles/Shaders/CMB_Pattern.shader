@@ -22,6 +22,8 @@ Shader "ComfortMagicBubbles/Pattern"
         _MilkyWay ("Milky way band", Range(0, 1)) = 1
         _Links ("Constellation lines", Range(0, 1)) = 1
         _Twinkle ("Star twinkle", Range(0, 2)) = 1
+        _GlassTint ("Glass: how strongly the background takes the colour", Range(0, 1)) = 0.05
+        _GlassGlow ("Glass: soft glow in the colour", Range(0, 1)) = 0.4
     }
     SubShader
     {
@@ -43,7 +45,7 @@ Shader "ComfortMagicBubbles/Pattern"
 
             sampler2D _CMBGrab;
             fixed4 _Color;
-            float _Opacity, _Distortion, _Pattern;
+            float _Opacity, _Distortion, _Pattern, _GlassTint;
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
             struct v2f { float4 pos : SV_POSITION; float4 grab : TEXCOORD0; float3 wn : TEXCOORD1; float3 dir : TEXCOORD2; };
@@ -68,7 +70,7 @@ Shader "ComfortMagicBubbles/Pattern"
                 float2 uv = i.grab.xy / i.grab.w + offset;
                 fixed3 bg = tex2D(_CMBGrab, uv).rgb;
                 // Glass: what is behind the bubble, seen through glass of the bubble's colour (multiplied, so it tints and never turns milky).
-                if (glass) return fixed4(bg * lerp(fixed3(1, 1, 1), _Color.rgb, 0.85), saturate(_Opacity));
+                if (glass) return fixed4(bg * lerp(fixed3(1, 1, 1), _Color.rgb, _GlassTint), saturate(_Opacity));
                 return fixed4(bg, saturate(_Opacity * 0.85));
             }
             ENDCG
@@ -88,7 +90,7 @@ Shader "ComfortMagicBubbles/Pattern"
 
             fixed4 _Color;
             float _Opacity, _Pattern, _Strength, _Speed, _Density, _RimPower, _RimStrength, _Reflection;
-            float _BackgroundStars, _MilkyWay, _Links, _Twinkle;
+            float _BackgroundStars, _MilkyWay, _Links, _Twinkle, _GlassGlow;
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; };
             struct v2f
@@ -248,7 +250,7 @@ Shader "ComfortMagicBubbles/Pattern"
                 bool outline = _Pattern > 5.5 && _Pattern < 6.5;
                 bool glass = _Pattern > 6.5;
                 float fres = pow(1 - saturate(dot(n, v)), outline ? _RimPower * 2.0 : _RimPower);
-                float intensity = pattern * _Strength + fres * _RimStrength * (glass ? 0.5 : 1.0);
+                float intensity = pattern * _Strength + fres * _RimStrength * (glass ? 0.5 : 1.0) + (glass ? _GlassGlow : 0.0);
 
                 // environment reflection (the game's reflection probe), strongest at the rim
                 half4 probe = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, reflect(-v, n), 1);

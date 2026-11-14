@@ -33,6 +33,14 @@ internal sealed class StyledBubble : MonoBehaviour
     static readonly int DistortionId = Shader.PropertyToID("_Distortion");
     /// <summary>The pattern shader's reflection at 100 % (its default); the Reflection setting scales it.</summary>
     const float PatternReflection = 0.5f;
+    static readonly int GlassTintId = Shader.PropertyToID("_GlassTint");
+    static readonly int GlassGlowId = Shader.PropertyToID("_GlassGlow");
+    /// <summary>
+    /// The clear glass's tint strength and glow (2026-11-14, photos Photos\ComfortMagicBubbles\20261114-0120_glass-variants.jpg and -0127_glass-variants-2.jpg):
+    /// a strong tint (0.85) made the Staff of Shield's pure red a dark red bubble (average colour inside the bubble 144,106,53 vs the game's 194,159,90);
+    /// an almost clear tint plus a soft glow in the colour matches the game's look (193,162,89, luminance within 0.01).
+    /// </summary>
+    const float GlassTint = 0.05f, GlassGlow = 0.4f;
     static readonly HashSet<StyledBubble> Live = new HashSet<StyledBubble>();
 
     BubbleKind _kind;
@@ -207,6 +215,8 @@ internal sealed class StyledBubble : MonoBehaviour
         _patternMaterial.SetFloat(DensityId, info.Density * settings.DensityPercent / 100f);
         _patternMaterial.SetFloat(ReflectionId, PatternReflection * shown.ReflectionPercent / BubbleLook.MaxReflection);
         _patternMaterial.SetFloat(DistortionId, shown.DistortionFree ? 0f : _gameRefraction);
+        _patternMaterial.SetFloat(GlassTintId, GlassTint);
+        _patternMaterial.SetFloat(GlassGlowId, GlassGlow);
         ShowMaterial(_patternMaterial);
     }
 
