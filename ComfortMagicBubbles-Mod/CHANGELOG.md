@@ -16,6 +16,14 @@
 - Changed: `Blend seconds` is the first entry of the Auto-fade section in the F1 config menu, as it applies to every rule below it.
 - New: every colour row in the config (F1 menu and cfg file) has a `Hex` entry (`#RRGGBB`). Type a colour there or move Red / Green / Blue: the other side follows at once. A wrong text is put back to the current colour.
 
+### Testing
+- Unit tests: 199 passed. Integration tests: 52 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 4 property checks with generated inputs.
+- Coverage of the testable code: 98.1%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 4.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 41 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+
 ## 1.0.0
 - Opacity, colour, distortion-free and reflection for the Staff of Shield, Staff of Frost Orbs and Goblin Shaman shield bubbles, separately for yourself, other players and tames.
 - Patterns: Stardust (blue, gold, violet), Clear Sky, Hex, Comb, Cage, Outline only, Invisible - no bubble.
