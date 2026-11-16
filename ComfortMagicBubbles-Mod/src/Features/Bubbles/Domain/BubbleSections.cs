@@ -66,6 +66,7 @@ internal static class BubbleSections
     /// </summary>
     internal static string MigrateValue(string newSection, string key, string value)
     {
+        // Stryker disable once String : the replacement text of the null guard is not an integer either, TryParse fails the same way (equivalent mutant)
         var isOldReflection = IsAppearance(newSection) && key == ReflectionKey && int.TryParse((value ?? "").Trim(), out _);
         if (!isOldReflection) return value;
         return int.Parse(value.Trim()) >= OldReflectionOn ? "true" : "false";
