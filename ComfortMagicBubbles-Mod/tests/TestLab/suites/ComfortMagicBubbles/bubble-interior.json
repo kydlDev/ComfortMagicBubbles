@@ -1,6 +1,6 @@
 {
   "name": "bubble-interior",
-  "description": "D-019 auto-fade, Interior rule: while the local player is in an interior (as the game itself reports it) his bubble dims to 30 %, and it comes back outdoors; the fade-to and the rule switch apply live",
+  "description": "D-019 auto-fade, Interior rule: while the local player is in an interior (as the game itself reports it; since 2026-11-16 the rule also fires when sheltered under a roof - not covered here) his bubble dims to 30 %, and it comes back outdoors; the fade-to and the rule switch apply live",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },

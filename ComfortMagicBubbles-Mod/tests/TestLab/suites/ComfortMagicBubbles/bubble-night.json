@@ -1,6 +1,6 @@
 {
   "name": "bubble-night",
-  "description": "D-019 auto-fade, Night rule: at night only the LIGHT of the local player's bubble dims to 30 % (the shell keeps the game's 52 %); by day it is the game's own light; the rule switch applies live",
+  "description": "D-019 auto-fade, Night rule (user, 2026-11-16: the whole bubble, not only its light): at night the local player's bubble dims to 30 % - light and shell (52 % -> 16 %); by day it is the game's own; the rule switch applies live",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
@@ -13,10 +13,11 @@
     { "do": "wait", "seconds": 1.5 },
     { "do": "hook", "label": "the game says it is night", "name": "ComfortMagicBubbles.bubble.timeOfDay", "expect": "night" },
     { "do": "hook", "label": "night: the light dims to 30 %", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#FF4D5F/30" },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(night dims only the light: the shell keeps the game's 52 %)", "settle": 0.2 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(night dims the whole bubble: the shell goes to 30 % of the game's 52 %)", "settle": 0.2 } },
     { "do": "setConfig", "values": { "Auto-fade/Night - Enabled": false } },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "label": "Night rule off, still night: the light is back", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#FF4D5F/100" },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Night rule off, still night: the shell is back at the game's 52 %)", "settle": 0.2 } },
     { "do": "setConfig", "values": { "Auto-fade/Night - Enabled": true } },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "label": "rule on again: dimmed again", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#FF4D5F/30" },

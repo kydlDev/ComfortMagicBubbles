@@ -1,4 +1,4 @@
-// kydl:read-only-observer - only reads the player and the bubble wearers (position, tamed, interior) for the auto-fade rules; never moves, commands or spawns one
+// kydl:read-only-observer - only reads the player and the bubble wearers (position, tamed, interior / shelter) for the auto-fade rules; never moves, commands or spawns one
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
@@ -77,7 +77,8 @@ internal static class BubbleSituation
         _frame = Time.frameCount;
         var player = Player.m_localPlayer;
         _hasPlayer = player != null;
-        _indoors = _hasPlayer && player.InInterior();
+        // Interior = the game's interiors (dungeon, cave, hall) or sheltered under a roof (the game's Shelter status) - user, 2026-11-16.
+        _indoors = _hasPlayer && (player.InInterior() || player.InShelter());
         _centre = _hasPlayer ? player.transform.position : Vector3.zero;
         _mount = _hasPlayer ? MountOf(player) : null;
         _riding = _mount != null;

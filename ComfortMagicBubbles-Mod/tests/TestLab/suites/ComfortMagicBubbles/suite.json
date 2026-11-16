@@ -4,15 +4,15 @@
     "requireMods":  [
                         {
                             "guid":  "com.kydldev.ComfortMagicBubbles",
-                            "minVersion":  "1.0.0"
+                            "minVersion":  "1.0.1"
                         },
                         {
                             "guid":  "com.kydldev.KydlCore",
-                            "minVersion":  "1.1.0"
+                            "minVersion":  "1.1.1"
                         }
                     ],
     "configOverrides":  [
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Enable", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "General", "key": "Enable Auto-Fade", "value": "true" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Blend seconds", "value": "0.5" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Enabled", "value": "true" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Crowd - Fade to", "value": "30" },
@@ -31,31 +31,31 @@
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Night - Enabled", "value": "false" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Night - Fade to", "value": "30" },
                             { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Auto-fade", "key": "Camera close - Start distance", "value": "3" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Opacity", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Distortion-free", "value": "false" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Reflection", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern", "value": "GameDefault" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern strength", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern speed", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Shield - Look", "key": "Pattern density", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Opacity", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Distortion-free", "value": "false" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Reflection", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern", "value": "GameDefault" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern strength", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern speed", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Frost Orbs - Look", "key": "Pattern density", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Opacity", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Distortion-free", "value": "false" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Reflection", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern", "value": "GameDefault" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern strength", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern speed", "value": "100" },
-                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Look", "key": "Pattern density", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Protection - Appearance", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Protection - Appearance", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Protection - Appearance", "key": "Reflection", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Protection - Appearance", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Protection - Appearance", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Protection - Appearance", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Protection - Appearance", "key": "Pattern density", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Northern Vengeance - Appearance", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Northern Vengeance - Appearance", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Northern Vengeance - Appearance", "key": "Reflection", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Northern Vengeance - Appearance", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Northern Vengeance - Appearance", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Northern Vengeance - Appearance", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Northern Vengeance - Appearance", "key": "Pattern density", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Appearance", "key": "Opacity", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Appearance", "key": "Distortion-free", "value": "false" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Appearance", "key": "Reflection", "value": "true" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Appearance", "key": "Pattern", "value": "GameDefault" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Appearance", "key": "Pattern strength", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Appearance", "key": "Pattern speed", "value": "100" },
+                            { "guid": "com.kydldev.ComfortMagicBubbles", "section": "Goblin Shaman shield - Appearance", "key": "Pattern density", "value": "100" },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
                                 "section":  "General",
-                                "key":  "EnableAll",
+                                "key":  "Enable mod",
                                 "value":  "true"
                             },
                             {
@@ -66,55 +66,37 @@
                             },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Yourself",
+                                "section":  "Staff of Protection - Yourself",
                                 "key":  "Default color",
                                 "value":  "true"
                             },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Other players",
+                                "section":  "Staff of Protection - Other players",
                                 "key":  "Default color",
                                 "value":  "true"
                             },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Shield - Tamed animals",
+                                "section":  "Staff of Protection - Tamed animals",
                                 "key":  "Default color",
                                 "value":  "true"
                             },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Yourself",
+                                "section":  "Northern Vengeance - Yourself",
                                 "key":  "Default color",
                                 "value":  "true"
                             },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Other players",
+                                "section":  "Northern Vengeance - Other players",
                                 "key":  "Default color",
                                 "value":  "true"
                             },
                             {
                                 "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Staff of Frost Orbs - Tamed animals",
-                                "key":  "Default color",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Yourself",
-                                "key":  "Default color",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Other players",
-                                "key":  "Default color",
-                                "value":  "true"
-                            },
-                            {
-                                "guid":  "com.kydldev.ComfortMagicBubbles",
-                                "section":  "Goblin Shaman shield - Tamed animals",
+                                "section":  "Northern Vengeance - Tamed animals",
                                 "key":  "Default color",
                                 "value":  "true"
                             },
@@ -151,6 +133,7 @@
                   "bubble-crowd",
                   "bubble-crowd-who-counts",
                   "bubble-interior",
+                  "bubble-shelter",
                   "bubble-night",
                   "bubble-building",
                   "bubble-camera",

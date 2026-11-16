@@ -1,6 +1,6 @@
 {
   "name": "bubble-shader-probe",
-  "description": "Records the shader properties of the Staff of Shield and Goblin Shaman bubble materials in the log (what can be tuned beside colour and refraction); passes while the game still gives a list",
+  "description": "Records the shader properties of the Staff of Protection and Goblin Shaman bubble materials in the log (what can be tuned beside colour and refraction); passes while the game still gives a list",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at" },

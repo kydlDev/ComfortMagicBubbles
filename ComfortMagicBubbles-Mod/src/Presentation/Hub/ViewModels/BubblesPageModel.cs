@@ -28,7 +28,7 @@ namespace ComfortMagicBubbles.Presentation.Hub.ViewModels
                     var entries = pair.Value;
                     rows.Add(new BubbleRowPage(pair.Key, entries.UseGame.Value, entries.Hex, on => entries.UseGame.Value = on, hex => entries.SetHex(hex)));
                 }
-                kinds.Add(new BubbleKindPage(BubbleLabels.Kind(kind), opacity.Value, distortion.Value, v => opacity.Value = v, on => distortion.Value = on, rows, reflection.Value, v => reflection.Value = v, Pattern(feature, kind)));
+                kinds.Add(new BubbleKindPage(BubbleLabels.Kind(kind), opacity.Value, distortion.Value, v => opacity.Value = v, on => distortion.Value = on, rows, reflection.Value, on => reflection.Value = on, Pattern(feature, kind)));
             }
             return new BubblesPage(kinds, AutoFade(feature.Fade));
         }

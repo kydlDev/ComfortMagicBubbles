@@ -7,7 +7,7 @@
     { "do": "use", "block": "lookSetup", "args": { "effect": "Staff_shield" } },
     { "do": "hook", "label": "whiteness at Reflection 100 % (the game's look) = base", "name": "ComfortMagicBubbles.bubble.whiteness", "args": { "who": "me", "effect": "Staff_shield", "mark": "base" }, "regex": "^\\d\\.\\d{3}$", "stop": true },
     { "do": "use", "block": "shot" },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 0 } },
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Reflection": false } },
     { "do": "wait", "seconds": 1 },
     { "do": "check", "check": "hook", "label": "Reflection 0 %: not whiter than the game's look (no milky bubble)", "name": "ComfortMagicBubbles.bubble.whiteness", "args": { "who": "me", "effect": "Staff_shield", "mark": "vs" }, "max": 0.03 },
     { "do": "check", "check": "hook", "label": "Reflection 0 %: not darker than the game's look (no dark red glass)", "name": "ComfortMagicBubbles.bubble.dimming", "args": { "who": "me", "effect": "Staff_shield" }, "max": 0.05 },

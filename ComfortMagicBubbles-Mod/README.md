@@ -1,21 +1,21 @@
 # ComfortMagicBubbles
 
-Makes the magic bubbles of Valheim readable and pretty: change the **opacity, colour, pattern and distortion** of the Staff of Shield, Staff of Frost Orbs and Goblin Shaman shield bubbles, separately for **yourself, other players and tames**. Client-side: it only changes what *you* see.
+Makes the magic bubbles of Valheim readable and pretty: change the **opacity, colour, pattern and distortion** of the Staff of Protection, Northern Vengeance and Goblin Shaman shield bubbles, separately for **yourself, other players and tames**. Client-side: it only changes what *you* see.
 
 ## Features
-- **Opacity 0-100 %** per weapon (Staff of Shield, Staff of Frost Orbs, Goblin Shaman shield). The bubble's light and the Goblin smoke follow it.
-- **Colour** per weapon and per wearer (you, other players, tames): the game's colour or your own RGB colour.
+- **Opacity 0-100 %** per weapon (Staff of Protection, Northern Vengeance, Goblin Shaman shield). The bubble's light and the Goblin smoke follow it.
+- **Colour** per weapon and per wearer (you, other players, tames): the game's colour or your own RGB colour. The Goblin Shaman shield is cast by creatures only, so it has one colour row.
 - **Distortion-free** switch: removes the see-through warping so you can look through the bubble without a blur.
-- **Reflection** slider: how much the bubble mirrors the sky (100 % = the game's look). Below 100 % the game's bubble is drawn as clear glass in its colour: no light highlights.
-- **Patterns**: the game's own look, three Stardust variants (blue, gold, violet), Clear Sky, Hex, Comb, Cage, **Outline only** (just the rim, nothing on the surface) and **Invisible - no bubble** (removes everything). Strength, speed and density can be tuned. All patterns work with colour, opacity, reflection and auto-fade.
+- **Reflection** switch: on = the game's own shine. Off = the bubble is drawn as clear glass in its colour, without light highlights.
+- **Patterns**: the game's own appearance, three Stardust variants (blue, gold, violet), Clear Sky, Hex, Comb, Cage, **Outline only** (just the rim, nothing on the surface) and **Invisible - no bubble** (removes everything). Strength, speed and density can be tuned. All patterns work with colour, opacity, reflection and auto-fade.
 - **Auto-fade**: bubbles dim by themselves (blended over half a second) when
   - **Crowd**: 3 or more bubbled characters (players or tames, you included when you wear one) are within 20 m,
-  - **Interior**: you are inside a building or dungeon,
-  - **Camera close**: the camera is near or inside a bubble,
+  - **Interior**: you are inside a dungeon or cave, or sheltered under a roof (the game's Shelter status),
+  - **Camera close**: the camera is closer to a bubble than the start distance, or inside it (the full fade at once, not step by step),
   - **Mounted**: you ride a mount,
   - **Aiming**: you draw a bow or channel a staff,
   - **Building**: the hammer is out,
-  - **Night**: the bubble's light only, at night.
+  - **Night**: it is night.
   Every rule has its own switch and a "fade to" percentage (default 30 %).
 
 Shield generators and Forsaken power shields are not touched.
@@ -29,14 +29,14 @@ Everything is in the Bubbles tab; the same values live in `BepInEx/config/com.ky
 
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
-| General | EnableAll | true | Switches the whole mod on / off while playing |
+| General | Enable mod, Enable Auto-Fade | true | Enable mod switches the whole mod on / off while playing; Enable Auto-Fade switches the auto-fade rules |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
-| `<Weapon> - Look` | Opacity | 100 | Bubble opacity in percent (one section per weapon) |
-| `<Weapon> - Look` | Distortion-free | false | Removes the distortion of the game's bubble |
-| `<Weapon> - Look` | Reflection | 100 | Sky reflection, 100 = the game's look |
-| `<Weapon> - Look` | Pattern, Pattern strength / speed / density | Game's default | Surface pattern and how it looks |
-| `<Weapon> - ...` colour rows | Use game colour, Red, Green, Blue | game colour | Colour for you, other players and tames |
-| Auto-fade | Enable, Blend, `<Rule> - Enabled`, `<Rule> - Fade to` | on, 30 % | The auto-fade rules above (Crowd also has Characters and Radius, Camera close has Start distance) |
+| `<Weapon> - Appearance` | Opacity | 100 | Bubble opacity in percent (one section per weapon) |
+| `<Weapon> - Appearance` | Distortion-free | false | Removes the distortion of the game's bubble |
+| `<Weapon> - Appearance` | Reflection | true | The game's own shine; off = clear glass without highlights |
+| `<Weapon> - Appearance` | Pattern, Pattern strength / speed / density | Game's default | Surface pattern and its strength, speed and size |
+| `<Weapon> - ...` colour rows | Default color, Hex, Red, Green, Blue | game colour | Colour for you, other players and tames (Goblin Shaman shield: one row, `Other creatures`) |
+| Auto-fade | Blend seconds (applies to every rule; shown first in the F1 menu), `<Rule> - Enabled`, `<Rule> - Fade to` | on, 30 % | The auto-fade rules above (Crowd also has Characters and Radius, Camera close has Start distance) |
 
 Edits to the file are picked up while the game runs.
 ## Multiplayer

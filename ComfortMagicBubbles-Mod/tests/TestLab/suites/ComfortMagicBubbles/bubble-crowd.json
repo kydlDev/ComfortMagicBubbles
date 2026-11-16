@@ -28,7 +28,7 @@
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Crowd rule off)" } },
     { "do": "setConfig", "values": { "Auto-fade/Crowd - Enabled": true } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "26", "why": "(Crowd rule on again)" } },
-    { "do": "setConfig", "values": { "Auto-fade/Enable": false } },
+    { "do": "setConfig", "values": { "General/Enable Auto-Fade": false } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Auto-fade switched off: no rule dims)" } },
     { "do": "hook", "label": "the test creatures are removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 2" }
   ],

@@ -11,12 +11,12 @@ internal static class BubbleFadeRules
 {
     /// <summary>
     /// The factors this bubble should reach. Expected outcome: <see cref="BubbleFade.None"/> while the functionality is off or no rule applies;
-    /// otherwise the smallest "fade to" of the rules that apply (opacity) and the Night rule's value (light).
+    /// otherwise the smallest "fade to" of the rules that apply (opacity). The light factor stays 1: Night dims the whole bubble like every
+    /// other rule (user, 2026-11-16 - a light-only Night was reported as "does not trigger any fading").
     /// </summary>
     internal static BubbleFade Target(BubbleFadeSettings settings, BubbleFadeFacts facts)
     {
         var opacity = BubbleFade.Full;
-        var light = BubbleFade.Full;
         if (settings.Enabled)
         {
             opacity = Math.Min(opacity, settings.Crowd.When(IsCrowd(settings, facts)));
@@ -25,10 +25,10 @@ internal static class BubbleFadeRules
             opacity = Math.Min(opacity, settings.Aiming.When(facts.Aiming));
             opacity = Math.Min(opacity, settings.Building.When(facts.Building));
             opacity = Math.Min(opacity, CameraClose(settings, facts));
-            light = settings.Night.When(facts.Night);
+            opacity = Math.Min(opacity, settings.Night.When(facts.Night));
         }
 
-        return new BubbleFade(opacity, light);
+        return new BubbleFade(opacity, BubbleFade.Full);
     }
 
     /// <summary>
@@ -40,6 +40,7 @@ internal static class BubbleFadeRules
         var causes = BubbleFadeCauses.None;
         if (settings.Enabled)
         {
+            // Stryker disable all : equivalent - every cause is a different flag added once to None, so |= and ^= give the same result
             causes |= Flag(settings.Crowd.On && IsCrowd(settings, facts), BubbleFadeCauses.Crowd);
             causes |= Flag(settings.Interior.On && facts.Indoors, BubbleFadeCauses.Interior);
             causes |= Flag(CameraClose(settings, facts) < BubbleFade.Full, BubbleFadeCauses.CameraClose);
@@ -47,6 +48,7 @@ internal static class BubbleFadeRules
             causes |= Flag(settings.Aiming.On && facts.Aiming, BubbleFadeCauses.Aiming);
             causes |= Flag(settings.Building.On && facts.Building, BubbleFadeCauses.Building);
             causes |= Flag(settings.Night.On && facts.Night, BubbleFadeCauses.Night);
+            // Stryker restore all
         }
 
         return causes;
@@ -62,20 +64,19 @@ internal static class BubbleFadeRules
         facts.InCrowdArea && facts.BubbledCharactersNearby >= settings.CrowdCount;
 
     /// <summary>
-    /// Camera close: not dimmed while the camera is further from the shell than the start distance, dimmed more and more as it comes closer,
-    /// and at the rule's "fade to" from the shell inwards (also with the camera inside the bubble). Expected outcome: a factor between
-    /// the rule's "fade to" and 1; 1 while the rule is off.
+    /// Camera close (user, 2026-11-16: "full fade at threshold"): not dimmed while the camera is further outside the shell than the start
+    /// distance; at the rule's "fade to" from the start distance inwards (also with the camera inside the bubble). The blend time smooths
+    /// the change. Expected outcome: the rule's "fade to" or 1; 1 while the rule is off.
     /// </summary>
     internal static float CameraClose(BubbleFadeSettings settings, BubbleFadeFacts facts)
     {
         var outsideShell = facts.CameraDistanceMetres - facts.BubbleRadiusMetres;
-        var start = settings.CameraStartMetres;
-        var nearness = outsideShell <= 0f ? BubbleFade.Full : start <= 0f ? BubbleFade.Gone : BubbleFade.Clamp(1f - (outsideShell / start));
-        var fadeTo = settings.CameraClose.FadeTo;
+        // A negative start distance counts as 0: only at the shell or inside it.
+        var close = outsideShell <= Math.Max(0f, settings.CameraStartMetres);
 
         // A bubble without a radius was not measured (facts not set): the rule does not apply to it.
         var applies = settings.CameraClose.On && facts.BubbleRadiusMetres > 0f;
-        return applies ? BubbleFade.Full - (nearness * (BubbleFade.Full - fadeTo)) : BubbleFade.Full;
+        return applies && close ? settings.CameraClose.FadeTo : BubbleFade.Full;
     }
 
     /// <summary>
@@ -87,6 +88,7 @@ internal static class BubbleFadeRules
     {
         var reach = blendSeconds <= 0f ? BubbleFade.Full : Math.Max(0f, elapsedSeconds) / blendSeconds;
         var distance = target - current;
+        // Stryker disable once Equality : equivalent - at distance == reach, current + reach is the target
         return Math.Abs(distance) <= reach ? target : current + (Math.Sign(distance) * reach);
     }
 

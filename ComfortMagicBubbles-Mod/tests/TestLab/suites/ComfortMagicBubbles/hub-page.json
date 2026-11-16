@@ -52,7 +52,7 @@
     {
       "do": "check",
       "check": "uiVisible",
-      "text": "Look - Staff of Shield",
+      "text": "Look - Staff of Protection",
       "label": "the Bubbles page is drawn"
     },
     {

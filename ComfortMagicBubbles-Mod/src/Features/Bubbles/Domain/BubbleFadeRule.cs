@@ -15,6 +15,7 @@ internal readonly struct BubbleFadeRule
     internal BubbleFadeRule(bool on, int fadeToPercent)
     {
         On = on;
+        // Stryker disable once Equality : equivalent - at the limit itself both comparisons give the same value
         FadeToPercent = fadeToPercent < MinPercent ? MinPercent : fadeToPercent > MaxPercent ? MaxPercent : fadeToPercent;
     }
 

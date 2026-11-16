@@ -12,7 +12,7 @@ namespace ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 
 /// <summary>
 /// The bubble colour feature (D-004..D-009): owns the colour settings and answers "which colour does this bubble get?" for the Harmony patch.
-/// Gate: EnableAll. Running is false while the feature is off, so the patch leaves the game's bubbles untouched.
+/// Gate: EnableMod. Running is false while the feature is off, so the patch leaves the game's bubbles untouched.
 /// </summary>
 internal sealed class BubblesFeature : IFeature
 {
@@ -46,11 +46,15 @@ internal sealed class BubblesFeature : IFeature
 
     public bool Start()
     {
-        var bound = _colors.Bind() && _looks.Bind(_config) && _fade.Bind(_config);
+        ModSettings.MoveOldSections(_config);       // before any bind: values saved under the 1.0.0 section names are picked up under today's names
+        var bound = _colors.Bind(kind => _looks.BindKind(_config, kind)) && _looks.Bound && _fade.Bind(_config);
         Running = bound;
         var tab = bound && HubTabs.AddBubblesTab(() => BubblesPageModel.Build(this));
         if (bound)
         {
+            // every entry of the mod is bound now: only now may entries that are no longer settings be dropped from the file
+            var dropped = ModSettings.Tidy(_config);
+            ModLog.Verbose($"BubblesFeature: all settings bound, {dropped} old entry(ies) dropped from the config file");
             _config.SettingChanged += OnSettingChanged;
             _colors.Changed += Restyle;
         }
@@ -79,11 +83,11 @@ internal sealed class BubblesFeature : IFeature
     /// <summary>The auto-fade settings as plain values (D-019), always in step with the [Auto-fade] config section. Read every frame by the bubbles.</summary>
     internal BubbleFadeSettings FadeSettings => _fade.Current;
 
-    /// <summary>Look settings are read live from their entries, so a restyle right at the change sees the new value. Colour rows restyle through <see cref="Restyle"/> once the book is updated.</summary>
+    /// <summary>Appearance settings are read live from their entries, so a restyle right at the change sees the new value. Colour rows restyle through <see cref="Restyle"/> once the book is updated.</summary>
     void OnSettingChanged(object sender, SettingChangedEventArgs e)
     {
-        if (!e.ChangedSetting.Definition.Section.EndsWith(" - Look", System.StringComparison.Ordinal)) return;
-        ModLog.Verbose($"BubblesFeature: look setting [{e.ChangedSetting.Definition.Section}] {e.ChangedSetting.Definition.Key} changed - restyling the bubbles on screen");
+        if (!BubbleSections.IsAppearance(e.ChangedSetting.Definition.Section)) return;
+        ModLog.Verbose($"BubblesFeature: appearance setting [{e.ChangedSetting.Definition.Section}] {e.ChangedSetting.Definition.Key} changed - restyling the bubbles on screen");
         Restyle();
     }
 
@@ -97,7 +101,7 @@ internal sealed class BubblesFeature : IFeature
         {
             // Last resort: no exception type is known to happen here yet. The first type that shows up in a log gets its own catch above this one.
             ModLog.Error($"BubblesFeature: restyling the bubbles on screen after a settings change failed - {ex.GetType().FullName}: {ex.Message}. " +
-                $"Bubbles already on screen keep their previous look; new bubbles get the new settings. {ex.StackTrace}");
+                $"Bubbles already on screen keep their previous appearance; new bubbles get the new settings. {ex.StackTrace}");
         }
     }
 
@@ -107,6 +111,7 @@ internal sealed class BubblesFeature : IFeature
     /// </summary>
     internal BubbleColorChoice Choose(BubbleKind kind, BubbleTarget target, string playerName)
     {
+        target = BubbleRules.RowOf(kind, target);
         if (target == BubbleTarget.OtherPlayer) _colors.EnsurePlayer(kind, playerName);
         var choice = _colors.Resolve(kind, target, playerName);
         ModLog.Decision("bubble colour", choice.UseGameColor ? "game colour" : choice.Color.ToHex(), $"{kind}, target {target}, player '{playerName}'");

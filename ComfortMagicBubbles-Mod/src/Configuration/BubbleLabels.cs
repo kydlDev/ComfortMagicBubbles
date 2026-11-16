@@ -7,12 +7,7 @@ internal static class BubbleLabels
 {
     internal static string Kind(BubbleKind kind)
     {
-        switch (kind)
-        {
-            case BubbleKind.StaffShield: return "Staff of Shield";
-            case BubbleKind.FrostOrbs: return "Staff of Frost Orbs";
-            default: return "Goblin Shaman shield";
-        }
+        return BubbleSections.Kind(kind);
     }
 
     internal static string Target(BubbleTarget target)

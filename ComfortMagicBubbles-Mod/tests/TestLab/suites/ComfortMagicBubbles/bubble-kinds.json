@@ -1,5 +1,5 @@
 {
-    "description":  "All three bubble kinds take the colour of their own Yourself row",
+    "description":  "The bubble kinds take the colour of their own row: Yourself for the two staffs, the single Other creatures row for the Goblin Shaman shield",
     "name":  "bubble-kinds",
     "asserts":  [
                     {
@@ -12,10 +12,10 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "Staff of Frost Orbs - Yourself/Default color":  false,
-                                     "Staff of Frost Orbs - Yourself/Red":  255,
-                                     "Staff of Frost Orbs - Yourself/Green":  128,
-                                     "Staff of Frost Orbs - Yourself/Blue":  0
+                                     "Northern Vengeance - Yourself/Default color":  false,
+                                     "Northern Vengeance - Yourself/Red":  255,
+                                     "Northern Vengeance - Yourself/Green":  128,
+                                     "Northern Vengeance - Yourself/Blue":  0
                                  }
                   },
                   {
@@ -42,10 +42,10 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "Goblin Shaman shield - Yourself/Default color":  false,
-                                     "Goblin Shaman shield - Yourself/Red":  255,
-                                     "Goblin Shaman shield - Yourself/Green":  0,
-                                     "Goblin Shaman shield - Yourself/Blue":  255
+                                     "Goblin Shaman shield - Other creatures/Default color":  false,
+                                     "Goblin Shaman shield - Other creatures/Red":  255,
+                                     "Goblin Shaman shield - Other creatures/Green":  0,
+                                     "Goblin Shaman shield - Other creatures/Blue":  255
                                  }
                   },
                   {

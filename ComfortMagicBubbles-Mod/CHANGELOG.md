@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.1
+
+- Changed: the menus of this mod take their text sizes, text colours and font from KydlCore. Needs KydlCore 1.1.1 or newer.
+- Changed: all the **Enable** switches are now together in `[General]` and have new names: `Enable mod` (was `EnableAll`) and `Enable Auto-Fade` (was `Enable` in `[Auto-fade]`). The values you had set are taken over; the old entries are removed from your config file.
+- Fixed: your bubble settings (colours, opacity, patterns, auto-fade) were reset to their defaults at every game start. They are kept now.
+- Fixed: the **Interior** auto-fade rule now also works in your own buildings: it fires when you are sheltered under a roof, not only in dungeons and caves.
+- Changed: the **Night** auto-fade rule dims the whole bubble like every other rule (before: only its light, which was hard to see).
+- Changed: the **Camera close** auto-fade rule applies its full fade as soon as the camera is within the start distance (before: step by step, reaching the set value only at the bubble itself).
+- Changed: the **Goblin Shaman shield** has one colour row (`Other creatures`); `Yourself`, `Other players` and `Tamed animals` are gone, because only creatures cast that shield. Their entries are removed from your config file.
+- Changed: the staves carry their English in-game names: **Staff of Protection** (was "Staff of Shield") and **Northern Vengeance** (was "Staff of Frost Orbs"), in the config and in the F6 menu. Your saved values are moved to the new section names.
+- Changed: the main settings of a bubble are its **Appearance** (the config sections were called "Look"). Your saved values are moved.
+- Changed: **Reflection** is a switch: on = the game's own shine, off = clear glass without highlights (it was 0-100, where 0 to 99 all looked the same). A saved 100 becomes on, anything lower becomes off.
+- Changed: in every colour row `Default color` comes first and `Hex` second, in the F1 config menu and in the F6 Settings tab; the Appearance section of a bubble is directly followed by its colour rows.
+- Changed: `Blend seconds` is the first entry of the Auto-fade section in the F1 config menu, as it applies to every rule below it.
+- New: every colour row in the config (F1 menu and cfg file) has a `Hex` entry (`#RRGGBB`). Type a colour there or move Red / Green / Blue: the other side follows at once. A wrong text is put back to the current colour.
+
 ## 1.0.0
 - Opacity, colour, distortion-free and reflection for the Staff of Shield, Staff of Frost Orbs and Goblin Shaman shield bubbles, separately for yourself, other players and tames.
 - Patterns: Stardust (blue, gold, violet), Clear Sky, Hex, Comb, Cage, Outline only, Invisible - no bubble.

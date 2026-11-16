@@ -27,11 +27,16 @@ internal sealed class BubbleColorSettings
         _config = config;
     }
 
-    /// <summary>Binds every fixed row and restores the player rows saved in the config file. Expected outcome: every kind has its book and its fixed rows.</summary>
-    internal bool Bind()
+    /// <summary>
+    /// Binds every fixed row and restores the player rows saved in the config file. <paramref name="beforeRows"/> runs per kind right before its
+    /// rows are bound (the feature binds the kind's Appearance section there, so a kind's sections follow each other in the config menus).
+    /// Expected outcome: every kind has its book and its fixed rows.
+    /// </summary>
+    internal bool Bind(Action<BubbleKind> beforeRows = null)
     {
         foreach (var kind in Kinds)
         {
+            beforeRows?.Invoke(kind);
             _books[kind] = new BubbleColorBook();
             _rows[kind] = new Dictionary<BubbleTarget, BubbleRowEntries>();
             foreach (var target in TargetsOf(kind)) BindFixedRow(kind, target);
@@ -75,10 +80,16 @@ internal sealed class BubbleColorSettings
 
     static IEnumerable<BubbleTarget> TargetsOf(BubbleKind kind)
     {
+        // The Goblin Shaman shield is cast by a creature: one row, no Yourself / Other players / Tamed animals (user, 2026-11-16).
+        if (BubbleRules.HasOneRow(kind))
+        {
+            yield return BubbleTarget.Creature;
+            yield break;
+        }
+
         yield return BubbleTarget.Self;
         yield return BubbleTarget.OtherPlayer;
         yield return BubbleTarget.Tame;
-        if (kind == BubbleKind.GoblinShield) yield return BubbleTarget.Creature;
     }
 
     /// <summary>The key of a player's row: rows are per bubble kind AND player.</summary>
@@ -123,7 +134,7 @@ internal sealed class BubbleColorSettings
             foreach (var kind in Kinds)
             {
                 var prefix = KindLabel(kind) + PlayerPrefix;
-                if (!section.StartsWith(prefix, StringComparison.Ordinal)) continue;
+                if (BubbleRules.HasOneRow(kind) || !section.StartsWith(prefix, StringComparison.Ordinal)) continue;
                 var name = section.Substring(prefix.Length);
                 if (_books[kind].EnsurePlayer(name)) BindPlayerRow(kind, name, BubbleColorChoice.GameDefault);
             }
@@ -139,7 +150,8 @@ internal sealed class BubbleColorSettings
             foreach (var line in File.ReadAllLines(_config.ConfigFilePath))
             {
                 var text = line.Trim();
-                if (text.Length > 2 && text[0] == '[' && text[text.Length - 1] == ']') sections.Add(text.Substring(1, text.Length - 2));
+                // a header written by version 1.0.0 carries the old kind name: the player's row is restored under today's name
+                if (text.Length > 2 && text[0] == '[' && text[text.Length - 1] == ']') sections.Add(BubbleSections.Migrate(text.Substring(1, text.Length - 2)));
             }
         }
         catch (IOException e)

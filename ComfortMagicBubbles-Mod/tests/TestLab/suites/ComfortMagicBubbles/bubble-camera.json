@@ -1,6 +1,6 @@
 {
   "name": "bubble-camera",
-  "description": "D-019 auto-fade, Camera close rule: the bubble dims the closer the camera comes to its shell. In the arena the camera is 4.2 m from the Staff of Shield bubble's centre, whose shell has a 1.2 m radius (3.0 m outside the shell, measured from the sphere and logged); the start distance, the fade-to and the rule switch apply live",
+  "description": "D-019 auto-fade, Camera close rule (user, 2026-11-16: full fade at the threshold, no in-between values): the bubble dims fully as soon as the camera is within the start distance of its shell. In the arena the camera is 4.2 m from the Staff of Protection bubble's centre, whose shell has a 1.2 m radius (3.0 m outside the shell, measured from the sphere and logged); the start distance, the fade-to and the rule switch apply live",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
@@ -9,12 +9,14 @@
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
     { "do": "wait", "seconds": 3, "label": "the game camera finishes following the player after the arena move" },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(start distance 0: the camera is outside the shell, nothing dims)", "settle": 2 } },
+    { "do": "setConfig", "values": { "Auto-fade/Camera close - Start distance": 2 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(start 2 m: the camera is 3 m outside the shell, still further than the threshold - nothing dims, not even partly)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Start distance": 10 } },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "34", "why": "(start 10 m, fade to 50: 3 m outside the shell = 70 % of the way = 65 % left)", "settle": 2 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "26", "why": "(start 10 m, fade to 50: the camera is inside the threshold = the full fade to 50 % at once)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Fade to": 100 } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(fade to 100 %: the rule dims nothing)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Fade to": 50 } },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "34", "why": "(fade to 50 again)", "settle": 2 } },
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "26", "why": "(fade to 50 again)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Enabled": false } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Camera rule off)", "settle": 2 } }
   ],

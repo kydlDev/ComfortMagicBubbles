@@ -1,28 +1,28 @@
 {
   "name": "bubble-pattern-view",
-  "description": "D-028 the VIEW: the player's own Staff of Shield bubble drawn with Stardust blue, Stardust violet, Hex, Outline only and Invisible; one screenshot each goes to the session folder (shot-001..005) for a person to look at; the pattern is reset to the game's at the end",
+  "description": "D-028 the VIEW: the player's own Staff of Protection bubble drawn with Stardust blue, Stardust violet, Hex, Outline only and Invisible; one screenshot each goes to the session folder (shot-001..005) for a person to look at; the pattern is reset to the game's at the end",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear the arena" },
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
     { "do": "wait", "seconds": 1 },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "StardustBlue" } },
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Pattern": "StardustBlue" } },
     { "do": "wait", "seconds": 1 },
     { "do": "use", "block": "shot" },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "StardustViolet" } },
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Pattern": "StardustViolet" } },
     { "do": "wait", "seconds": 1 },
     { "do": "use", "block": "shot" },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "Hex" } },
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Pattern": "Hex" } },
     { "do": "wait", "seconds": 1 },
     { "do": "use", "block": "shot" },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "Outline" } },
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Pattern": "Outline" } },
     { "do": "wait", "seconds": 1 },
     { "do": "use", "block": "shot" },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "Invisible" } },
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Pattern": "Invisible" } },
     { "do": "wait", "seconds": 1 },
     { "do": "use", "block": "shot" },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Pattern": "GameDefault" } }
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Pattern": "GameDefault" } }
   ],
   "timeout": 120
 }
