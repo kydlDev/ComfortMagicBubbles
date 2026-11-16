@@ -7,7 +7,7 @@
     { "do": "hook", "label": "open the hub on the Bubbles tab", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.ComfortMagicBubbles", "tab": "bubbles" }, "expect": true },
     { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": true }, "timeout": 5 },
     { "do": "wait", "seconds": 1 },
-    { "do": "check", "check": "uiVisible", "text": "Look - Staff of Shield", "label": "the Bubbles tab is drawn (first kind's look block)" },
+    { "do": "check", "check": "uiVisible", "text": "Look - Staff of Protection", "label": "the Bubbles tab is drawn (first kind's look block)" },
     { "do": "use", "block": "shot" },
     { "do": "hook", "label": "scroll to the Auto-fade block", "name": "ComfortMagicBubbles.bubble.hubScroll", "args": { "y": 900 }, "contains": "scrolled" },
     { "do": "wait", "seconds": 1 },

@@ -31,6 +31,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             && int.TryParse(digits, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out value);
         if (parsed)
         {
+            // Stryker disable once Bitwise : equivalent - value has at most 24 bits and is never negative, so >> and >>> give the same
             color = new BubbleRgb((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
         }
 
@@ -48,5 +49,6 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
 
     public override string ToString() => ToHex();
 
+    // Stryker disable once Equality : equivalent - at the limit itself both comparisons give the same value
     static int Clamp(int value) => value < Min ? Min : value > Max ? Max : value;
 }

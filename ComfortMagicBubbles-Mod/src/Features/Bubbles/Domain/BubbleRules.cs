@@ -39,6 +39,16 @@ internal static class BubbleRules
     static bool NeedsTrim(string name) =>
         !string.IsNullOrEmpty(name) && (char.IsWhiteSpace(name[0]) || char.IsWhiteSpace(name[name.Length - 1]));
 
+    /// <summary>
+    /// The colour row a bubble takes. The Goblin Shaman shield is cast by a creature, so it has ONE row ("Other creatures") whoever wears it
+    /// (user, 2026-11-16: "you only change how you see it when the creature uses it"); the staff bubbles have a row per target.
+    /// Expected outcome: <see cref="BubbleTarget.Creature"/> for the Goblin Shaman shield, the target itself otherwise.
+    /// </summary>
+    internal static BubbleTarget RowOf(BubbleKind kind, BubbleTarget target) => HasOneRow(kind) ? BubbleTarget.Creature : target;
+
+    /// <summary>True for a kind with a single colour row and no rows per player (the Goblin Shaman shield).</summary>
+    internal static bool HasOneRow(BubbleKind kind) => kind == BubbleKind.GoblinShield;
+
     /// <summary>Who wears the bubble: the local player, another player, a tamed animal, or any other creature (e.g. a goblin shaman's allies).</summary>
     internal static BubbleTarget Classify(bool isPlayer, bool isLocalPlayer, bool isTamed)
     {

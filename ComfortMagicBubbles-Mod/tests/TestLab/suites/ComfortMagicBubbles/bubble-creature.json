@@ -1,20 +1,19 @@
 {
   "name": "bubble-creature",
-  "description": "D-005 / D-007: a wild creature's Goblin Shaman shield bubble takes the Other creatures row (not the Tamed animals row) and follows live changes; a Staff of Shield bubble on a wild creature has no row and keeps the game colour",
+  "description": "D-005 / D-007: a wild creature's Goblin Shaman shield bubble takes the Other creatures row (the only row of that kind since 2026-11-16) and follows live changes; a Staff of Protection bubble on a wild creature has no row and keeps the game colour",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
     { "do": "setConfig", "values": { "Goblin Shaman shield - Other creatures/Default color": false, "Goblin Shaman shield - Other creatures/Red": 0, "Goblin Shaman shield - Other creatures/Green": 255, "Goblin Shaman shield - Other creatures/Blue": 255 } },
-    { "do": "setConfig", "values": { "Goblin Shaman shield - Tamed animals/Default color": false, "Goblin Shaman shield - Tamed animals/Red": 255, "Goblin Shaman shield - Tamed animals/Green": 255, "Goblin Shaman shield - Tamed animals/Blue": 0 } },
-    { "do": "setConfig", "values": { "Staff of Shield - Tamed animals/Default color": false, "Staff of Shield - Tamed animals/Red": 0, "Staff of Shield - Tamed animals/Green": 0, "Staff of Shield - Tamed animals/Blue": 255 } },
+    { "do": "setConfig", "values": { "Staff of Protection - Tamed animals/Default color": false, "Staff of Protection - Tamed animals/Red": 0, "Staff of Protection - Tamed animals/Green": 0, "Staff of Protection - Tamed animals/Blue": 255 } },
     { "do": "use", "block": "spawnCreature", "args": { "tag": "wild", "prefab": "Goblin" } },
     { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "wild", "effect": "GoblinShaman_shield" } },
     { "do": "use", "block": "expectCreatureLook", "args": { "tag": "wild", "effect": "GoblinShaman_shield", "look": "#00FFFF", "why": "(the Other creatures row)" } },
     { "do": "setConfig", "values": { "Goblin Shaman shield - Other creatures/Red": 128, "Goblin Shaman shield - Other creatures/Green": 0, "Goblin Shaman shield - Other creatures/Blue": 128 } },
     { "do": "use", "block": "expectCreatureLook", "args": { "tag": "wild", "effect": "GoblinShaman_shield", "look": "#800080", "why": "(a new colour on the row applies live)" } },
     { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "wild", "effect": "Staff_shield" } },
-    { "do": "use", "block": "expectCreatureLook", "args": { "tag": "wild", "effect": "Staff_shield", "look": "#FF0000", "why": "(Staff of Shield has no Other creatures row: the game's red, not the Tamed animals blue)" } },
+    { "do": "use", "block": "expectCreatureLook", "args": { "tag": "wild", "effect": "Staff_shield", "look": "#FF0000", "why": "(Staff of Protection has no Other creatures row: the game's red, not the Tamed animals blue)" } },
     { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
   ],
   "timeout": 90

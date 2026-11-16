@@ -7,7 +7,7 @@
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "use", "block": "lookSetup", "args": { "effect": "Staff_shield" } },
     { "do": "hook", "label": "the game's look at Reflection 100 % = base", "name": "ComfortMagicBubbles.bubble.whiteness", "args": { "who": "me", "effect": "Staff_shield", "mark": "base" }, "regex": "^\\d\\.\\d{3}$", "stop": true },
-    { "do": "setConfig", "values": { "Staff of Shield - Look/Reflection": 0 } },
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Reflection": false } },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "label": "the old glass: strong tint", "name": "ComfortMagicBubbles.bubble.setFloat", "args": { "who": "me", "effect": "Staff_shield", "prop": "_GlassTint", "value": 0.85 }, "expect": "_GlassTint = 0.850" },
     { "do": "hook", "label": "the old glass: no glow", "name": "ComfortMagicBubbles.bubble.setFloat", "args": { "who": "me", "effect": "Staff_shield", "prop": "_GlassGlow", "value": 0 }, "expect": "_GlassGlow = 0.000" },

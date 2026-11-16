@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 namespace ComfortMagicBubbles.Ui
 {
     /// <summary>
-    /// WHAT the Bubbles tab shows in the KY hub: a drop-down picks the bubble kind (weapon); below it the main look (opacity, distortion-free - the
+    /// WHAT the Bubbles tab shows in the KY hub: a drop-down picks the bubble kind (weapon); below it the appearance (opacity, distortion-free, reflection - the
     /// same for every wearer) and one colour row per target (yourself, other players, tames, each known player): "Default color" switch + a colour
     /// editor that opens under the row. Values and callbacks come in through <see cref="BubblesPage"/>; every change goes straight to the config entries
     /// (the mod side), so the hub and the config file stay in sync.
@@ -37,7 +37,7 @@ namespace ComfortMagicBubbles.Ui
         {
             var box = new VisualElement();
             box.Add(UiControls.Heading("Auto-fade"));
-            box.Add(UiControls.Note("Bubbles dim by themselves where they block the view. When several rules apply, the strongest fade wins. 'Fade to' = how much of the normal look is left (100 = not at all, 0 = invisible)."));
+            box.Add(UiControls.Note("Bubbles dim by themselves where they block the view. When several rules apply, the strongest fade wins. 'Fade to' = how much of the normal appearance is left (100 = not at all, 0 = invisible)."));
             box.Add(UiControls.Toggle("Auto-fade on", fade.Enabled, fade.OnEnabled));
             if (fade.Blend != null) box.Add(Number(fade.Blend));
             foreach (var rule in fade.Rules)
@@ -58,14 +58,14 @@ namespace ComfortMagicBubbles.Ui
         static void Fill(VisualElement content, BubbleKindPage kind)
         {
             content.Clear();
-            content.Add(UiControls.Heading("Look - " + kind.Title));
+            content.Add(UiControls.Heading("Appearance - " + kind.Title));
             content.Add(UiControls.Note("The same for every bubble of this weapon, whoever wears it, and for every colour below."));
             content.Add(UiControls.Row("Opacity (%)", UiControls.Slider(0, 100, kind.Opacity, "0", v => kind.OnOpacity((int)Math.Round(v)))));
             content.Add(UiControls.Toggle("Distortion-free (no bending of the view)", kind.DistortionFree, kind.OnDistortionFree));
-            content.Add(UiControls.Row("Reflection (%)", UiControls.Slider(0, 100, kind.Reflection, "0", v => kind.OnReflection((int)Math.Round(v)))));
+            content.Add(UiControls.Toggle("Reflection (the game's own shine; off = clear glass)", kind.Reflection, kind.OnReflection));
             if (kind.Pattern != null) AddPattern(content, kind);
             content.Add(UiControls.Heading("Colour - " + kind.Title));
-            content.Add(UiControls.Note("An extra on top of the look. 'Default color' ON keeps the game's own colour for that target. 'Pick colour', then Apply: the colour is saved and 'Default color' is turned off, so it is used. The small square shows the saved colour (faded while 'Default color' is on)."));
+            content.Add(UiControls.Note("An extra on top of the appearance. 'Default color' ON keeps the game's own colour for that target. 'Pick colour', then Apply: the colour is saved and 'Default color' is turned off, so it is used. The small square shows the saved colour (faded while 'Default color' is on)."));
             foreach (var row in kind.Rows) content.Add(Row(row));
         }
 

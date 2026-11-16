@@ -1,0 +1,65 @@
+using ComfortMagicBubbles.Features.Bubbles.Domain;
+using NUnit.Framework;
+
+namespace ComfortMagicBubbles.UnitTests;
+
+/// <summary>
+/// The names of the bubble kinds and the move of the config values saved by version 1.0.0 (user, 2026-11-16: English in-game names of the
+/// staves, "Appearance" instead of "Look", Reflection as a switch).
+/// </summary>
+[TestFixture]
+public class BubbleSectionsTests
+{
+    [TestCase(BubbleKind.StaffShield, "Staff of Protection", "Staff of Shield")]
+    [TestCase(BubbleKind.FrostOrbs, "Northern Vengeance", "Staff of Frost Orbs")]
+    [TestCase(BubbleKind.GoblinShield, "Goblin Shaman shield", "Goblin Shaman shield")]
+    public void Kind_HasItsEnglishInGameName_AndRemembersTheOldOne(BubbleKind kind, string name, string old)
+    {
+        Assert.Multiple(() =>
+        {
+            Assert.That(BubbleSections.Kind(kind), Is.EqualTo(name));
+            Assert.That(BubbleSections.OldKind(kind), Is.EqualTo(old));
+            Assert.That(BubbleSections.AppearanceOf(kind), Is.EqualTo(name + " - Appearance"));
+        });
+    }
+
+    [TestCase("Staff of Shield - Look", "Staff of Protection - Appearance")]
+    [TestCase("Staff of Shield - Yourself", "Staff of Protection - Yourself")]
+    [TestCase("Staff of Shield - Player: Bjorn", "Staff of Protection - Player: Bjorn")]
+    [TestCase("Staff of Frost Orbs - Look", "Northern Vengeance - Appearance")]
+    [TestCase("Staff of Frost Orbs - Tamed animals", "Northern Vengeance - Tamed animals")]
+    [TestCase("Goblin Shaman shield - Look", "Goblin Shaman shield - Appearance")]
+    [TestCase("Goblin Shaman shield - Other creatures", "Goblin Shaman shield - Other creatures")]
+    [TestCase("Staff of Protection - Appearance", "Staff of Protection - Appearance")]
+    [TestCase("Northern Vengeance - Look", "Northern Vengeance - Look")]
+    [TestCase("Auto-fade", "Auto-fade")]
+    [TestCase("General", "General")]
+    [TestCase("Staff of Shield", "Staff of Shield")]
+    [TestCase("", "")]
+    [TestCase(null, null)]
+    public void Migrate_MovesTheSectionsOfVersionOne_AndLeavesEverythingElse(string saved, string expected) =>
+        Assert.That(BubbleSections.Migrate(saved), Is.EqualTo(expected));
+
+    [TestCase("Staff of Protection - Appearance", true)]
+    [TestCase("Goblin Shaman shield - Appearance", true)]
+    [TestCase("Staff of Protection - Yourself", false)]
+    [TestCase("Appearance", false)]
+    [TestCase("Staff of Protection - Appearance 2", false)]
+    [TestCase(null, false)]
+    public void IsAppearance_OnlyTheMainSettingsSections(string section, bool expected) =>
+        Assert.That(BubbleSections.IsAppearance(section), Is.EqualTo(expected));
+
+    // Reflection was 0-100 (only 100 kept the game's shine): 100 becomes ON, everything lower OFF.
+    [TestCase("Staff of Protection - Appearance", "Reflection", "100", "true")]
+    [TestCase("Staff of Protection - Appearance", "Reflection", "99", "false")]
+    [TestCase("Staff of Protection - Appearance", "Reflection", "0", "false")]
+    [TestCase("Staff of Protection - Appearance", "Reflection", " 40 ", "false")]
+    [TestCase("Staff of Protection - Appearance", "Reflection", "true", "true")]
+    [TestCase("Staff of Protection - Appearance", "Reflection", "false", "false")]
+    [TestCase("Staff of Protection - Appearance", "Reflection", null, null)]
+    [TestCase("Staff of Protection - Appearance", "Opacity", "40", "40")]
+    [TestCase("Staff of Protection - Yourself", "Reflection", "40", "40")]
+    [TestCase("Auto-fade", "Reflection", "40", "40")]
+    public void MigrateValue_TurnsTheOldReflectionNumberIntoASwitch(string section, string key, string saved, string expected) =>
+        Assert.That(BubbleSections.MigrateValue(section, key, saved), Is.EqualTo(expected));
+}

@@ -108,21 +108,36 @@ public class BubbleFadeRulesTests
     }
 
     [Test]
-    public void Night_DimsOnlyTheLight()
+    public void Night_DimsTheWholeBubble()
     {
+        // user, 2026-11-16: a light-only Night was reported as "does not trigger any fading"
         var facts = Quiet();
         facts.Night = true;
-        Assert.That(BubbleFadeRules.Target(Defaults(), facts), Is.EqualTo(new BubbleFade(1f, FadeTo)));
+        Assert.That(BubbleFadeRules.Target(Defaults(), facts), Is.EqualTo(new BubbleFade(FadeTo, 1f)));
     }
 
-    // Bubble radius 2 m, start 3 m outside the shell: 5 m and further = untouched, at the shell and inside = fade to 30 %.
+    [Test]
+    public void Night_IsOneOfTheRules_TheStrongestFadeWins()
+    {
+        var settings = Defaults();
+        settings.Night = new BubbleFadeRule(true, 10);
+        var facts = Quiet();
+        facts.Night = true;
+        facts.Mounted = true;
+        Assert.That(BubbleFadeRules.Target(settings, facts), Is.EqualTo(new BubbleFade(0.1f, 1f)));
+    }
+
+    // user, 2026-11-16 ("full fade at threshold"). Bubble radius 2 m, start 3 m outside the shell: further than 5 m = untouched,
+    // from 5 m inwards (also inside the bubble) = the full fade to 30 %, no in-between values.
     [TestCase(50f, 1f)]
-    [TestCase(5f, 1f)]
-    [TestCase(3.5f, 0.65f)]
+    [TestCase(5.01f, 1f)]
+    [TestCase(5f, 0.3f)]
+    [TestCase(4.9f, 0.3f)]
+    [TestCase(3.5f, 0.3f)]
     [TestCase(2f, 0.3f)]
     [TestCase(0.5f, 0.3f)]
     [TestCase(0f, 0.3f)]
-    public void CameraClose_FadesAsTheCameraNearsTheShell(float cameraDistance, float expected)
+    public void CameraClose_FadesFullyFromTheStartDistanceInwards(float cameraDistance, float expected)
     {
         var facts = Quiet();
         facts.CameraDistanceMetres = cameraDistance;
@@ -280,7 +295,7 @@ public class BubbleFadeRulesTests
         });
     }
 
-    // The fade multiplies the configured look: opacity 50 % and a fade to 30 % leave 15 % of the game's alpha / light; Night dims the light further.
+    // The fade multiplies the configured look: opacity 50 % and a fade to 30 % leave 15 % of the game's alpha / light; a light factor dims the light further.
     [Test]
     public void Look_WithFade_ScalesAlphaAndLight()
     {

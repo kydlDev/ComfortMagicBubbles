@@ -27,17 +27,17 @@ namespace ComfortMagicBubbles.Ui
         internal string Title { get; }
         internal int Opacity { get; }
         internal bool DistortionFree { get; }
-        internal int Reflection { get; }
+        internal bool Reflection { get; }
         internal Action<int> OnOpacity { get; }
         internal Action<bool> OnDistortionFree { get; }
-        internal Action<int> OnReflection { get; }
+        internal Action<bool> OnReflection { get; }
         internal IList<BubbleRowPage> Rows { get; }
 
         /// <summary>The pattern block (null while the mod has none to offer).</summary>
         internal PatternPage Pattern { get; }
 
         internal BubbleKindPage(string title, int opacity, bool distortionFree, Action<int> onOpacity, Action<bool> onDistortionFree, IList<BubbleRowPage> rows,
-            int reflection = 100, Action<int> onReflection = null, PatternPage pattern = null)
+            bool reflection = true, Action<bool> onReflection = null, PatternPage pattern = null)
         {
             Pattern = pattern;
             Title = title; Opacity = opacity; DistortionFree = distortionFree; Reflection = reflection;

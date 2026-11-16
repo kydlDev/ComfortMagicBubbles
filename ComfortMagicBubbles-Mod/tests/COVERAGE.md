@@ -12,7 +12,7 @@ Update this file with every feature and every new test.
 | Player config layout (EnableAll, DebugLog, ranges) | - | SettingsTests | (configOverrides) | - | Automated |
 | Harmony patch targets still exist in the game | - | PatchTargetsTests | - | - | Automated |
 | Bubble look: opacity, colour, reflection, distortion-free, patterns (all kinds, other players, tames) | BubbleRulesTests, BubblePatternTests, BubbleColorBookTests | - | bubble-* suites | 2-client check (M-001) | Automated + Manual |
-| Auto-fade rules (crowd, interior, camera, mounted, aiming, building, night) | BubbleFadeRulesTests | - | bubble-crowd, -interior, -camera, -mounted, -aiming, -building, -night, bubble-hub-fade | - | Automated |
+| Auto-fade rules (crowd, interior, camera, mounted, aiming, building, night) | BubbleFadeRulesTests | - | bubble-crowd, -interior, -shelter, -camera, -mounted, -aiming, -building, -night, bubble-hub-fade | - | Automated |
 | Persistence (relog) | | | | | Gap |
 | Multiplayer (virtual player `peerJoin`) | | | | real 2-player smoke test | Gap |
 | KY-Items contributions | | | | | Gap |

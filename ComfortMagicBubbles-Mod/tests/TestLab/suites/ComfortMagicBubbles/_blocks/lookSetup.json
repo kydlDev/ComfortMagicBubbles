@@ -2,7 +2,7 @@
   "params": { "effect": "Staff_shield" },
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear the arena (nothing in front of the bubble)" },
-    { "do": "setConfig", "values": { "Auto-fade/Enable": false } },
+    { "do": "setConfig", "values": { "General/Enable Auto-Fade": false } },
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "{{effect}}" } },
     { "do": "wait", "seconds": 2 }
   ]

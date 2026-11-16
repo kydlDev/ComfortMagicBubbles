@@ -1,16 +1,16 @@
 {
   "name": "meta-wild-is-not-tame",
-  "description": "Negative test (must FAIL to pass): expecting the Tamed animals colour on a WILD creature's Goblin Shaman shield bubble is caught by the look check - proves bubble-creature / bubble-tame can tell the two rows apart",
+  "description": "Negative test (must FAIL to pass): expecting the Staff of Protection Tamed animals colour on a WILD creature's Goblin Shaman shield bubble is caught by the look check - proves bubble-creature / bubble-tame-kinds can tell the rows apart",
   "expectFailure": true,
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
     { "do": "setConfig", "values": { "Goblin Shaman shield - Other creatures/Default color": false, "Goblin Shaman shield - Other creatures/Red": 0, "Goblin Shaman shield - Other creatures/Green": 255, "Goblin Shaman shield - Other creatures/Blue": 255 } },
-    { "do": "setConfig", "values": { "Goblin Shaman shield - Tamed animals/Default color": false, "Goblin Shaman shield - Tamed animals/Red": 255, "Goblin Shaman shield - Tamed animals/Green": 255, "Goblin Shaman shield - Tamed animals/Blue": 0 } },
+    { "do": "setConfig", "values": { "Staff of Protection - Tamed animals/Default color": false, "Staff of Protection - Tamed animals/Red": 255, "Staff of Protection - Tamed animals/Green": 255, "Staff of Protection - Tamed animals/Blue": 0 } },
     { "do": "use", "block": "spawnCreature", "args": { "tag": "wild", "prefab": "Goblin" } },
     { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "wild", "effect": "GoblinShaman_shield" } },
-    { "do": "use", "block": "expectCreatureLook", "args": { "tag": "wild", "effect": "GoblinShaman_shield", "look": "#FFFF00", "why": "(WRONG on purpose: that is the Tamed animals colour)" } },
+    { "do": "use", "block": "expectCreatureLook", "args": { "tag": "wild", "effect": "GoblinShaman_shield", "look": "#FFFF00", "why": "(WRONG on purpose: that is the Staff of Protection Tamed animals colour)" } },
     { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
   ],
   "timeout": 90

@@ -14,7 +14,7 @@ internal sealed class BubbleFadeSettings
 
     static readonly BubbleFadeRule DefaultRule = new BubbleFadeRule(true, BubbleFadeRule.DefaultFadeToPercent);
 
-    /// <summary>The functionality switch ([Auto-fade] Enable): off = no rule dims anything.</summary>
+    /// <summary>The functionality switch ([General] Enable Auto-Fade): off = no rule dims anything.</summary>
     internal bool Enabled { get; set; } = true;
 
     /// <summary>Three or more bubbled players / tamed animals close together: their bubbles dim.</summary>

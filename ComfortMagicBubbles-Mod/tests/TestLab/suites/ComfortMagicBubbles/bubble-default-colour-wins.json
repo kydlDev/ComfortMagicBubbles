@@ -1,5 +1,5 @@
 {
-    "description":  "\"Default color\" ON is priority 1: the picked colour is ignored and the game colour stays (D-008). The game colour of the Staff of Shield bubble is red",
+    "description":  "\"Default color\" ON is priority 1: the picked colour is ignored and the game colour stays (D-008). The game colour of the Staff of Protection bubble is red",
     "name":  "bubble-default-colour-wins",
     "asserts":  [
                     {
@@ -12,10 +12,10 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "Staff of Shield - Yourself/Default color":  true,
-                                     "Staff of Shield - Yourself/Red":  0,
-                                     "Staff of Shield - Yourself/Green":  0,
-                                     "Staff of Shield - Yourself/Blue":  255
+                                     "Staff of Protection - Yourself/Default color":  true,
+                                     "Staff of Protection - Yourself/Red":  0,
+                                     "Staff of Protection - Yourself/Green":  0,
+                                     "Staff of Protection - Yourself/Blue":  255
                                  }
                   },
                   {

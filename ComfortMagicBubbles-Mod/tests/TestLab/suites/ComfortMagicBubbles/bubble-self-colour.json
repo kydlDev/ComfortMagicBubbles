@@ -1,5 +1,5 @@
 {
-    "description":  "Staff of Shield on yourself takes the picked colour (D-007: self row)",
+    "description":  "Staff of Protection on yourself takes the picked colour (D-007: self row)",
     "name":  "bubble-self-colour",
     "asserts":  [
                     {
@@ -12,10 +12,10 @@
                   {
                       "do":  "setConfig",
                       "values":  {
-                                     "Staff of Shield - Yourself/Default color":  false,
-                                     "Staff of Shield - Yourself/Red":  0,
-                                     "Staff of Shield - Yourself/Green":  255,
-                                     "Staff of Shield - Yourself/Blue":  0
+                                     "Staff of Protection - Yourself/Default color":  false,
+                                     "Staff of Protection - Yourself/Red":  0,
+                                     "Staff of Protection - Yourself/Green":  255,
+                                     "Staff of Protection - Yourself/Blue":  0
                                  }
                   },
                   {
