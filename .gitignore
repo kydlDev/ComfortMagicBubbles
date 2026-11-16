@@ -99,3 +99,7 @@ CLAUDE.md
 # Third-party Asset Store content (Unity Asset Store EULA, Extension Asset): not redistributed in the repo
 ComfortMagicBubbles-Unity/Assets/Shield Shader FREE/
 ComfortMagicBubbles-Unity/Assets/Shield Shader FREE.meta
+
+# BenchmarkDotNet output (PROJECT_RULES 30): numbers that matter go to tests/_quality/benchmarks.md
+**/BenchmarkDotNet.Artifacts/
+**/Benchmarks/bench*.log
