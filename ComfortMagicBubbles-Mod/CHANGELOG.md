@@ -3,7 +3,8 @@
 ## 1.0.1
 
 - Changed: the menus of this mod take their text sizes, text colours and font from KydlCore. Needs KydlCore 1.1.1 or newer.
-- Changed: all the **Enable** switches are now together in `[General]` and have new names: `Enable mod` (was `EnableAll`) and `Enable Auto-Fade` (was `Enable` in `[Auto-fade]`). The values you had set are taken over; the old entries are removed from your config file.
+- Changed: all the **Enable** switches are now together in `[General]` and have new names: `Enable Mod` (was `EnableAll`) and `Enable Auto-Fade` (was `Enable` in `[Auto-fade]`). The values you had set are taken over; the old entries are removed from your config file.
+- Changed: `Enable Mod` is now the first setting of `[General]`, in the F1 menu and in the F6 hub (your value is taken over).
 - Fixed: your bubble settings (colours, opacity, patterns, auto-fade) were reset to their defaults at every game start. They are kept now.
 - Fixed: the **Interior** auto-fade rule now also works in your own buildings: it fires when you are sheltered under a roof, not only in dungeons and caves.
 - Changed: the **Night** auto-fade rule dims the whole bubble like every other rule (before: only its light, which was hard to see).
@@ -17,7 +18,7 @@
 - New: every colour row in the config (F1 menu and cfg file) has a `Hex` entry (`#RRGGBB`). Type a colour there or move Red / Green / Blue: the other side follows at once. A wrong text is put back to the current colour.
 
 ### Testing
-- Unit tests: 199 passed. Integration tests: 52 passed.
+- Unit tests: 199 passed. Integration tests: 53 passed.
 - Property-based tests (FsCheck, included in the unit tests above): 4 property checks with generated inputs.
 - Coverage of the testable code: 98.1%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
 - Performance benchmarks (BenchmarkDotNet): 4.

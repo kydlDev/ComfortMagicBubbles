@@ -17,14 +17,14 @@ internal static class ModSettings
     public static ConfigEntry<bool> EnableMod;
     // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see src/Presentation/Hub/Registration/HubTabs.cs
     // One functionality = one [General] switch "Enable <Category>" (PROJECT_RULES 11), only when the mod has several of them, e.g.:
-    //   public static ConfigEntry<bool> ColoursEnable;   // c.Bind("General", "Enable Colours", Old(c, "Colours", "Enable"), "...");  on only when On && ColoursEnable.Value
+    //   public static ConfigEntry<bool> ColoursEnable;   // bound in General as "Enable Colours" with the value of the old Colours Enable entry;  on only when On && ColoursEnable.Value
     // [DebugLog]
     public static ConfigEntry<bool> DebugLog;
 
-    /// Is the mod switched on ([General] Enable mod)? Off = inert: no effects; nothing built is removed.
+    /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     public static bool On { get { return EnableMod == null || EnableMod.Value; } }
 
-    /// The gate of one feature (IFeature.IsEnabled): Enable mod AND its own [General] Enable <Feature> (null = a mod with one feature: Enable mod only).
+    /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable <Feature> (null = a mod with one feature: Enable Mod only).
     /// Read at call time, never cached, so a config change applies at once.
     public static bool FeatureOn(ConfigEntry<bool> ownEnable) { return On && (ownEnable == null || ownEnable.Value); }
 
@@ -98,16 +98,16 @@ internal static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
         _savedLines = ConfigTools.Capture(c);     // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        EnableMod = c.Bind("General", "Enable mod", Old(c, "General", "EnableAll"),
-            "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built stay in the world.");
+        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+            ConfigOrder.First("Switches the whole mod on / off while playing. Off: no effects from this mod; things already built stay in the world."));
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off while playing normally.");
 
         // NOT here: ApplyCommaFix / DropRemoved. The bubble entries (colour rows, Look, Auto-fade) are bound later by the feature; dropping
         // "removed" entries at this point deleted every one of them at each game start (log 2026-11-16: "90 entry(ies) ... removed") - see Tidy.
 
-        EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: Enable mod = " + EnableMod.Value + (EnableMod.Value ? ", the mod is on" : ", the mod is inert (no effects)"));
-        ModLog.Verbose("Config: bound (Enable mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
+        EnableMod.SettingChanged += (s, e) => ModLog.Info("Config: Enable Mod = " + EnableMod.Value + (EnableMod.Value ? ", the mod is on" : ", the mod is inert (no effects)"));
+        ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
         return EnableMod != null && DebugLog != null;
     }
 }

@@ -29,7 +29,7 @@ Everything is in the Bubbles tab; the same values live in `BepInEx/config/com.ky
 
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
-| General | Enable mod, Enable Auto-Fade | true | Enable mod switches the whole mod on / off while playing; Enable Auto-Fade switches the auto-fade rules |
+| General | Enable Mod, Enable Auto-Fade | true | Enable Mod switches the whole mod on / off while playing; Enable Auto-Fade switches the auto-fade rules |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
 | `<Weapon> - Appearance` | Opacity | 100 | Bubble opacity in percent (one section per weapon) |
 | `<Weapon> - Appearance` | Distortion-free | false | Removes the distortion of the game's bubble |
