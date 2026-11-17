@@ -1,0 +1,28 @@
+using System.Collections.Generic;
+using ComfortMagicBubbles.Configuration;
+using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
+using ComfortMagicBubbles.Ui;
+
+namespace ComfortMagicBubbles.Presentation.Hub.ViewModels;
+
+/// <summary>
+/// WHAT the Colour panel of a staff's tab shows: built from the config entries every time the tab opens, so the hub always shows what the config
+/// file says. A change in the hub is written straight into the config entry (the same entry the file holds), which restyles the bubbles on screen
+/// at once. Everything else of a staff (appearance, pattern) and the auto-fade rules are plain config entries drawn by KydlCore.
+/// </summary>
+internal static class ColourPageModel
+{
+    /// <summary>The colour rows of one bubble kind (yourself, other players, tames, every known player). Expected outcome: the page, with no rows while none are bound.</summary>
+    internal static BubbleKindPage Build(BubblesFeature feature, BubbleKind kind)
+    {
+        var rows = new List<BubbleRowPage>();
+        foreach (var pair in feature.Colors.RowsOf(kind))
+        {
+            var entries = pair.Value;
+            rows.Add(new BubbleRowPage(pair.Key, entries.UseGame.Value, entries.Hex, on => entries.UseGame.Value = on, hex => entries.SetHex(hex)));
+        }
+
+        return new BubbleKindPage(BubbleLabels.Kind(kind), rows);
+    }
+}

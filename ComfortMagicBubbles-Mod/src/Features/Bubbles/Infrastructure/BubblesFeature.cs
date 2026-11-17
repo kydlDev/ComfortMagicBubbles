@@ -49,7 +49,7 @@ internal sealed class BubblesFeature : IFeature
         ModSettings.MoveOldSections(_config);       // before any bind: values saved under the 1.0.0 section names are picked up under today's names
         var bound = _colors.Bind(kind => _looks.BindKind(_config, kind)) && _looks.Bound && _fade.Bind(_config);
         Running = bound;
-        var tab = bound && HubTabs.AddBubblesTab(() => BubblesPageModel.Build(this));
+        var panels = bound && HubTabs.AddColourPanels(kind => ColourPageModel.Build(this, kind));
         if (bound)
         {
             // every entry of the mod is bound now: only now may entries that are no longer settings be dropped from the file
@@ -59,18 +59,18 @@ internal sealed class BubblesFeature : IFeature
             _colors.Changed += Restyle;
         }
         StyledBubble.RestyleAll();
-        ModLog.State("bubbles feature", "stopped", Running ? "started" : "failed", $"settings bound {bound}, hub tab added {tab}");
+        ModLog.State("bubbles feature", "stopped", Running ? "started" : "failed", $"settings bound {bound}, hub colour panels added {panels}");
         return Running;
     }
 
     public bool Stop()
     {
         Running = false;
-        var gone = HubTabs.RemoveBubblesTab();
+        var gone = HubTabs.RemoveColourPanels();
         _config.SettingChanged -= OnSettingChanged;
         _colors.Changed -= Restyle;
         StyledBubble.RestyleAll();
-        ModLog.State("bubbles feature", "started", "stopped", $"game bubbles are left as they are, hub tab removed {gone}");
+        ModLog.State("bubbles feature", "started", "stopped", $"game bubbles are left as they are, hub colour panels removed {gone}");
         return !Running;
     }
 

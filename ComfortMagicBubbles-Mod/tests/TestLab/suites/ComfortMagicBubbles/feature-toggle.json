@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "feature-toggle",
-  "description": "EnableAll off stops every feature and removes its hub tab (no stale UI registration); on starts them again (PROJECT_RULES 11, spec 4)",
+  "description": "EnableAll off stops every feature and removes its hub panels (no stale UI registration); on starts them again (PROJECT_RULES 11, spec 4)",
   "timeout": 60,
   "steps": [
     {
@@ -20,9 +20,9 @@
     },
     {
       "do": "hook",
-      "name": "ComfortMagicBubbles.bubblesTab",
+      "name": "ComfortMagicBubbles.colourPanels",
       "expect": true,
-      "label": "tab registered"
+      "label": "Colour panels registered"
     },
     {
       "do": "setConfig",
@@ -44,18 +44,9 @@
     },
     {
       "do": "hook",
-      "name": "ComfortMagicBubbles.bubblesTab",
+      "name": "ComfortMagicBubbles.colourPanels",
       "expect": false,
-      "label": "tab removed while off"
-    },
-    {
-      "do": "hook",
-      "name": "kc.hubTabs",
-      "args": {
-        "mod": "com.kydldev.ComfortMagicBubbles"
-      },
-      "notContains": "bubbles",
-      "label": "hub lists no bubbles tab"
+      "label": "Colour panels removed while off"
     },
     {
       "do": "setConfig",
@@ -77,9 +68,9 @@
     },
     {
       "do": "hook",
-      "name": "ComfortMagicBubbles.bubblesTab",
+      "name": "ComfortMagicBubbles.colourPanels",
       "expect": true,
-      "label": "tab back"
+      "label": "Colour panels back"
     }
   ],
   "asserts": [
@@ -89,3 +80,4 @@
     }
   ]
 }
+

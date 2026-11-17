@@ -1,4 +1,4 @@
-# ComfortMagicBubbles
+﻿# ComfortMagicBubbles
 
 Makes the magic bubbles of Valheim readable and pretty: change the **opacity, colour, pattern and distortion** of the Staff of Protection, Northern Vengeance and Goblin Shaman shield bubbles, separately for **yourself, other players and tames**. Client-side: it only changes what *you* see.
 
@@ -22,10 +22,10 @@ Shield generators and Forsaken power shields are not touched.
 
 ## How to use
 - Requires **KydlCore** (installed automatically by the mod manager).
-- Open the KY hub with **F6** and choose the **Bubbles** tab: every option above is a row there and changes apply live.
+- Open the KY hub with **F6** and choose the tab of your staff (**Staff of Protection**, **Northern Vengeance** or **Goblin Shaman shield**): its appearance and pattern are there, and its **Colour** panel is at the end of the tab. The colour editor opens only when you click **Pick colour**. The auto-fade rules are in the **Auto-fade** tab. Changes apply live.
 
 ## Configuration
-Everything is in the Bubbles tab; the same values live in `BepInEx/config/com.kydldev.ComfortMagicBubbles.cfg` (or the in-game config manager):
+Every setting is in the F6 tabs above; the same values live in `BepInEx/config/com.kydldev.ComfortMagicBubbles.cfg` (or the in-game config manager):
 
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
@@ -56,3 +56,4 @@ Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutpu
 ## Get help and stay in touch
 Questions, bug reports, ideas or mod requests? Come say hi in the **KydlDev Discord**: **https://discord.gg/tX2CcTNC4W**
 Everyone is welcome, and it is the quickest way to reach me. Source code and issues: https://github.com/kydlDev
+
