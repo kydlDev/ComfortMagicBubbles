@@ -42,6 +42,14 @@ internal static class BubbleSections
     internal static bool IsAppearance(string section) => section != null && section.EndsWith(Separator + Appearance, StringComparison.Ordinal);
 
     /// <summary>
+    /// True for a section of one kind's colour rows ("Staff of Protection - Yourself", "... - Player: Bjorn"): the sections of the kind other than its
+    /// Appearance. The F6 hub draws these as the kind's Colour panel instead of plain entries (user, 2026-11-17); a section of another kind, or one
+    /// that is not a bubble section ("General", "Auto-fade"), is not one.
+    /// </summary>
+    internal static bool IsColour(string section, BubbleKind kind) =>
+        section != null && section.StartsWith(Kind(kind) + Separator, StringComparison.Ordinal) && !IsAppearance(section);
+
+    /// <summary>
     /// Where a section saved by version 1.0.0 lives now. Expected outcome: the new section name ("Staff of Shield - Look" becomes
     /// "Staff of Protection - Appearance", "Staff of Frost Orbs - Yourself" becomes "Northern Vengeance - Yourself"); the section itself when
     /// nothing changed for it or it is not a bubble section.

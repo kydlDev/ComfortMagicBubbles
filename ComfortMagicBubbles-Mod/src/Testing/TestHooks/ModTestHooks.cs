@@ -25,7 +25,7 @@ internal static class ModTestHooks
     [TestHook("ComfortMagicBubbles.featureRunning")]
     static bool FeatureRunning(string id) { return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id); }
 
-    /// Is the Bubbles tab registered in the KY hub right now (no stale tab after the feature stops)?
-    [TestHook("ComfortMagicBubbles.bubblesTab")]
-    static bool BubblesTab() { return global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Plugin.ModGuid, HubTabs.BubblesId); }
+    /// Are the Colour panels of the staves registered in the KY hub right now (no stale panel after the feature stops)?
+    [TestHook("ComfortMagicBubbles.colourPanels")]
+    static bool ColourPanels() { return HubTabs.ColourPanelsRegistered; }
 }

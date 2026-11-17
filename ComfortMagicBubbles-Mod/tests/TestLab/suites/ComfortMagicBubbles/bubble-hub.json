@@ -1,12 +1,12 @@
 {
   "name": "bubble-hub",
-  "description": "D-005 / D-006: the F6 Bubbles tab and the config entries are one and the same: the hub shows what the config says, a colour or opacity picked in the hub reaches the bubble on screen",
+  "description": "D-005 / D-006: the Colour panel at the end of a staff's F6 tab and the config entries are one and the same: the hub shows what the config says, a colour picked in the hub reaches the bubble on screen; the opacity is a plain config entry (drawn by KydlCore) and reaches the bubble too",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
     { "do": "setConfig", "values": { "Staff of Protection - Appearance/Opacity": 100 } },
-    { "do": "hook", "label": "the Bubbles tab is in the hub", "name": "ComfortMagicBubbles.bubble.hubTab", "args": {}, "expect": true },
+    { "do": "hook", "label": "the Colour panels are in the hub", "name": "ComfortMagicBubbles.bubble.hubPanels", "args": {}, "expect": true },
     { "do": "hook", "label": "a fresh row shows Default color ON", "name": "ComfortMagicBubbles.bubble.hubRow", "args": { "kind": "Staff of Protection", "row": "Yourself" }, "regex": "^true/#" },
     { "do": "setConfig", "values": { "Staff of Protection - Yourself/Default color": false, "Staff of Protection - Yourself/Red": 10, "Staff of Protection - Yourself/Green": 20, "Staff of Protection - Yourself/Blue": 30 } },
     { "do": "hook", "label": "hub shows what the config says", "name": "ComfortMagicBubbles.bubble.hubRow", "args": { "kind": "Staff of Protection", "row": "Yourself" }, "expect": "false/#0A141E" },
@@ -15,12 +15,9 @@
     { "do": "wait", "seconds": 1 },
     { "do": "use", "block": "expectColour", "args": { "effect": "Staff_shield", "who": "me", "hex": "#112233" } },
     { "do": "hook", "label": "and it is in the config too", "name": "ComfortMagicBubbles.bubble.hubRow", "args": { "kind": "Staff of Protection", "row": "Yourself" }, "expect": "false/#112233" },
-    { "do": "hook", "label": "opacity picked in the hub", "name": "ComfortMagicBubbles.bubble.hubSetOpacity", "args": { "kind": "Staff of Protection", "percent": 40 }, "expect": "ok" },
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Opacity": 40 } },
     { "do": "wait", "seconds": 1 },
-    { "do": "hook", "label": "reaches the bubble (game alpha 52 % x 40 %)", "name": "ComfortMagicBubbles.bubble.alpha", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "21" },
-    { "do": "hook", "label": "the hub slider shows it", "name": "ComfortMagicBubbles.bubble.hubOpacity", "args": { "kind": "Staff of Protection" }, "expect": "40" },
-    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Opacity": 70 } },
-    { "do": "hook", "label": "a config edit shows in the hub", "name": "ComfortMagicBubbles.bubble.hubOpacity", "args": { "kind": "Staff of Protection" }, "expect": "70" },
+    { "do": "hook", "label": "the opacity reaches the bubble (game alpha 52 % x 40 %)", "name": "ComfortMagicBubbles.bubble.alpha", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "21" },
     { "do": "use", "block": "shot" }
   ],
   "timeout": 90

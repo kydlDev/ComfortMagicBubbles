@@ -1,4 +1,4 @@
-{
+﻿{
     "name":  "ComfortMagicBubbles",
     "description":  "ComfortMagicBubbles: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers (MIGRATION_DECISIONS C14-C21)",
     "requireMods":  [
@@ -137,7 +137,7 @@
                   "bubble-night",
                   "bubble-building",
                   "bubble-camera",
-                  "bubble-hub-fade",
+                  
                   "bubble-hub-view",
                   "bubble-shader-probe",
                   "bubble-reflection",
@@ -155,3 +155,4 @@
                   "meta-two-is-no-crowd"
               ]
 }
+

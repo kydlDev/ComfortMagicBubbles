@@ -15,15 +15,16 @@
 - Changed: **Reflection** is a switch: on = the game's own shine, off = clear glass without highlights (it was 0-100, where 0 to 99 all looked the same). A saved 100 becomes on, anything lower becomes off.
 - Changed: in every colour row `Default color` comes first and `Hex` second, in the F1 config menu and in the F6 Settings tab; the Appearance section of a bubble is directly followed by its colour rows.
 - Changed: `Blend seconds` is the first entry of the Auto-fade section in the F1 config menu, as it applies to every rule below it.
+- Changed: the F6 menu has no `Bubbles` tab any more. The **Colour** panel of each staff is now at the end of that staff's own tab (`Staff of Protection`, `Northern Vengeance`, `Goblin Shaman shield`), and the colour editor opens only when you click `Pick colour`. Appearance, pattern and the auto-fade rules are plain settings in their own tabs, like every other setting. `General` is the first tab and `DebugLog` the last. All your settings are kept.
 - New: every colour row in the config (F1 menu and cfg file) has a `Hex` entry (`#RRGGBB`). Type a colour there or move Red / Green / Blue: the other side follows at once. A wrong text is put back to the current colour.
 
 ### Testing
-- Unit tests: 199 passed. Integration tests: 53 passed.
+- Unit tests: 214 passed. Integration tests: 53 passed.
 - Property-based tests (FsCheck, included in the unit tests above): 4 property checks with generated inputs.
 - Coverage of the testable code: 98.1%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
 - Performance benchmarks (BenchmarkDotNet): 4.
 - Static analysis (SonarQube): no Medium or High issues.
-- In game with DrakesTestLab: the full suite of 41 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+- In game with DrakesTestLab: the full suite of 40 tests per run, run 3 times in a row on the release build, all green (the release requirement).
 
 ## 1.0.0
 - Opacity, colour, distortion-free and reflection for the Staff of Shield, Staff of Frost Orbs and Goblin Shaman shield bubbles, separately for yourself, other players and tames.

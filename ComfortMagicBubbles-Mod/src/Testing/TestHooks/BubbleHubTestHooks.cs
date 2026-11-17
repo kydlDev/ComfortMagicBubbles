@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
@@ -8,9 +8,9 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// <summary>The hub-page hooks (rows, colours, opacity, auto-fade rules, scrolling) of the test hooks - split out of BubbleTestHooks to keep each class under 500 lines (G04).</summary>
 internal static partial class BubbleTestHooks
 {
-    /// Is the Bubbles tab registered in the KY hub right now?
-    [TestHook("ComfortMagicBubbles.bubble.hubTab")]
-    static bool HubTab() => global::KydlCore.Features.Hub.Contracts.KyHub.HasTab(Bootstrap.Plugin.ModGuid, Presentation.Hub.Registration.HubTabs.BubblesId);
+    /// Are the Colour panels of the staves registered in the KY hub right now (the panel at the end of each staff's tab)?
+    [TestHook("ComfortMagicBubbles.bubble.hubPanels")]
+    static bool HubPanels() => Presentation.Hub.Registration.HubTabs.ColourPanelsRegistered;
 
     /// What the hub page shows for one colour row of a kind (built from the config like the tab does): "useGame/#RRGGBB", or a reason.
     [TestHook("ComfortMagicBubbles.bubble.hubRow")]
@@ -27,55 +27,6 @@ internal static partial class BubbleTestHooks
         var found = FindHubRow(kind, row, out var problem);
         if (found == null) return problem;
         found.OnHex(hex);
-        return "ok";
-    }
-
-    /// Moves the hub's opacity slider of a kind. Expected outcome: "ok" / reason.
-    [TestHook("ComfortMagicBubbles.bubble.hubSetOpacity")]
-    static string HubSetOpacity(string kind, double percent)
-    {
-        var page = HubKind(kind);
-        if (page == null) return Reason($"no hub page for '{kind}'");
-        page.OnOpacity((int)percent);
-        return "ok";
-    }
-
-    /// What the hub's opacity slider of a kind shows: the whole percent.
-    [TestHook("ComfortMagicBubbles.bubble.hubOpacity")]
-    static string HubOpacity(string kind)
-    {
-        var page = HubKind(kind);
-        return page != null ? page.Opacity.ToString() : Reason($"no hub page for '{kind}'");
-    }
-
-    /// What the hub's Auto-fade block shows for a rule as "on/fade-to%" (e.g. "true/30"); rule "Auto-fade" = the functionality switch ("true/-").
-    /// Expected outcome: the values of the config entries.
-    [TestHook("ComfortMagicBubbles.bubble.hubFade")]
-    static string HubFade(string rule)
-    {
-        var fade = HubFadePage();
-        if (fade == null) return Reason("no hub auto-fade block");
-        if (rule == "Auto-fade") return $"{fade.Enabled.ToString().ToLowerInvariant()}/-";
-        var found = FindFadeRule(fade, rule);
-        return found != null ? $"{found.On.ToString().ToLowerInvariant()}/{found.FadeToPercent}" : Reason($"no hub auto-fade rule '{rule}'");
-    }
-
-    /// Changes a rule of the hub's Auto-fade block the way the hub does: action "on" / "off" or "fadeTo" with value. Expected outcome: "ok".
-    [TestHook("ComfortMagicBubbles.bubble.hubSetFade")]
-    static string HubSetFade(string rule, string action, float value)
-    {
-        var fade = HubFadePage();
-        if (fade == null) return Reason("no hub auto-fade block");
-        if (rule == "Auto-fade")
-        {
-            fade.OnEnabled(action == "on");
-            return "ok";
-        }
-
-        var found = FindFadeRule(fade, rule);
-        if (found == null) return Reason($"no hub auto-fade rule '{rule}'");
-        if (action == "fadeTo") found.OnFadeTo((int)value);
-        else found.OnOn(action == "on");
         return "ok";
     }
 
@@ -106,25 +57,12 @@ internal static partial class BubbleTestHooks
         return $"scrolled {count} view(s)";
     }
 
-    static Ui.AutoFadePage HubFadePage()
-    {
-        var feature = Features.Bubbles.Infrastructure.BubblesFeature.Instance;
-        return feature != null && feature.Running ? Presentation.Hub.ViewModels.BubblesPageModel.Build(feature).AutoFade : null;
-    }
-
-    static Ui.FadeRulePage FindFadeRule(Ui.AutoFadePage fade, string rule)
-    {
-        foreach (var r in fade.Rules)
-            if (r.Title == rule) return r;
-        return null;
-    }
-
     static Ui.BubbleKindPage HubKind(string kind)
     {
         var feature = Features.Bubbles.Infrastructure.BubblesFeature.Instance;
         if (feature == null || !feature.Running) return null;
-        foreach (var page in Presentation.Hub.ViewModels.BubblesPageModel.Build(feature).Kinds)
-            if (page.Title == kind) return page;
+        foreach (Features.Bubbles.Domain.BubbleKind each in Enum.GetValues(typeof(Features.Bubbles.Domain.BubbleKind)))
+            if (Configuration.BubbleLabels.Kind(each) == kind) return Presentation.Hub.ViewModels.ColourPageModel.Build(feature, each);
         return null;
     }
 
@@ -140,3 +78,5 @@ internal static partial class BubbleTestHooks
     }
 
 }
+
+

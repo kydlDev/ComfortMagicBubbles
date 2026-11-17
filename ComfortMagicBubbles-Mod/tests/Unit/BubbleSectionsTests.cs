@@ -49,6 +49,36 @@ public class BubbleSectionsTests
     public void IsAppearance_OnlyTheMainSettingsSections(string section, bool expected) =>
         Assert.That(BubbleSections.IsAppearance(section), Is.EqualTo(expected));
 
+    // The Colour panel at the end of a staff's F6 tab draws the colour sections of THAT staff instead of plain entries (user, 2026-11-17).
+    [TestCase(BubbleKind.StaffShield, "Staff of Protection - Yourself", true)]
+    [TestCase(BubbleKind.StaffShield, "Staff of Protection - Other players", true)]
+    [TestCase(BubbleKind.StaffShield, "Staff of Protection - Player: Bjornita", true)]
+    [TestCase(BubbleKind.StaffShield, "Staff of Protection - Appearance", false)]          // the staff's own settings stay plain entries
+    [TestCase(BubbleKind.StaffShield, "Northern Vengeance - Yourself", false)]             // another staff's panel draws that one
+    [TestCase(BubbleKind.FrostOrbs, "Northern Vengeance - Tamed animals", true)]
+    [TestCase(BubbleKind.FrostOrbs, "Northern Vengeance - Appearance", false)]
+    [TestCase(BubbleKind.StaffShield, "Staff of Protection", false)]                       // no separator: not a section of the kind
+    [TestCase(BubbleKind.StaffShield, "Staff of Protection - ", true)]                     // a blank row name is still a colour section of the kind
+    [TestCase(BubbleKind.StaffShield, "General", false)]
+    [TestCase(BubbleKind.StaffShield, "Auto-fade", false)]
+    [TestCase(BubbleKind.StaffShield, "DebugLog", false)]
+    [TestCase(BubbleKind.StaffShield, "", false)]
+    [TestCase(BubbleKind.StaffShield, null, false)]
+    public void IsColour_OnlyTheColourSectionsOfThatKind(BubbleKind kind, string section, bool expected) =>
+        Assert.That(BubbleSections.IsColour(section, kind), Is.EqualTo(expected));
+
+    [Test]
+    public void IsColour_EveryKind_OwnsItsColourSections_AndNoOtherKindDoes()
+    {
+        foreach (BubbleKind kind in System.Enum.GetValues(typeof(BubbleKind)))
+        {
+            var section = BubbleSections.Kind(kind) + " - Yourself";
+            foreach (BubbleKind other in System.Enum.GetValues(typeof(BubbleKind)))
+                Assert.That(BubbleSections.IsColour(section, other), Is.EqualTo(other == kind), $"'{section}' for {other}");
+            Assert.That(BubbleSections.IsColour(BubbleSections.AppearanceOf(kind), kind), Is.False, "the appearance section of " + kind);
+        }
+    }
+
     // Reflection was 0-100 (only 100 kept the game's shine): 100 becomes ON, everything lower OFF.
     [TestCase("Staff of Protection - Appearance", "Reflection", "100", "true")]
     [TestCase("Staff of Protection - Appearance", "Reflection", "99", "false")]

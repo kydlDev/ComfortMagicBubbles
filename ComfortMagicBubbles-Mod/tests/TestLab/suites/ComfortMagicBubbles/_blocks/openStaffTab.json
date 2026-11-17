@@ -1,0 +1,8 @@
+{
+  "params": { "staff": "Staff of Protection" },
+  "steps": [
+    { "do": "hook", "label": "open the hub on the '{{staff}}' tab", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.ComfortMagicBubbles", "tab": "settings\u001f{{staff}}" }, "expect": true },
+    { "do": "wait", "until": { "check": "hook", "name": "kc.hubIsOpen", "expect": true }, "timeout": 5 },
+    { "do": "wait", "seconds": 1 }
+  ]
+}
