@@ -31,10 +31,22 @@ namespace ComfortMagicBubbles.Ui
         internal string Title { get; }
         internal IList<BubbleRowPage> Rows { get; }
 
-        internal BubbleKindPage(string title, IList<BubbleRowPage> rows)
+        /// <summary>Makes the 3D preview of the bubble (T-012: the DESIGN only - shape, pattern, reflection); null = no preview (the Unity preview and the unit tests).</summary>
+        internal Func<IModelScene> MakeScene { get; }
+
+        /// <summary>What the preview scene shows (the id the game side turns into a bubble).</summary>
+        internal string ModelId { get; }
+
+        /// <summary>The viewer's settings; null = the defaults.</summary>
+        internal ViewerSettings Viewer { get; }
+
+        internal BubbleKindPage(string title, IList<BubbleRowPage> rows, Func<IModelScene> makeScene = null, string modelId = null, ViewerSettings viewer = null)
         {
             Title = title;
             Rows = rows ?? new List<BubbleRowPage>();
+            MakeScene = makeScene;
+            ModelId = modelId;
+            Viewer = viewer;
         }
     }
 }

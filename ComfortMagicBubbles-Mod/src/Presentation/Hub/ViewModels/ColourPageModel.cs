@@ -5,6 +5,8 @@ using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 using ComfortMagicBubbles.Ui;
 using ComfortMagicBubbles.Core;
 using KydlCore.Common;
+using ComfortMagicBubbles.Integrations.Unity;
+using ComfortMagicBubbles.Integrations.Valheim;
 
 namespace ComfortMagicBubbles.Presentation.Hub.ViewModels;
 
@@ -26,6 +28,9 @@ internal static class ColourPageModel
             rows.Add(new BubbleRowPage(pair.Key, entries.UseGame.Value, entries.Hex, on => entries.UseGame.Value = on, hex => entries.SetHex(hex)));
         }
 
-        { var returnedAt29 = new BubbleKindPage(BubbleLabels.Kind(kind), rows); if (RuleLog.IsOn()) ModLog.Verbose($"ColourPageModel.Build: returns {returnedAt29} (line 29)"); return returnedAt29; }
+        // T-012: the design preview; the scene is made when the panel is drawn and disposed by the viewport (one rig per tab open).
+        var viewer = new ViewerSettings { FrameHeight = 280f, Margin = 0.2f };
+        viewer.Clamp();
+        { var returnedAt29 = new BubbleKindPage(BubbleLabels.Kind(kind), rows, () => ViewerScene.Make(BubblePreviewModel.Make, viewer), kind.ToString(), viewer); if (RuleLog.IsOn()) ModLog.Verbose($"ColourPageModel.Build: returns {returnedAt29} (line 29)"); return returnedAt29; }
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using KydlCore.Common;
+using ComfortMagicBubbles.Core;
 using UnityEngine;
 
 namespace ComfortMagicBubbles.Testing.TestHooks;
@@ -55,6 +56,31 @@ internal static partial class BubbleTestHooks
         }
 
         return $"scrolled {count} view(s)";
+    }
+
+    /// The 3D design preview of a staff's Colour panel (T-012), made and rendered like the panel does it: "shown True, texture 256x256, rendered True,
+    /// preview bubbles N" (N = preview bubbles alive while it is shown), or a reason. The scene is disposed again.
+    [TestHook("ComfortMagicBubbles.bubble.hubPreview")]
+    static string HubPreview(string kind)
+    {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BubbleTestHooks.HubPreview(kind={kind})");
+        var page = HubKind(kind);
+        if (page == null || page.MakeScene == null) { var returnedAt70 = page == null ? "no such kind or the feature is off" : "the page has no preview"; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleTestHooks.HubPreview: returns {returnedAt70} (line 70)"); return returnedAt70; }
+        var scene = page.MakeScene();
+        try
+        {
+            var shown = scene.Show(page.ModelId);
+            var sized = scene.Resize(256, 256);
+            var rendered = scene.Render(20f, 12f, 1f, 0f, 0f, 0f);
+            var previews = 0;
+            foreach (var bubble in Integrations.Valheim.StyledBubble.LiveBubbles) if (bubble != null && bubble.IsPreview) previews++;
+            var texture = scene.Texture != null ? scene.Texture.width + "x" + scene.Texture.height : "none";
+            { var returnedAt79 = $"shown {shown}, sized {sized}, texture {texture}, rendered {rendered}, preview bubbles {previews}"; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleTestHooks.HubPreview: returns {returnedAt79} (line 79)"); return returnedAt79; }
+        }
+        finally
+        {
+            scene.Dispose();
+        }
     }
 
     static Ui.BubbleKindPage HubKind(string kind)

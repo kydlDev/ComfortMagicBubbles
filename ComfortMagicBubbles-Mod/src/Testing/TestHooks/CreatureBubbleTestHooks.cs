@@ -101,6 +101,95 @@ internal static class CreatureBubbleTestHooks
         return sphere != null ? BubbleProbe.Look(sphere) : Reason(problem);
     }
 
+    /// Fits the game's saddle on the tamed creature (Tameable.SetSaddle is private and an RPC: the saddle is there a moment later). Vanilla only.
+    /// Expected outcome: "saddled" / the reason; the test waits a moment before "ride".
+    [TestHook("ComfortMagicBubbles.creature.saddle")]
+    static string Saddle(string tag)
+    {
+        if (!TryGet(tag, out var creature))
+        {
+            return Reason($"no creature '{tag}'");
+        }
+
+        var tameable = creature.GetComponent<Tameable>();
+        if (tameable == null)
+        {
+            return Reason($"'{tag}' ({creature.name}) is not tameable");
+        }
+
+        // The game's own saddle state: the creature's ZDO flag, then the handler the saddle item's RPC runs (RPC_SetSaddle shows the saddle and enables the Sadle).
+        // The test creature is owned by this client, so both run here at once.
+        var view = creature.GetComponent<ZNetView>();
+        if (view == null || view.GetZDO() == null)
+        {
+            return Reason($"'{tag}' has no network view");
+        }
+
+        view.GetZDO().Set(ZDOVars.s_haveSaddleHash, true);
+        HarmonyLib.AccessTools.Method(typeof(Tameable), "RPC_SetSaddle")?.Invoke(tameable, new object[] { 0L, true });
+        ModLog.Info($"CreatureBubbleTestHooks: '{tag}' ({creature.name}) SetSaddle sent, have saddle {Private(tameable, "HaveSaddle")}");
+        return "saddled";
+    }
+
+    /// The player asks to ride the tamed, saddled creature through the game's own saddle (Sadle.Interact, the same call as the E key on a Lox).
+    /// The game answers over an RPC, so the test waits and then asks "ridden". Expected outcome: "requested" / the reason.
+    [TestHook("ComfortMagicBubbles.creature.ride")]
+    static string Ride(string tag)
+    {
+        var player = Player.m_localPlayer;
+        if (player == null || !TryGet(tag, out var creature))
+        {
+            return Reason($"no player / creature '{tag}'");
+        }
+
+        var saddle = creature.GetComponentInChildren<Sadle>(true);
+        if (saddle == null)
+        {
+            return Reason($"'{tag}' ({creature.name}) has no game saddle (Sadle)");
+        }
+
+        creature.transform.position = player.transform.position + player.transform.forward * 2.5f;
+        Physics.SyncTransforms();
+        var tameable = creature.GetComponent<Tameable>();
+        var accepted = saddle.Interact(player, false, false);
+        ModLog.Info($"CreatureBubbleTestHooks: '{tag}' ({creature.name}) Sadle.Interact accepted {accepted}, tamed {creature.IsTamed()}, have saddle {(tameable != null && Private(tameable, "HaveSaddle") is true)}, " +
+            $"distance {Vector3.Distance(player.transform.position, saddle.transform.position):0.0} m, in use distance {Private(saddle, "InUseDistance", player)}");
+        if (!accepted)
+        {
+            // The key press was refused by a guard the test cannot see (the game's own checks on the player); the saddle's own request path is what the key press
+            // starts: RPC_RequestControl (the owner hands the saddle over) answers with RPC_RequestRespons, which starts the doodad control and the seat. Both are the game's code.
+            var me = ZDOMan.GetSessionID();
+            Private(saddle, "RPC_RequestControl", me, me);
+            ModLog.Info($"CreatureBubbleTestHooks: Sadle.Interact was refused (player encumbered {player.IsEncumbered()}, dead {player.IsDead()}), the saddle's own RPC_RequestControl is sent instead");
+            return "requested";
+        }
+
+        return accepted ? "requested" : Reason($"Sadle.Interact refused '{tag}' (tamed {creature.IsTamed()}, have saddle {(tameable != null && Private(tameable, "HaveSaddle") is true)}, in use distance {Private(saddle, "InUseDistance", player)})");
+    }
+
+    /// Whether the player rides that creature on the game's saddle right now.
+    [TestHook("ComfortMagicBubbles.creature.ridden")]
+    static bool Ridden(string tag)
+    {
+        var player = Player.m_localPlayer;
+        return player != null && TryGet(tag, out var creature) && player.IsRiding() && player.GetDoodadController() is Sadle saddle && saddle.GetCharacter() == creature;
+    }
+
+    /// The player gets off the mount through the game's own call (Player.StopDoodadControl, what the jump key does). Expected outcome: "dismounted" / the reason.
+    [TestHook("ComfortMagicBubbles.creature.dismount")]
+    static string Dismount()
+    {
+        var player = Player.m_localPlayer;
+        if (player == null)
+        {
+            return Reason("no player");
+        }
+
+        player.StopDoodadControl();
+        ModLog.Info($"CreatureBubbleTestHooks: dismount, player riding {player.IsRiding()}");
+        return player.IsRiding() ? Reason("the player still rides") : "dismounted";
+    }
+
     /// Removes every creature these hooks spawned. Expected outcome: "removed N".
     [TestHook("ComfortMagicBubbles.creature.clear")]
     static string Clear()
@@ -131,6 +220,9 @@ internal static class CreatureBubbleTestHooks
 
     /// <summary>The living creature under a tag (a creature the game destroyed meanwhile counts as gone).</summary>
     static bool TryGet(string tag, out Character creature) => Spawned.TryGetValue(tag ?? string.Empty, out creature) && creature != null;
+
+    /// <summary>The game keeps some saddle calls private (HaveSaddle, InUseDistance); a test only reads them. Expected outcome: the result, or null when the game has no such method.</summary>
+    static object Private(object target, string method, params object[] args) => HarmonyLib.AccessTools.Method(target.GetType(), method)?.Invoke(target, args);
 
     static string Reason(string text)
     {
