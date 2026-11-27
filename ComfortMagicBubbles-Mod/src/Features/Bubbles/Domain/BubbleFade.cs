@@ -1,4 +1,5 @@
 using System;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
@@ -20,6 +21,7 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
     /// <summary>Factors outside 0..1 are clamped.</summary>
     internal BubbleFade(float opacity, float light)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleFade.BubbleFade", 2d, $"BubbleFade.BubbleFade(opacity={opacity}, light={light})");
         _opacityLoss = Full - Clamp(opacity);
         _lightLoss = Full - Clamp(light);
     }

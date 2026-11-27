@@ -25,7 +25,11 @@
     { "do": "pressKey", "button": "Attack", "frames": 3 },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(staff attack held: fade to 30 %)", "settle": 1.2 } },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.holdAttack", "args": { "on": false }, "expect": "hold off" },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(staff attack released: the bubble is back)", "settle": 2.5 } }
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(staff attack released: the bubble is back)", "settle": 2.5 } },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 120
 }

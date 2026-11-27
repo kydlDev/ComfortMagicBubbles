@@ -5,6 +5,7 @@ using UnityEngine;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 using ComfortMagicBubbles.Integrations.Unity;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Integrations.Valheim;
 
@@ -92,7 +93,7 @@ internal sealed class StyledBubble : MonoBehaviour
             ReadGameValues(meshRenderer);
         }
 
-        return meshRenderer != null && _material != null;
+        { var returnedAt96 = meshRenderer != null && _material != null; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Initialise:96", 2d, $"StyledBubble.Initialise: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
     /// <summary>Applies the current settings to this bubble. Expected outcome: true when the material holds the configured opacity afterwards.</summary>
@@ -104,12 +105,13 @@ internal sealed class StyledBubble : MonoBehaviour
             ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) not restyled - material {(_material != null ? "ok" : "gone")}, wearer {(_wearer != null ? "ok" : "gone")}");
         }
 
-        return ready && Paint();
+        { var returnedAt108 = ready && Paint(); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Apply:108", 2d, $"StyledBubble.Apply: returns {returnedAt108} (line 108)"); return returnedAt108; }
     }
 
     /// <summary>Re-applies the settings to every bubble on screen.</summary>
     internal static void RestyleAll()
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.RestyleAll: {Live.Count} live bubble(s)");
         foreach (var bubble in new List<StyledBubble>(Live))
             if (bubble != null) bubble.Apply();
     }
@@ -152,13 +154,14 @@ internal sealed class StyledBubble : MonoBehaviour
         var shown = Render();
         ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, pattern {_look.Pattern.Pattern} (shown {_patternShown}), colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
             $"auto-fade {_fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
-        if (_patternShown) return Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown));
-        return !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
+        if (_patternShown) { var returnedAt157 = Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown)); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Paint:157", 2d, $"StyledBubble.Paint: returns {returnedAt157} (line 157)"); return returnedAt157; }
+        { var returnedAt158 = !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a)); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Paint:158", 2d, $"StyledBubble.Paint: returns {returnedAt158} (line 158)"); return returnedAt158; }
     }
 
     /// <summary>Writes the remembered look, dimmed by the auto-fade as it is now, into material, lights and smoke. Expected outcome: the look written.</summary>
     BubbleLook Render()
     {
+        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Render", 2d, $"StyledBubble.Render: wearer={(_wearer != null ? _wearer.name : "none")}, sphere={(_sphere != null)}");
         var shown = _look.WithFade(_fade);
         var invisible = shown.Pattern.IsInvisible;
         if (invisible) shown = shown.Hidden();
@@ -191,7 +194,7 @@ internal sealed class StyledBubble : MonoBehaviour
 
         _lights.Apply(lightsRecolour, lightsColour, shown);
         _smoke.Apply(lightsRecolour, lightsColour, shown);
-        return shown;
+        { var returnedAt197 = shown; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Render:197", 2d, $"StyledBubble.Render: returns {returnedAt197} (line 197)"); return returnedAt197; }
     }
 
     /// <summary>
@@ -200,6 +203,7 @@ internal sealed class StyledBubble : MonoBehaviour
     /// </summary>
     void WritePattern(BubbleLook shown)
     {
+        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WritePattern", 2d, $"StyledBubble.WritePattern(shown={shown})");
         if (_patternMaterial == null) _patternMaterial = new Material(PatternShader.Shader) { name = "CMB pattern " + name };
         var settings = shown.Pattern;
         var info = BubblePatterns.Info(settings.Pattern);
@@ -226,18 +230,21 @@ internal sealed class StyledBubble : MonoBehaviour
     /// <summary>Puts a material on the Sphere (only when it is not already there).</summary>
     void ShowMaterial(Material material)
     {
+        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.ShowMaterial", 2d, $"StyledBubble.ShowMaterial(material={material})");
         if (_sphere != null && _sphere.sharedMaterial != material) _sphere.sharedMaterial = material;
     }
     BubbleTarget Target(out string playerName)
     {
+        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Target", 2d, $"StyledBubble.Target: wearer={(_wearer != null ? _wearer.name : "none")}");
         var player = _wearer as Player;
         playerName = player != null ? player.GetPlayerName() : null;
-        return BubbleRules.Classify(player != null, player != null && player == Player.m_localPlayer, _wearer.IsTamed());
+        { var returnedAt241 = BubbleRules.Classify(player != null, player != null && player == Player.m_localPlayer, _wearer.IsTamed()); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Target:241", 2d, $"StyledBubble.Target: returns {returnedAt241} (line 241)"); return returnedAt241; }
     }
 
     void Write(int propertyId, Color gameValue, BubbleLook shown)
     {
-        if (!_material.HasProperty(propertyId)) return;
+        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Write", 2d, $"StyledBubble.Write(propertyId={propertyId}, gameValue={gameValue}, shown={shown})");
+        if (!_material.HasProperty(propertyId)) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Write:247", 2d, $"StyledBubble.Write: returns (line 247) - inputs (propertyId={propertyId}, gameValue={gameValue}, shown={shown})"); return; }
         var colour = _recolour ? _colour : gameValue;
         colour.a = shown.ScaleAlpha(gameValue.a);
         _material.SetColor(propertyId, colour);
@@ -250,7 +257,7 @@ internal sealed class StyledBubble : MonoBehaviour
     void Update()
     {
         var feature = BubblesFeature.Instance;
-        if (_material == null || _wearer == null || feature == null || !feature.Running) return;
+        if (_material == null || _wearer == null || feature == null || !feature.Running) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Update:260", 2d, $"StyledBubble.Update: returns (line 260) - when _material == null || _wearer == null || feature == null || !feature.Running: _material={(_material)}, _wearer={(_wearer)}, feature={(feature)}"); return; }
 
         var settings = feature.FadeSettings;
         var facts = BubbleSituation.FactsFor(_wearer, settings);
@@ -287,8 +294,9 @@ internal sealed class StyledBubble : MonoBehaviour
     /// </summary>
     void MeasureCamera(ref BubbleFadeFacts facts)
     {
+        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.MeasureCamera", 2d, $"StyledBubble.MeasureCamera(facts={facts})");
         var camera = Camera.main;
-        if (_sphere == null || camera == null) return;
+        if (_sphere == null || camera == null) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.MeasureCamera:299", 2d, $"StyledBubble.MeasureCamera: returns (line 299) - inputs (facts={facts})"); return; }
 
         var bounds = _sphere.bounds;
         facts.BubbleRadiusMetres = bounds.extents.x;

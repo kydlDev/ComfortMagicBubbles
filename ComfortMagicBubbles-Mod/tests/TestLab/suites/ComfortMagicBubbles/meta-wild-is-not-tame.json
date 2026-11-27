@@ -11,7 +11,11 @@
     { "do": "use", "block": "spawnCreature", "args": { "tag": "wild", "prefab": "Goblin" } },
     { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "wild", "effect": "GoblinShaman_shield" } },
     { "do": "use", "block": "expectCreatureLook", "args": { "tag": "wild", "effect": "GoblinShaman_shield", "look": "#FFFF00", "why": "(WRONG on purpose: that is the Staff of Protection Tamed animals colour)" } },
-    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
+    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

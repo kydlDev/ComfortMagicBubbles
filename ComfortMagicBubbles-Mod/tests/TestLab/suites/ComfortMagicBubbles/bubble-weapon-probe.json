@@ -4,7 +4,11 @@
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "ComfortMagicBubbles.bubble.weaponAttacks", "args": { "prefixes": "Bow,Staff,Crossbow" }, "contains": "Staff" }
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.weaponAttacks", "args": { "prefixes": "Bow,Staff,Crossbow" }, "contains": "Staff" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 30
 }

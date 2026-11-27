@@ -68,7 +68,11 @@
                   {
                       "do":  "use",
                       "block":  "shot"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "timeout":  90
 }

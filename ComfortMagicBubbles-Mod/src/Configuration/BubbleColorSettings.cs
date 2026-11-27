@@ -4,6 +4,7 @@ using System.IO;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Configuration;
 
@@ -24,6 +25,7 @@ internal sealed class BubbleColorSettings
 
     internal BubbleColorSettings(ConfigFile config)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BubbleColorSettings.BubbleColorSettings(config={config})");
         _config = config;
     }
 
@@ -63,7 +65,7 @@ internal sealed class BubbleColorSettings
             ModLog.Decision("bubble player row", "added", $"{kind}, player '{playerName}', seeded from the Other players row");
         }
 
-        return added && _players.ContainsKey(PlayerKey(kind, playerName));
+        { var returnedAt68 = added && _players.ContainsKey(PlayerKey(kind, playerName)); if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.EnsurePlayer:68", 2d, $"BubbleColorSettings.EnsurePlayer: returns {returnedAt68} (line 68)"); return returnedAt68; }
     }
 
     /// <summary>The colour rows of a kind for the hub: the fixed targets, then every known player. Expected outcome: label + entries per row.</summary>
@@ -80,6 +82,7 @@ internal sealed class BubbleColorSettings
 
     static IEnumerable<BubbleTarget> TargetsOf(BubbleKind kind)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.TargetsOf", 2d, $"BubbleColorSettings.TargetsOf(kind={kind})");
         // The Goblin Shaman shield is cast by a creature: one row, no Yourself / Other players / Tamed animals (user, 2026-11-16).
         if (BubbleRules.HasOneRow(kind))
         {
@@ -102,14 +105,16 @@ internal sealed class BubbleColorSettings
     /// <summary>A section name must not hold = \n \t " ' [ ]; those characters of a player name become '_'.</summary>
     static string SafeName(string name)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SafeName", 2d, $"BubbleColorSettings.SafeName(name={name})");
         var chars = name.ToCharArray();
         for (var i = 0; i < chars.Length; i++)
             if ("=\n\t\"'[]".IndexOf(chars[i]) >= 0) chars[i] = '_';
-        return new string(chars);
+        { var returnedAt112 = new string(chars); if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SafeName:112", 2d, $"BubbleColorSettings.SafeName: returns {returnedAt112} (line 112)"); return returnedAt112; }
     }
 
     void BindFixedRow(BubbleKind kind, BubbleTarget target)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.BindFixedRow", 2d, $"BubbleColorSettings.BindFixedRow(kind={kind}, target={target})");
         var what = $"{TargetLabel(target)} ({KindLabel(kind)} bubble)";
         var row = new BubbleRowEntries(_config, $"{KindLabel(kind)} - {TargetLabel(target)}", what, BubbleColorChoice.GameDefault);
         _rows[kind][target] = row;
@@ -119,6 +124,7 @@ internal sealed class BubbleColorSettings
 
     void BindPlayerRow(BubbleKind kind, string playerName, BubbleColorChoice seed)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.BindPlayerRow", 2d, $"BubbleColorSettings.BindPlayerRow(kind={kind}, playerName={playerName}, seed={seed})");
         var what = $"player {playerName} ({KindLabel(kind)} bubble)";
         var row = new BubbleRowEntries(_config, $"{KindLabel(kind)}{PlayerPrefix}{SafeName(playerName)}", what, seed);
         _players[PlayerKey(kind, playerName)] = row;
@@ -129,6 +135,7 @@ internal sealed class BubbleColorSettings
     /// <summary>Re-creates the rows of players saved in an earlier session: BepInEx keeps unbound sections out of reach, so the file's headers are read.</summary>
     void RestoreSavedPlayers()
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.RestoreSavedPlayers", 2d, $"BubbleColorSettings.RestoreSavedPlayers: reading the saved player sections of the config file, {Kinds.Length} bubble kind(s)");
         foreach (var section in SavedSections())
         {
             foreach (var kind in Kinds)
@@ -146,7 +153,7 @@ internal sealed class BubbleColorSettings
         var sections = new List<string>();
         try
         {
-            if (!File.Exists(_config.ConfigFilePath)) return sections;
+            if (!File.Exists(_config.ConfigFilePath)) { var returnedAt156 = sections; if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SavedSections:156", 2d, $"BubbleColorSettings.SavedSections: returns {returnedAt156} (line 156)"); return returnedAt156; }
             foreach (var line in File.ReadAllLines(_config.ConfigFilePath))
             {
                 var text = line.Trim();
@@ -165,7 +172,7 @@ internal sealed class BubbleColorSettings
                 "Player rows of earlier sessions are not restored now; check that the config file is not read-protected.");
         }
 
-        return sections;
+        { var returnedAt175 = sections; if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SavedSections:175", 2d, $"BubbleColorSettings.SavedSections: returns {returnedAt175} (line 175)"); return returnedAt175; }
     }
 
     /// <summary>Raised after a colour row changed AND the colour book took the new value (so a restyle sees the new colour).</summary>
@@ -173,8 +180,10 @@ internal sealed class BubbleColorSettings
 
     void Watch(BubbleRowEntries row, Action reread)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.Watch", 2d, $"BubbleColorSettings.Watch(row={row}, reread={reread})");
         void Handler(object sender, EventArgs e)
         {
+            if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.Handler", 2d, $"BubbleColorSettings.Handler(sender={sender}, e={e})");
             reread();
             Changed?.Invoke();
         }

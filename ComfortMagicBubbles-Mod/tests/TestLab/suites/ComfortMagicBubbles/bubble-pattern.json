@@ -59,7 +59,11 @@
     { "do": "wait", "seconds": 0.5 },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "notContains": "ComfortMagicBubbles/Pattern", "label": "the game's default at Reflection 100 %: the game's material is back" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.sphereOn", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "True", "label": "the sphere is back on after Invisible" },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "21", "why": "(game material again: opacity 40 % of the game's 52 %)", "settle": 0.4 } }
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "21", "why": "(game material again: opacity 40 % of the game's 52 %)", "settle": 0.4 } },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 120
 }

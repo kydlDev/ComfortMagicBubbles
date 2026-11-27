@@ -17,7 +17,11 @@
     { "do": "hook", "label": "Default color ON at 100 %: the game's own light is back", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "#FF4D5F/100" },
     { "do": "setConfig", "values": { "Goblin Shaman shield - Appearance/Opacity": 50 } },
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "GoblinShaman_shield" } },
-    { "do": "hook", "label": "a bubble that appears at 50 % starts with half of ITS game light (2 -> 1), in the game's colour", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "expect": "#4D83FF/100" }
+    { "do": "hook", "label": "a bubble that appears at 50 % starts with half of ITS game light (2 -> 1), in the game's colour", "name": "ComfortMagicBubbles.bubble.light", "args": { "who": "me", "effect": "GoblinShaman_shield" }, "expect": "#4D83FF/100" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

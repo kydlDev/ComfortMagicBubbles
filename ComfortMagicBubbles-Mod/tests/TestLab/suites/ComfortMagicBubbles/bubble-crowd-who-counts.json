@@ -16,7 +16,11 @@
     { "do": "hook", "label": "the other player's bubble dims too", "name": "ComfortMagicBubbles.bubble.replicaLook", "args": {}, "contains": "/16" },
     { "do": "hook", "label": "her simulated bubble is removed", "name": "ComfortMagicBubbles.bubble.clearReplica", "args": {}, "expect": "removed" },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(her bubble is gone: 2 left, back to normal)" } },
-    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
+    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 120
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
@@ -36,6 +37,7 @@ internal sealed class BubbleColorBook
     /// </summary>
     internal bool EnsurePlayer(string name)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleColorBook.EnsurePlayer", 2d, $"BubbleColorBook.EnsurePlayer(name={name})");
         var isNew = !string.IsNullOrWhiteSpace(name) && !_players.ContainsKey(name);
         if (isNew)
         {
@@ -43,12 +45,13 @@ internal sealed class BubbleColorBook
             _playerOrder.Add(name);
         }
 
-        return isNew && _players.ContainsKey(name);
+        { var returnedAt48 = isNew && _players.ContainsKey(name); if (RuleLog.IsOn()) RuleLog.Every("BubbleColorBook.EnsurePlayer:48", 2d, $"BubbleColorBook.EnsurePlayer: returns {returnedAt48} (line 48)"); return returnedAt48; }
     }
 
     /// <summary>Sets a player's row (adds it when unknown). Expected outcome: true when the row now holds the given choice.</summary>
     internal bool SetPlayer(string name, BubbleColorChoice choice)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleColorBook.SetPlayer", 2d, $"BubbleColorBook.SetPlayer(name={name}, choice={choice})");
         var named = !string.IsNullOrWhiteSpace(name);
         if (named)
         {
@@ -56,7 +59,7 @@ internal sealed class BubbleColorBook
             _players[name] = choice;
         }
 
-        return named && _players[name].Color.Equals(choice.Color) && _players[name].UseGameColor == choice.UseGameColor;
+        { var returnedAt62 = named && _players[name].Color.Equals(choice.Color) && _players[name].UseGameColor == choice.UseGameColor; if (RuleLog.IsOn()) RuleLog.Every("BubbleColorBook.SetPlayer:62", 2d, $"BubbleColorBook.SetPlayer: returns {returnedAt62} (line 62)"); return returnedAt62; }
     }
 
     /// <summary>The row of a known player; for an unknown or blank name the "Other players" default.</summary>

@@ -11,7 +11,11 @@
     { "do": "wait", "seconds": 1 },
     { "do": "check", "check": "hook", "label": "Reflection 0 %: not whiter than the game's look (no milky bubble)", "name": "ComfortMagicBubbles.bubble.whiteness", "args": { "who": "me", "effect": "Staff_shield", "mark": "vs" }, "max": 0.03 },
     { "do": "check", "check": "hook", "label": "Reflection 0 %: not darker than the game's look (no dark red glass)", "name": "ComfortMagicBubbles.bubble.dimming", "args": { "who": "me", "effect": "Staff_shield" }, "max": 0.05 },
-    { "do": "use", "block": "shot" }
+    { "do": "use", "block": "shot" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

@@ -34,7 +34,11 @@
                                    "hex":  "#FF0000"
                                },
                       "do":  "use"
-                  }
-              ],
+                  },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
     "timeout":  60
 }

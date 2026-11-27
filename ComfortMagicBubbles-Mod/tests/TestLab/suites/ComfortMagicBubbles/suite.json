@@ -1,14 +1,18 @@
-﻿{
+{
     "name":  "ComfortMagicBubbles",
     "description":  "ComfortMagicBubbles: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers (MIGRATION_DECISIONS C14-C21)",
     "requireMods":  [
                         {
                             "guid":  "com.kydldev.ComfortMagicBubbles",
-                            "minVersion":  "1.0.1"
+                            "minVersion":  "1.0.2"
                         },
                         {
                             "guid":  "com.kydldev.KydlCore",
-                            "minVersion":  "1.1.1"
+                            "minVersion":  "1.2.0"
+                        },
+                        {
+                            "guid":  "com.kydldev.SteveTheTroll",
+                            "minVersion":  "2.0.0"
                         }
                     ],
     "configOverrides":  [

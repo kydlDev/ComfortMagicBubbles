@@ -1,3 +1,4 @@
+using ComfortMagicBubbles.Core;
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>One auto-fade rule as the player set it: switched on or off, and how far it dims ("fade to" in percent of the configured look).</summary>
@@ -14,6 +15,7 @@ internal readonly struct BubbleFadeRule
     /// <summary>A percentage outside 0..100 is clamped.</summary>
     internal BubbleFadeRule(bool on, int fadeToPercent)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRule.BubbleFadeRule", 2d, $"BubbleFadeRule.BubbleFadeRule(on={on}, fadeToPercent={fadeToPercent})");
         On = on;
         // Stryker disable once Equality : equivalent - at the limit itself both comparisons give the same value
         FadeToPercent = fadeToPercent < MinPercent ? MinPercent : fadeToPercent > MaxPercent ? MaxPercent : fadeToPercent;

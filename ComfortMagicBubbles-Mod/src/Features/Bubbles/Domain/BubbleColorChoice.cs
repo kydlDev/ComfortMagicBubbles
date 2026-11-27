@@ -1,3 +1,4 @@
+using ComfortMagicBubbles.Core;
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>
@@ -11,6 +12,7 @@ internal readonly struct BubbleColorChoice
 
     internal BubbleColorChoice(bool useGameColor, BubbleRgb color)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleColorChoice.BubbleColorChoice", 2d, $"BubbleColorChoice.BubbleColorChoice(useGameColor={useGameColor}, color={color})");
         UseGameColor = useGameColor;
         Color = color;
     }

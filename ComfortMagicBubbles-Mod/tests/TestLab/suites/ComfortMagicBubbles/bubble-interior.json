@@ -16,7 +16,11 @@
     { "do": "setConfig", "values": { "Auto-fade/Interior - Enabled": true, "Auto-fade/Interior - Fade to": 30 } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(rule on again at 30 %)", "settle": 0.6 } },
     { "do": "hook", "label": "the player is back on the ground", "name": "ComfortMagicBubbles.bubble.indoors", "args": { "inside": false }, "expect": "outdoors" },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(outdoors again)", "settle": 0.6 } }
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(outdoors again)", "settle": 0.6 } },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

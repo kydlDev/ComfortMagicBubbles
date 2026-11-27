@@ -7,6 +7,7 @@ using ComfortMagicBubbles.Integrations.Valheim;
 using ComfortMagicBubbles.Presentation.Hub.Registration;
 using ComfortMagicBubbles.Presentation.Hub.ViewModels;
 using ComfortMagicBubbles.Ui;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 
@@ -35,6 +36,7 @@ internal sealed class BubblesFeature : IFeature
 
     internal BubblesFeature(ConfigFile config)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BubblesFeature.BubblesFeature(config={config})");
         _config = config;
         _colors = new BubbleColorSettings(config);
         Instance = this;
@@ -86,7 +88,7 @@ internal sealed class BubblesFeature : IFeature
     /// <summary>Appearance settings are read live from their entries, so a restyle right at the change sees the new value. Colour rows restyle through <see cref="Restyle"/> once the book is updated.</summary>
     void OnSettingChanged(object sender, SettingChangedEventArgs e)
     {
-        if (!BubbleSections.IsAppearance(e.ChangedSetting.Definition.Section)) return;
+        if (!BubbleSections.IsAppearance(e.ChangedSetting.Definition.Section)) { if (RuleLog.IsOn()) ModLog.Verbose($"BubblesFeature.OnSettingChanged: returns (line 91) - inputs (sender={sender}, e={e})"); return; }
         ModLog.Verbose($"BubblesFeature: appearance setting [{e.ChangedSetting.Definition.Section}] {e.ChangedSetting.Definition.Key} changed - restyling the bubbles on screen");
         Restyle();
     }

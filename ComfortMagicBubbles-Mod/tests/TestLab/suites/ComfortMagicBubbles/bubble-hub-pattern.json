@@ -13,7 +13,11 @@
     { "do": "wait", "seconds": 1 },
     { "do": "use", "block": "shot" },
     { "do": "use", "block": "closeHub" },
-    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Pattern": "GameDefault" } }
+    { "do": "setConfig", "values": { "Staff of Protection - Appearance/Pattern": "GameDefault" } },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

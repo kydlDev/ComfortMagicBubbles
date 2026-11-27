@@ -1,5 +1,7 @@
 using HarmonyLib;
 using UnityEngine;
+using ComfortMagicBubbles.Core;
+using KydlCore.Common;
 
 namespace ComfortMagicBubbles.Integrations.Harmony;
 
@@ -11,6 +13,7 @@ internal static class TestAttackHold
 
     internal static void Set(bool on)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TestAttackHold.Set(on={on})");
         if (_patch == null)
         {
             _patch = new HarmonyLib.Harmony("com.kydldev.ComfortMagicBubbles.testhold");
@@ -22,6 +25,7 @@ internal static class TestAttackHold
 
     static void ForceHoldPrefix(Player __instance, ref bool attackHold)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"TestAttackHold.ForceHoldPrefix(__instance={__instance}, attackHold={attackHold})");
         if (_force && __instance == Player.m_localPlayer) attackHold = true;
     }
 }

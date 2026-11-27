@@ -3,6 +3,8 @@ using ComfortMagicBubbles.Configuration;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 using ComfortMagicBubbles.Ui;
+using ComfortMagicBubbles.Core;
+using KydlCore.Common;
 
 namespace ComfortMagicBubbles.Presentation.Hub.ViewModels;
 
@@ -16,6 +18,7 @@ internal static class ColourPageModel
     /// <summary>The colour rows of one bubble kind (yourself, other players, tames, every known player). Expected outcome: the page, with no rows while none are bound.</summary>
     internal static BubbleKindPage Build(BubblesFeature feature, BubbleKind kind)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"ColourPageModel.Build(feature={feature}, kind={kind})");
         var rows = new List<BubbleRowPage>();
         foreach (var pair in feature.Colors.RowsOf(kind))
         {
@@ -23,6 +26,6 @@ internal static class ColourPageModel
             rows.Add(new BubbleRowPage(pair.Key, entries.UseGame.Value, entries.Hex, on => entries.UseGame.Value = on, hex => entries.SetHex(hex)));
         }
 
-        return new BubbleKindPage(BubbleLabels.Kind(kind), rows);
+        { var returnedAt29 = new BubbleKindPage(BubbleLabels.Kind(kind), rows); if (RuleLog.IsOn()) ModLog.Verbose($"ColourPageModel.Build: returns {returnedAt29} (line 29)"); return returnedAt29; }
     }
 }

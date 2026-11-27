@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "hub-page",
   "description": "KydlCore acceptance (spec 4): the mod is in the F6 hub with its tabs, the page renders through the shared UI, the hub opens and closes cleanly",
   "timeout": 60,
@@ -51,7 +51,11 @@
     },
     { "do": "use", "block": "openStaffTab", "args": { "staff": "Staff of Protection" } },
     { "do": "check", "check": "uiVisible", "text": "Staff of Protection - Appearance", "label": "the staff's own tab is drawn (the Bubbles tab is gone)" },
-    { "do": "use", "block": "closeHub" }
+    { "do": "use", "block": "closeHub" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "asserts": [
     {

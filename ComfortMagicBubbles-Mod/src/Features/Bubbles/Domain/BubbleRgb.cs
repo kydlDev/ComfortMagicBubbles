@@ -1,5 +1,6 @@
 using System;
 using System.Globalization;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
@@ -16,6 +17,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
 
     internal BubbleRgb(int r, int g, int b)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleRgb.BubbleRgb", 2d, $"BubbleRgb.BubbleRgb(r={r}, g={g}, b={b})");
         R = Clamp(r);
         G = Clamp(g);
         B = Clamp(b);
@@ -24,6 +26,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
     /// <summary>Parses "#RRGGBB" or "RRGGBB". Expected outcome: true and <paramref name="color"/> set; false (white) for anything else.</summary>
     internal static bool TryParseHex(string text, out BubbleRgb color)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleRgb.TryParseHex", 2d, $"BubbleRgb.TryParseHex(text={text})");
         color = White;
         var digits = text?.Trim().TrimStart('#');
         var value = 0;
@@ -35,7 +38,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             color = new BubbleRgb((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
         }
 
-        return parsed;
+        { var returnedAt41 = parsed; if (RuleLog.IsOn()) RuleLog.Every("BubbleRgb.TryParseHex:41", 2d, $"BubbleRgb.TryParseHex: returns {returnedAt41} (line 41)"); return returnedAt41; }
     }
 
     /// <summary>The colour as "#RRGGBB" (upper case).</summary>

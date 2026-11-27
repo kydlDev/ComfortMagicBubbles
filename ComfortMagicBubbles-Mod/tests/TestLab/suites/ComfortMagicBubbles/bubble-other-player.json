@@ -22,7 +22,11 @@
     { "do": "use", "block": "shot" },
     { "do": "hook", "label": "her simulated bubble is removed (it must not stay on screen for the next tests)", "name": "ComfortMagicBubbles.bubble.clearReplica", "args": {}, "expect": "removed" },
     { "do": "wait", "seconds": 2 },
-    { "do": "check", "check": "hook", "name": "ComfortMagicBubbles.bubble.orphanZdos", "expect": 0, "label": "no bubble network object is left without an instance (orphans blocked the game's respawn, 2026-11-14)" }
+    { "do": "check", "check": "hook", "name": "ComfortMagicBubbles.bubble.orphanZdos", "expect": 0, "label": "no bubble network object is left without an instance (orphans blocked the game's respawn, 2026-11-14)" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 120
 }

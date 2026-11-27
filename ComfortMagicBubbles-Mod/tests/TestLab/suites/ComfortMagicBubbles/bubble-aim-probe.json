@@ -36,7 +36,11 @@
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.attackState", "label": "Lightning, held 0.6 s" },
     { "do": "wait", "seconds": 1.0 },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.attackState", "label": "Lightning, held 1.6 s" },
-    { "do": "hook", "name": "ComfortMagicBubbles.bubble.holdAttack", "args": { "on": false }, "expect": "hold off" }
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.holdAttack", "args": { "on": false }, "expect": "hold off" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }
