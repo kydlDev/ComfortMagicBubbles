@@ -90,6 +90,8 @@ namespace ComfortMagicBubbles.Ui
                 frame.RegisterCallback<WheelEvent>(OnWheel);
                 frame.RegisterCallback<GeometryChangedEvent>(e => OnResized(frame));
                 frame.RegisterCallback<DetachFromPanelEvent>(e => Teardown());
+            // The model may change on its own (the bubble preview follows the settings): a cheap redraw four times a second while the viewport is shown. The scheduler stops when the frame leaves the panel.
+            frame.schedule.Execute(() => { if (_image.image != null && !_dragging) Draw(null); }).Every(250);
 
                 bool shown = _scene.Show(_modelId);
                 _orbit.Reset();

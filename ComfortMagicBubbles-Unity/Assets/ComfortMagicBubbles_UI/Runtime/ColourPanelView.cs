@@ -15,6 +15,10 @@ namespace ComfortMagicBubbles.Ui
         {
             var panel = new VisualElement();
             panel.style.flexShrink = 0;
+            // T-012 (user 2026-11-27): the bubble's design in 3D, so people see what to expect; it follows the pattern, reflection, opacity and distortion settings.
+            if (kind.MakeScene != null)
+                panel.Add(ModelViewportView.Build("Bubble design - " + kind.Title, kind.ModelId, kind.MakeScene, kind.Viewer ?? new ViewerSettings(),
+                    "Drag to turn the bubble, mouse wheel to zoom. Shows the design only (any colour); it follows the settings above.", "Reset view", "The preview is not available here."));
             panel.Add(UiControls.Heading("Colour - " + kind.Title));
             panel.Add(UiControls.Note("An extra on top of the appearance. 'Default color' ON keeps the game's own colour for that target. 'Pick colour', then Apply: the colour is saved and 'Default color' is turned off, so it is used. The small square shows the saved colour (faded while 'Default color' is on)."));
             foreach (var row in kind.Rows) panel.Add(Row(row));

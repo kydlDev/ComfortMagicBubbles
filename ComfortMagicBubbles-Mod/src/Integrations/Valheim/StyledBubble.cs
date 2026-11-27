@@ -17,7 +17,7 @@ namespace ComfortMagicBubbles.Integrations.Valheim;
 /// </summary>
 internal sealed class StyledBubble : MonoBehaviour
 {
-    const string SphereName = "Sphere";
+    internal const string SphereName = "Sphere";
     const string StatusKey = "bubble-auto-fade";
     const double StatusSeconds = 5d;
     static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -46,6 +46,7 @@ internal sealed class StyledBubble : MonoBehaviour
 
     BubbleKind _kind;
     Character _wearer;
+    bool _preview;
     Material _material;
     Material _patternMaterial;
     bool _patternShown;
@@ -64,6 +65,9 @@ internal sealed class StyledBubble : MonoBehaviour
     BubbleFade _fadeTarget = BubbleFade.None;
     BubbleFadeCauses _causes = BubbleFadeCauses.None;
     MeshRenderer _sphere;
+
+    /// <summary>True for the hub's 3D preview bubble (no wearer, not a world object).</summary>
+    internal bool IsPreview => _preview;
 
     /// <summary>The bubble kind (set by <see cref="Initialise"/>).</summary>
     internal BubbleKind Kind => _kind;
@@ -96,10 +100,21 @@ internal sealed class StyledBubble : MonoBehaviour
         { var returnedAt96 = meshRenderer != null && _material != null; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Initialise:96", 2d, $"StyledBubble.Initialise: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
+    /// <summary>
+    /// Ties a bubble that is only a PICTURE (the 3D preview of the hub, T-012) to its kind: no wearer, no auto-fade, no colour row - the design the
+    /// settings give (pattern, reflection, opacity, distortion-free). Expected outcome: true when the bubble has a usable sphere material.
+    /// </summary>
+    internal bool InitialisePreview(BubbleKind kind)
+    {
+        if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.InitialisePreview(kind={kind})");
+        _preview = true;
+        { var returnedAt85 = Initialise(kind, null); if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.InitialisePreview: returns {returnedAt85} (line 85)"); return returnedAt85; }
+    }
+
     /// <summary>Applies the current settings to this bubble. Expected outcome: true when the material holds the configured opacity afterwards.</summary>
     internal bool Apply()
     {
-        var ready = _material != null && _wearer != null;
+        var ready = _material != null && (_wearer != null || _preview);
         if (!ready)
         {
             ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) not restyled - material {(_material != null ? "ok" : "gone")}, wearer {(_wearer != null ? "ok" : "gone")}");
@@ -140,7 +155,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         var feature = BubblesFeature.Instance;
         var running = feature != null && feature.Running;
-        var choice = running ? feature.Choose(_kind, Target(out var playerName), playerName) : BubbleColorChoice.GameDefault;
+        var choice = running && !_preview ? feature.Choose(_kind, Target(out var playerName), playerName) : BubbleColorChoice.GameDefault;
         _look = running ? feature.LookOf(_kind) : BubbleLook.Game;
         _recolour = running && !choice.UseGameColor;
         _colour = _recolour ? new Color(choice.Color.R / 255f, choice.Color.G / 255f, choice.Color.B / 255f) : Color.white;
