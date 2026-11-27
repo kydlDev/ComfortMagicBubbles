@@ -1,6 +1,7 @@
 using KydlCore.Common;
 using UnityEngine;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Integrations.Valheim;
 
@@ -42,6 +43,7 @@ internal sealed class BubbleSmoke
     /// </summary>
     internal int Apply(bool recolour, Color colour, BubbleLook look)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleSmoke.Apply", 2d, $"BubbleSmoke.Apply(recolour={recolour}, colour={colour}, look={look})");
         var written = 0;
         for (var i = 0; i < _systems.Length; i++)
         {
@@ -53,7 +55,7 @@ internal sealed class BubbleSmoke
             }
         }
 
-        return written;
+        { var returnedAt58 = written; if (RuleLog.IsOn()) ModLog.Every("BubbleSmoke.Apply:58", 2d, $"BubbleSmoke.Apply: returns {returnedAt58} (line 58)"); return returnedAt58; }
     }
 
     /// <summary>
@@ -62,9 +64,10 @@ internal sealed class BubbleSmoke
     /// </summary>
     static ParticleSystem.MinMaxGradient Tinted(ParticleSystem.MinMaxGradient game, bool recolour, Color colour, BubbleLook look)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleSmoke.Tinted", 2d, $"BubbleSmoke.Tinted(game={game}, recolour={recolour}, colour={colour}, look={look})");
         var gameColour = game.Evaluate(MiddleOfRange);
         var tinted = recolour ? colour : gameColour;
         tinted.a = look.ScaleAlpha(gameColour.a);
-        return !recolour && look.IsGameOpacity ? game : new ParticleSystem.MinMaxGradient(tinted);
+        { var returnedAt71 = !recolour && look.IsGameOpacity ? game : new ParticleSystem.MinMaxGradient(tinted); if (RuleLog.IsOn()) ModLog.Every("BubbleSmoke.Tinted:71", 2d, $"BubbleSmoke.Tinted: returns {returnedAt71} (line 71)"); return returnedAt71; }
     }
 }

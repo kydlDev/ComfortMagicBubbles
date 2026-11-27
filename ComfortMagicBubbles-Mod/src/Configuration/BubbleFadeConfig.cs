@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Configuration;
 
@@ -47,6 +48,7 @@ internal sealed class BubbleFadeConfig
     /// </summary>
     internal bool Bind(ConfigFile config)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Bind", 2d, $"BubbleFadeConfig.Bind(config={config})");
         if (_enable == null)
         {
             var fadeTo = new AcceptableValueRange<int>(BubbleFadeRule.MinPercent, BubbleFadeRule.MaxPercent);
@@ -110,13 +112,14 @@ internal sealed class BubbleFadeConfig
         }
 
         Rebuild(null, EventArgs.Empty);
-        return _enable != null && _nightFadeTo != null && Current.Enabled == _enable.Value;
+        { var returnedAt115 = _enable != null && _nightFadeTo != null && Current.Enabled == _enable.Value; if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Bind:115", 2d, $"BubbleFadeConfig.Bind: returns {returnedAt115} (line 115)"); return returnedAt115; }
     }
 
     ConfigEntry<T> Watch<T>(ConfigEntry<T> entry)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Watch", 2d, $"BubbleFadeConfig.Watch(entry={entry})");
         entry.SettingChanged += Rebuild;
-        return entry;
+        { var returnedAt122 = entry; if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Watch:122", 2d, $"BubbleFadeConfig.Watch: returns {returnedAt122} (line 122)"); return returnedAt122; }
     }
 
     void Rebuild(object sender, EventArgs e)

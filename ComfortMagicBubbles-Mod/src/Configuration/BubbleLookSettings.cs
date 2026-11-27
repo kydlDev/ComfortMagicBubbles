@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Core;
+using KydlCore.Common;
 
 namespace ComfortMagicBubbles.Configuration;
 
@@ -24,6 +26,7 @@ internal sealed class BubbleLookSettings
     /// </summary>
     internal bool BindKind(ConfigFile config, BubbleKind kind)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"BubbleLookSettings.BindKind(config={config}, kind={kind})");
         {
             var section = BubbleSections.AppearanceOf(kind);
             var what = $"the {BubbleLabels.Kind(kind)} bubble";
@@ -47,7 +50,7 @@ internal sealed class BubbleLookSettings
                 new AcceptableValueRange<int>(BubblePatternSettings.MinDensity, BubblePatternSettings.MaxDensity)));
         }
 
-        return _opacity.ContainsKey(kind) && _reflection.ContainsKey(kind) && _pattern.ContainsKey(kind);
+        { var returnedAt53 = _opacity.ContainsKey(kind) && _reflection.ContainsKey(kind) && _pattern.ContainsKey(kind); if (RuleLog.IsOn()) ModLog.Verbose($"BubbleLookSettings.BindKind: returns {returnedAt53} (line 53)"); return returnedAt53; }
     }
 
     /// <summary>The opacity entry of a kind (the hub writes it). Null for an unbound kind.</summary>

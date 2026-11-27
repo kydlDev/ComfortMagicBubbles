@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
@@ -37,6 +38,7 @@ internal readonly struct BubblePatternInfo
 
     internal BubblePatternInfo(string label, int shaderId, float density, BubbleRgb colour)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatternInfo.BubblePatternInfo(label={label}, shaderId={shaderId}, density={density}, colour={colour})");
         Label = label;
         ShaderId = shaderId;
         Density = density;
@@ -71,17 +73,19 @@ internal static class BubblePatterns
     /// <summary>The pattern names in the order the hub lists them.</summary>
     internal static IList<string> Labels()
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.Labels: {Enum.GetValues(typeof(BubblePattern)).Length} pattern(s)");
         var labels = new List<string>();
         foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern))) labels.Add(Info(pattern).Label);
-        return labels;
+        { var returnedAt79 = labels; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.Labels: returns {returnedAt79} (line 79)"); return returnedAt79; }
     }
 
     /// <summary>The pattern with this name (the game's default for an unknown name). Expected outcome: the pattern whose label it is.</summary>
     internal static BubblePattern FromLabel(string label)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel(label={label})");
         foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern)))
-            if (Info(pattern).Label == label) return pattern;
-        return BubblePattern.GameDefault;
+            if (Info(pattern).Label == label) { var returnedAt87 = pattern; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel: returns {returnedAt87} (line 87)"); return returnedAt87; }
+        { var returnedAt88 = BubblePattern.GameDefault; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel: returns {returnedAt88} (line 88)"); return returnedAt88; }
     }
 }
 
@@ -97,6 +101,7 @@ internal readonly struct BubblePatternSettings
 
     internal BubblePatternSettings(BubblePattern pattern, int strengthPercent, int speedPercent, int densityPercent)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatternSettings.BubblePatternSettings(pattern={pattern}, strengthPercent={strengthPercent}, speedPercent={speedPercent}, densityPercent={densityPercent})");
         Pattern = pattern;
         StrengthPercent = Math.Max(MinStrength, Math.Min(MaxStrength, strengthPercent));
         SpeedPercent = Math.Max(MinSpeed, Math.Min(MaxSpeed, speedPercent));

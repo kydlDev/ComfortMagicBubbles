@@ -27,7 +27,11 @@
     { "do": "use", "block": "expectCreatureLook", "args": { "tag": "pet", "effect": "Staff_FrostOrbs", "look": "#FF80E6/40", "why": "(a tame's Frost Orbs: Hex colour, Frost Orbs opacity 40)" } },
     { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "pet", "effect": "GoblinShaman_shield" } },
     { "do": "use", "block": "expectCreatureLook", "args": { "tag": "pet", "effect": "GoblinShaman_shield", "look": "#66FFCC", "why": "(a tame's Goblin shield: Cage colour)" } },
-    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
+    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 150
 }

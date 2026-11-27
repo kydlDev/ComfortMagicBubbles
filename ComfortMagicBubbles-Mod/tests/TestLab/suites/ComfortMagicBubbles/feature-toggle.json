@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "feature-toggle",
   "description": "EnableAll off stops every feature and removes its hub panels (no stale UI registration); on starts them again (PROJECT_RULES 11, spec 4)",
   "timeout": 60,
@@ -71,6 +71,10 @@
       "name": "ComfortMagicBubbles.colourPanels",
       "expect": true,
       "label": "Colour panels back"
+    },
+    {
+      "do": "console",
+      "command": "killall"
     }
   ],
   "asserts": [

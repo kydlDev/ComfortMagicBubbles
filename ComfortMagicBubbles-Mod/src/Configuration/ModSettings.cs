@@ -1,5 +1,6 @@
 using BepInEx.Configuration;
 using KydlCore.Common;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Configuration;
 
@@ -32,6 +33,7 @@ internal static class ModSettings
 /// given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
 internal static bool Old(ConfigFile c, params string[] sectionAndKey)
 {
+    if (RuleLog.IsOn()) ModLog.Every("ModSettings.Old", 2d, $"ModSettings.Old(c={c})");
     // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
     System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
     var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
@@ -41,11 +43,11 @@ internal static bool Old(ConfigFile c, params string[] sectionAndKey)
         bool b;
         if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
         {
-            return b;
+            { var returnedAt46 = b; if (RuleLog.IsOn()) ModLog.Every("ModSettings.Old:46", 2d, $"ModSettings.Old: returns {returnedAt46} (line 46)"); return returnedAt46; }
         }
     }
 
-    return true;
+    { if (RuleLog.IsOn()) ModLog.Every("ModSettings.Old:50", 2d, $"ModSettings.Old: returns true (line 50) - inputs (c={c})"); return true; }
 }
 
     /// <summary>
@@ -57,7 +59,7 @@ internal static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
         System.Reflection.PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
         var dict = orphans != null ? orphans.GetValue(c, null) as System.Collections.IDictionary : null;
-        if (dict == null) return 0;
+        if (dict == null) { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.MoveOldSections: returns 0 (line 62) - inputs (c={c})"); return 0; }
         var old = new System.Collections.Generic.List<ConfigDefinition>();
         foreach (ConfigDefinition def in dict.Keys) old.Add(def);
         int moved = 0;
@@ -87,10 +89,11 @@ internal static bool Old(ConfigFile c, params string[] sectionAndKey)
     /// </summary>
     internal static int Tidy(ConfigFile c)
     {
-        if (_tidied) return 0;
+        if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Tidy(c={c})");
+        if (_tidied) { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Tidy: returns 0 (line 93) - inputs (c={c})"); return 0; }
         _tidied = true;
         ConfigTools.ApplyCommaFix(c, _savedLines ?? new string[0]);    // "3,5" typed by hand means 3.5, not 35
-        return ConfigTools.DropRemoved(c);
+        { var returnedAt96 = ConfigTools.DropRemoved(c); if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Tidy: returns {returnedAt96} (line 96)"); return returnedAt96; }
     }
 
     /// Expected outcome: every player entry is bound (returns that check).

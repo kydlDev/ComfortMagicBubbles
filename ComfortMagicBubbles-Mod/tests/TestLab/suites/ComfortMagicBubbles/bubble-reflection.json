@@ -16,7 +16,11 @@
     { "do": "use", "block": "shot" },
     { "do": "setConfig", "values": { "Staff of Protection - Appearance/Reflection": true } },
     { "do": "hook", "label": "ON again: the game's material is back", "name": "ComfortMagicBubbles.bubble.material", "args": { "who": "me", "effect": "Staff_shield" }, "contains": "shader Custom/Distortion" },
-    { "do": "hook", "label": "ON again: the game's shine", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.80" }
+    { "do": "hook", "label": "ON again: the game's shine", "name": "ComfortMagicBubbles.bubble.reflection", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "1.00/0.80" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

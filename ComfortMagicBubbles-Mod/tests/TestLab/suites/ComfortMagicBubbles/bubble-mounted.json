@@ -22,7 +22,11 @@
     { "do": "hook", "name": "stt.rideAlt", "args": { "troll": "troll" } },
     { "do": "wait", "seconds": 2 },
     { "do": "hook", "name": "stt.rideRidden", "args": { "troll": "troll" }, "expect": false, "label": "the player dismounted", "stop": true },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(dismounted: the bubble is back)", "settle": 1.0 } }
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(dismounted: the bubble is back)", "settle": 1.0 } },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 120
 }

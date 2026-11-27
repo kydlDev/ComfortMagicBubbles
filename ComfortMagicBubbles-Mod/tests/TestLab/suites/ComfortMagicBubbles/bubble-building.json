@@ -16,7 +16,11 @@
     { "do": "setConfig", "values": { "Auto-fade/Building - Enabled": true } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(rule on again)", "settle": 0.8 } },
     { "do": "hook", "label": "put the hammer away", "name": "ComfortMagicBubbles.bubble.building", "args": { "hammerOut": false }, "expect": "hammer away" },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(hammer away: the bubble is back)", "settle": 1.0 } }
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(hammer away: the bubble is back)", "settle": 1.0 } },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

@@ -1,6 +1,7 @@
 // kydl:read-only-observer - only reads creatures (name, tamed, position) to style a bubble; never moves, commands or spawns one
 using KydlCore.Common;
 using UnityEngine;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Integrations.Valheim;
 
@@ -35,6 +36,7 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
 
     static Character NearestCharacter(Vector3 position, out float distance)
     {
+        if (RuleLog.IsOn()) ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter", 2d, $"ReplicatedBubbleWatcher.NearestCharacter(position={position})");
         Character best = null;
         distance = float.MaxValue;
         foreach (var character in Character.GetAllCharacters())
@@ -44,6 +46,6 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
             distance = d;
             best = character;
         }
-        return best;
+        { var returnedAt49 = best; if (RuleLog.IsOn()) ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:49", 2d, $"ReplicatedBubbleWatcher.NearestCharacter: returns {returnedAt49} (line 49)"); return returnedAt49; }
     }
 }

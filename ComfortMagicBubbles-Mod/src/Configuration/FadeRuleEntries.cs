@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
+using ComfortMagicBubbles.Core;
+using KydlCore.Common;
 
 namespace ComfortMagicBubbles.Configuration;
 
@@ -16,6 +18,7 @@ internal sealed class FadeNumberEntry
 
     internal FadeNumberEntry(string label, float min, float max, bool wholeNumbers, Func<float> get, Action<float> set)
     {
+        if (RuleLog.IsOn()) ModLog.Verbose($"FadeNumberEntry.FadeNumberEntry(label={label}, min={min}, max={max}, wholeNumbers={wholeNumbers}, get={get}, set={set})");
         Label = label;
         Min = min;
         Max = max;
@@ -42,6 +45,7 @@ internal sealed class FadeRuleEntries
 
     internal FadeRuleEntries(string title, string note, ConfigEntry<bool> on, ConfigEntry<int> fadeTo, params FadeNumberEntry[] numbers)
     {
+        if (RuleLog.IsOn()) ModLog.Every("FadeRuleEntries.FadeRuleEntries", 2d, $"FadeRuleEntries.FadeRuleEntries(title={title}, note={note}, on={on}, fadeTo={fadeTo})");
         Title = title;
         Note = note;
         On = on;

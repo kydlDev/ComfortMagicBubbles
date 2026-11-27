@@ -2,6 +2,7 @@ using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Integrations.Valheim;
 
@@ -46,8 +47,9 @@ internal sealed class BubbleLights
     /// </summary>
     internal static float BaseIntensity(Light light)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleLights.BaseIntensity", 2d, $"BubbleLights.BaseIntensity(light={light})");
         var flicker = light != null ? light.GetComponent<LightFlicker>() : null;
-        return flicker != null ? FlickerBase(flicker) : light != null ? light.intensity : 0f;
+        { var returnedAt52 = flicker != null ? FlickerBase(flicker) : light != null ? light.intensity : 0f; if (RuleLog.IsOn()) ModLog.Every("BubbleLights.BaseIntensity:52", 2d, $"BubbleLights.BaseIntensity: returns {returnedAt52} (line 52)"); return returnedAt52; }
     }
 
     /// <summary>
@@ -56,6 +58,7 @@ internal sealed class BubbleLights
     /// </summary>
     internal int Apply(bool recolour, Color colour, BubbleLook look)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleLights.Apply", 2d, $"BubbleLights.Apply(recolour={recolour}, colour={colour}, look={look})");
         var written = 0;
         for (var i = 0; i < _lights.Length; i++)
         {
@@ -67,11 +70,12 @@ internal sealed class BubbleLights
             }
         }
 
-        return written;
+        { var returnedAt73 = written; if (RuleLog.IsOn()) ModLog.Every("BubbleLights.Apply:73", 2d, $"BubbleLights.Apply: returns {returnedAt73} (line 73)"); return returnedAt73; }
     }
 
     void SetBrightness(int index, float brightness)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleLights.SetBrightness", 2d, $"BubbleLights.SetBrightness(index={index}, brightness={brightness})");
         if (_flickers[index] != null)
         {
             FlickerBase(_flickers[index]) = brightness;

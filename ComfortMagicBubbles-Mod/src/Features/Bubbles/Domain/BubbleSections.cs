@@ -1,4 +1,5 @@
 using System;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
@@ -16,22 +17,24 @@ internal static class BubbleSections
     /// <summary>The name of a bubble kind.</summary>
     internal static string Kind(BubbleKind kind)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Kind", 2d, $"BubbleSections.Kind(kind={kind})");
         switch (kind)
         {
-            case BubbleKind.StaffShield: return "Staff of Protection";
-            case BubbleKind.FrostOrbs: return "Northern Vengeance";
-            default: return "Goblin Shaman shield";
+            case BubbleKind.StaffShield: { if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Kind:23", 2d, $"BubbleSections.Kind: returns \"Staff of Protection\" (line 23) - inputs (kind={kind})"); return "Staff of Protection"; }
+            case BubbleKind.FrostOrbs: { if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Kind:24", 2d, $"BubbleSections.Kind: returns \"Northern Vengeance\" (line 24) - inputs (kind={kind})"); return "Northern Vengeance"; }
+            default: { if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Kind:25", 2d, $"BubbleSections.Kind: returns \"Goblin Shaman shield\" (line 25) - inputs (kind={kind})"); return "Goblin Shaman shield"; }
         }
     }
 
     /// <summary>The name the kind had in version 1.0.0 (the same for the Goblin Shaman shield).</summary>
     internal static string OldKind(BubbleKind kind)
     {
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.OldKind", 2d, $"BubbleSections.OldKind(kind={kind})");
         switch (kind)
         {
-            case BubbleKind.StaffShield: return "Staff of Shield";
-            case BubbleKind.FrostOrbs: return "Staff of Frost Orbs";
-            default: return "Goblin Shaman shield";
+            case BubbleKind.StaffShield: { if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.OldKind:35", 2d, $"BubbleSections.OldKind: returns \"Staff of Shield\" (line 35) - inputs (kind={kind})"); return "Staff of Shield"; }
+            case BubbleKind.FrostOrbs: { if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.OldKind:36", 2d, $"BubbleSections.OldKind: returns \"Staff of Frost Orbs\" (line 36) - inputs (kind={kind})"); return "Staff of Frost Orbs"; }
+            default: { if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.OldKind:37", 2d, $"BubbleSections.OldKind: returns \"Goblin Shaman shield\" (line 37) - inputs (kind={kind})"); return "Goblin Shaman shield"; }
         }
     }
 
@@ -56,16 +59,17 @@ internal static class BubbleSections
     /// </summary>
     internal static string Migrate(string section)
     {
-        if (string.IsNullOrEmpty(section)) return section;
+        if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate", 2d, $"BubbleSections.Migrate(section={section})");
+        if (string.IsNullOrEmpty(section)) { var returnedAt63 = section; if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:63", 2d, $"BubbleSections.Migrate: returns {returnedAt63} (line 63)"); return returnedAt63; }
         foreach (BubbleKind kind in Enum.GetValues(typeof(BubbleKind)))
         {
             var prefix = OldKind(kind) + Separator;
             if (!section.StartsWith(prefix, StringComparison.Ordinal)) continue;
             var rest = section.Substring(prefix.Length);
-            return Kind(kind) + Separator + (rest == OldAppearance ? Appearance : rest);
+            { var returnedAt69 = Kind(kind) + Separator + (rest == OldAppearance ? Appearance : rest); if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:69", 2d, $"BubbleSections.Migrate: returns {returnedAt69} (line 69)"); return returnedAt69; }
         }
 
-        return section;
+        { var returnedAt72 = section; if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:72", 2d, $"BubbleSections.Migrate: returns {returnedAt72} (line 72)"); return returnedAt72; }
     }
 
     /// <summary>
@@ -74,9 +78,10 @@ internal static class BubbleSections
     /// </summary>
     internal static string MigrateValue(string newSection, string key, string value)
     {
+        if (RuleLog.IsOn()) RuleLog.Verbose($"BubbleSections.MigrateValue(newSection={newSection}, key={key}, value={value})");
         // Stryker disable once String : the replacement text of the null guard is not an integer either, TryParse fails the same way (equivalent mutant)
         var isOldReflection = IsAppearance(newSection) && key == ReflectionKey && int.TryParse((value ?? "").Trim(), out _);
-        if (!isOldReflection) return value;
-        return int.Parse(value.Trim()) >= OldReflectionOn ? "true" : "false";
+        if (!isOldReflection) { var returnedAt84 = value; if (RuleLog.IsOn()) RuleLog.Verbose($"BubbleSections.MigrateValue: returns {returnedAt84} (line 84)"); return returnedAt84; }
+        { var returnedAt85 = int.Parse(value.Trim()) >= OldReflectionOn ? "true" : "false"; if (RuleLog.IsOn()) RuleLog.Verbose($"BubbleSections.MigrateValue: returns {returnedAt85} (line 85)"); return returnedAt85; }
     }
 }

@@ -12,7 +12,11 @@
     { "do": "check", "check": "uiVisible", "text": "Pick colour", "label": "a row has its Pick colour button" },
     { "do": "check", "check": "screenText", "notContains": "Hex", "label": "the extended colour editor is closed until Pick colour is clicked" },
     { "do": "use", "block": "shot" },
-    { "do": "use", "block": "closeHub" }
+    { "do": "use", "block": "closeHub" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

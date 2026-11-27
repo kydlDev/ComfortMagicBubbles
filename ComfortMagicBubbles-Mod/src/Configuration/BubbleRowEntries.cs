@@ -1,6 +1,7 @@
 using BepInEx.Configuration;
 using KydlCore.Common;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Configuration;
 
@@ -24,6 +25,7 @@ internal sealed class BubbleRowEntries
     /// <summary>Binds (or reads the saved values of) the row in <paramref name="section"/>; <paramref name="seed"/> is the default for a new row.</summary>
     internal BubbleRowEntries(ConfigFile config, string section, string what, BubbleColorChoice seed)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleRowEntries.BubbleRowEntries", 2d, $"BubbleRowEntries.BubbleRowEntries(config={config}, section={section}, what={what}, seed={seed})");
         var channel = new AcceptableValueRange<int>(BubbleRgb.Min, BubbleRgb.Max);
         // The order in every config menu (user, 2026-11-16): "Default color" first, "Hex" second, then Red / Green / Blue. The F6 hub shows
         // entries in the order they are bound; the F1 Configuration Manager sorts by the Order tag (higher = further up).
@@ -51,9 +53,10 @@ internal sealed class BubbleRowEntries
     /// <summary>Writes the Hex entry from Red / Green / Blue. Expected outcome: Hex entry equals the colour of the three numbers.</summary>
     internal bool SyncHexFromChannels()
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleRowEntries.SyncHexFromChannels", 2d, $"BubbleRowEntries.SyncHexFromChannels: syncing={_syncing}");
         if (_syncing)
         {
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("BubbleRowEntries.SyncHexFromChannels:59", 2d, $"BubbleRowEntries.SyncHexFromChannels: returns false (line 59) - already syncing={_syncing}"); return false; }
         }
 
         _syncing = true;
@@ -69,7 +72,7 @@ internal sealed class BubbleRowEntries
             _syncing = false;
         }
 
-        return HexEntry.Value == Hex;
+        { var returnedAt75 = HexEntry.Value == Hex; if (RuleLog.IsOn()) ModLog.Every("BubbleRowEntries.SyncHexFromChannels:75", 2d, $"BubbleRowEntries.SyncHexFromChannels: returns {returnedAt75} (line 75)"); return returnedAt75; }
     }
 
     /// <summary>Writes Red / Green / Blue from the Hex entry; text that is not a colour is put back to the colour of the three numbers. Expected outcome: true when the text was a colour.</summary>
@@ -77,7 +80,7 @@ internal sealed class BubbleRowEntries
     {
         if (_syncing)
         {
-            return false;
+            { if (RuleLog.IsOn()) ModLog.Every("BubbleRowEntries.SyncChannelsFromHex:83", 2d, $"BubbleRowEntries.SyncChannelsFromHex: returns false (line 83) - already syncing={_syncing}"); return false; }
         }
 
         _syncing = true;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using KydlCore.Common;
 using UnityEngine;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Integrations.Valheim;
 
@@ -31,15 +32,16 @@ internal static class BubbleSituation
     /// measured 2026-11-13, a held GreenRoots reads inAttack + attackHold for as long as the button is down).
     static bool IsAiming(Player player)
     {
-        if (player.IsDrawingBow()) return true;
-        if (!AttackHold(player)) return false;
+        if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.IsAiming", 2d, $"BubbleSituation.IsAiming(player={player})");
+        if (player.IsDrawingBow()) { if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.IsAiming:36", 2d, $"BubbleSituation.IsAiming: returns true (line 36) - inputs (player={player})"); return true; }
+        if (!AttackHold(player)) { if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.IsAiming:37", 2d, $"BubbleSituation.IsAiming: returns false (line 37) - inputs (player={player})"); return false; }
         var skill = player.GetCurrentWeapon()?.m_shared.m_skillType;
-        if (skill != Skills.SkillType.ElementalMagic && skill != Skills.SkillType.BloodMagic) return false;
+        if (skill != Skills.SkillType.ElementalMagic && skill != Skills.SkillType.BloodMagic) { if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.IsAiming:39", 2d, $"BubbleSituation.IsAiming: returns false (line 39) - inputs (player={player})"); return false; }
 
         // A held staff attack runs in cycles: InAttack drops for a few frames between two casts while the button stays down.
         // The grace time keeps the fade through those gaps (a lab run saw the bubble flick back to 17 %).
         if (player.InAttack()) _lastStaffAttack = Time.time;
-        return Time.time - _lastStaffAttack < StaffGraceSeconds;
+        { var returnedAt44 = Time.time - _lastStaffAttack < StaffGraceSeconds; if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.IsAiming:44", 2d, $"BubbleSituation.IsAiming: returns {returnedAt44} (line 44)"); return returnedAt44; }
     }
 
     const float StaffGraceSeconds = 0.6f;
@@ -50,6 +52,7 @@ internal static class BubbleSituation
     /// <summary>The facts of one bubble in this frame. Expected outcome: the shared facts plus whether this bubble's wearer is one of the crowd.</summary>
     internal static BubbleFadeFacts FactsFor(Character wearer, BubbleFadeSettings settings)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.FactsFor", 2d, $"BubbleSituation.FactsFor(wearer={wearer}, settings={settings})");
         Refresh(settings);
         return new BubbleFadeFacts
         {
@@ -72,7 +75,7 @@ internal static class BubbleSituation
     /// <summary>Reads the shared facts once per frame.</summary>
     static void Refresh(BubbleFadeSettings settings)
     {
-        if (Time.frameCount == _frame) return;
+        if (Time.frameCount == _frame) { if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.Refresh:78", 2d, $"BubbleSituation.Refresh: returns (line 78) - inputs (settings={settings})"); return; }
 
         _frame = Time.frameCount;
         var player = Player.m_localPlayer;
@@ -115,12 +118,13 @@ internal static class BubbleSituation
     /// </summary>
     static Character MountOf(Player player)
     {
+        if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.MountOf", 2d, $"BubbleSituation.MountOf(player={player})");
         var controller = player.GetDoodadController();
-        if (controller == null || !controller.IsValid()) return null;
-        if (controller is Sadle saddle) return saddle.GetCharacter();
+        if (controller == null || !controller.IsValid()) { if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.MountOf:123", 2d, $"BubbleSituation.MountOf: returns null (line 123) - inputs (player={player})"); return null; }
+        if (controller is Sadle saddle) { var returnedAt124 = saddle.GetCharacter(); if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.MountOf:124", 2d, $"BubbleSituation.MountOf: returns {returnedAt124} (line 124)"); return returnedAt124; }
         var component = controller as Component;
         var mount = component != null ? component.GetComponentInParent<Character>() : null;
-        return mount != player ? mount : null;
+        { var returnedAt127 = mount != player ? mount : null; if (RuleLog.IsOn()) ModLog.Every("BubbleSituation.MountOf:127", 2d, $"BubbleSituation.MountOf: returns {returnedAt127} (line 127)"); return returnedAt127; }
     }
 
     /// <summary>Riding / aiming / building / night as text (built only when one of them changed).</summary>

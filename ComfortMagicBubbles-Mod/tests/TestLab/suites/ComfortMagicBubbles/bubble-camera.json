@@ -18,7 +18,11 @@
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Fade to": 50 } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "26", "why": "(fade to 50 again)", "settle": 2 } },
     { "do": "setConfig", "values": { "Auto-fade/Camera close - Enabled": false } },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Camera rule off)", "settle": 2 } }
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Camera rule off)", "settle": 2 } },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

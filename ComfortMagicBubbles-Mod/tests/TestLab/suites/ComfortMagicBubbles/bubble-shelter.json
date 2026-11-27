@@ -20,7 +20,11 @@
     { "do": "hook", "label": "the hut is removed", "name": "ComfortMagicBubbles.bubble.hut", "args": { "build": false }, "expect": "hut removed (9 pieces)" },
     { "do": "wait", "seconds": 2.5 },
     { "do": "hook", "label": "open sky again", "name": "ComfortMagicBubbles.bubble.sheltered", "expect": "open sky" },
-    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(no roof any more)", "settle": 0.8 } }
+    { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(no roof any more)", "settle": 0.8 } },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

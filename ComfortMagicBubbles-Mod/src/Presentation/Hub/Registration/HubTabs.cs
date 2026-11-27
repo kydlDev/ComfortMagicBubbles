@@ -60,7 +60,7 @@ internal static class HubTabs
         foreach (BubbleKind kind in Enum.GetValues(typeof(BubbleKind)))
             global::KydlCore.Features.Hub.Contracts.KyHub.RemoveGroupPanel(Plugin.ModGuid, BubbleSections.Kind(kind));
         ColourPanelsRegistered = false;
-        ModLog.Verbose("HubTabs: colour panels removed");
+        ModLog.Verbose($"HubTabs: colour panels removed (registered={ColourPanelsRegistered})");
         return !ColourPanelsRegistered;
     }
 

@@ -30,7 +30,11 @@
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "26", "why": "(Crowd rule on again)" } },
     { "do": "setConfig", "values": { "General/Enable Auto-Fade": false } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "52", "why": "(Auto-fade switched off: no rule dims)" } },
-    { "do": "hook", "label": "the test creatures are removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 2" }
+    { "do": "hook", "label": "the test creatures are removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 2" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 120
 }

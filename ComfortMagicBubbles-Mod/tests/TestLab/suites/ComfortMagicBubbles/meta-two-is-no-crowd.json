@@ -10,7 +10,11 @@
     { "do": "use", "block": "spawnCreature", "args": { "tag": "pet1", "prefab": "Boar", "tamed": true } },
     { "do": "use", "block": "giveCreatureBubble", "args": { "tag": "pet1", "effect": "Staff_shield" } },
     { "do": "use", "block": "expectAlpha", "args": { "effect": "Staff_shield", "percent": "16", "why": "(WRONG on purpose: 2 characters are no crowd)" } },
-    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
+    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

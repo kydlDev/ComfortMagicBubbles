@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "bubble-colour-apply",
   "description": "Changing a colour through the Colour panel at the end of the staff's F6 tab like a player (user, 2026-11-13: picked colours did not show because 'Default color' stayed on): Pick colour on the 'Yourself' row, type a hex code (preview only: the bubble keeps the game colour), Apply -> the colour is saved, 'Default color' is off and the bubble shows the colour. Negative test: bubble-colour-apply-skipped.",
   "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
@@ -17,7 +17,11 @@
     { "do": "check", "check": "config", "guid": "com.kydldev.ComfortMagicBubbles", "section": "Staff of Protection - Yourself", "key": "Default color", "expect": false, "label": "Apply turned 'Default color' off" },
     { "do": "use", "block": "expectColour", "args": { "who": "me", "effect": "Staff_shield", "hex": "#2ECC71" } },
     { "do": "use", "block": "shot" },
-    { "do": "use", "block": "closeHub" }
+    { "do": "use", "block": "closeHub" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

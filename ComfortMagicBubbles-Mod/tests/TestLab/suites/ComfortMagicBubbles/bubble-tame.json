@@ -20,7 +20,11 @@
     { "do": "setConfig", "values": { "Staff of Protection - Appearance/Opacity": 100 } },
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
     { "do": "use", "block": "expectColour", "args": { "effect": "Staff_shield", "who": "me", "hex": "#FFFFFF" } },
-    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" }
+    { "do": "hook", "label": "the test creature is removed", "name": "ComfortMagicBubbles.creature.clear", "expect": "removed 1" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }

@@ -18,7 +18,11 @@
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_FrostOrbs" } },
     { "do": "hook", "label": "Frost Orbs has no smoke", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "Staff_FrostOrbs" }, "expect": "no smoke" },
     { "do": "use", "block": "giveBubble", "args": { "who": "me", "effect": "Staff_shield" } },
-    { "do": "hook", "label": "Staff of Protection's smoke objects are switched off in the game: no smoke shown", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "no smoke" }
+    { "do": "hook", "label": "Staff of Protection's smoke objects are switched off in the game: no smoke shown", "name": "ComfortMagicBubbles.bubble.smoke", "args": { "who": "me", "effect": "Staff_shield" }, "expect": "no smoke" },
+    {
+      "do": "console",
+      "command": "killall"
+    }
   ],
   "timeout": 90
 }
