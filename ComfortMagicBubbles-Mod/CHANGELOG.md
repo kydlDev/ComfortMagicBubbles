@@ -2,6 +2,7 @@
 
 ## 1.0.2
 
+- Added: a live 3D preview of the bubble in each staff tab of the F6 hub; it redraws while you change colour, opacity, pattern and the other appearance settings.
 - Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
 - Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
 - Docs: the FAQ has 11 questions.
