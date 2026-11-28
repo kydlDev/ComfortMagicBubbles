@@ -5,6 +5,7 @@ Makes the magic bubbles of Valheim readable and pretty: change the **opacity, co
 ## Features
 - **Opacity 0-100 %** per weapon (Staff of Protection, Northern Vengeance, Goblin Shaman shield). The bubble's light and the Goblin smoke follow it.
 - **Colour** per weapon and per wearer (you, other players, tames): the game's colour or your own RGB colour. The Goblin Shaman shield is cast by creatures only, so it has one colour row.
+- **Live 3D preview**: each staff tab shows a small 3D bubble that redraws while you change colour, opacity, pattern and the other settings.
 - **Distortion-free** switch: removes the see-through warping so you can look through the bubble without a blur.
 - **Reflection** switch: on = the game's own shine. Off = the bubble is drawn as clear glass in its colour, without light highlights.
 - **Patterns**: the game's own appearance, three Stardust variants (blue, gold, violet), Clear Sky, Hex, Comb, Cage, **Outline only** (just the rim, nothing on the surface) and **Invisible - no bubble** (removes everything). Strength, speed and density can be tuned. All patterns work with colour, opacity, reflection and auto-fade.
@@ -22,7 +23,7 @@ Shield generators and Forsaken power shields are not touched.
 
 ## How to use
 - Requires **KydlCore** (installed automatically by the mod manager).
-- Open the KY hub with **F6** and choose the tab of your staff (**Staff of Protection**, **Northern Vengeance** or **Goblin Shaman shield**): its appearance and pattern are there, and its **Colour** panel is at the end of the tab. The colour editor opens only when you click **Pick colour**. The auto-fade rules are in the **Auto-fade** tab. Changes apply live.
+- Open the KY hub with **F6** and choose the tab of your staff (**Staff of Protection**, **Northern Vengeance** or **Goblin Shaman shield**): its appearance and pattern are there, and its **Colour** panel is at the end of the tab. The colour editor opens only when you click **Pick colour**. A 3D preview of the bubble in each tab shows your changes as you make them. The auto-fade rules are in the **Auto-fade** tab. Changes apply live.
 
 ## Configuration
 Every setting is in the F6 tabs above; the same values live in `BepInEx/config/com.kydldev.ComfortMagicBubbles.cfg` (or the in-game config manager):
