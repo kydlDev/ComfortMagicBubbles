@@ -2,10 +2,23 @@
 
 ## 1.0.2
 
-- Added: a live 3D preview of the bubble in each staff tab of the F6 hub; it redraws while you change colour, opacity, pattern and the other appearance settings.
-- Changed: needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
-- Changed: much more detailed debug log (`[DebugLog] Enable`): every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
-- Docs: the FAQ has 11 questions.
+### New
+- A live 3D preview of the bubble in each staff tab of the F6 hub; it redraws while you change colour, opacity, pattern and the other appearance settings.
+
+### Changed
+- Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
+
+### Docs
+- The FAQ has 11 questions.
+
+### Testing
+- Unit tests: 214 passed. Integration tests: 61 passed.
+- Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
+- Coverage of the testable code: 98.3%. Mutation testing (Stryker): 99.6% of the mutants are caught by the tests.
+- Performance benchmarks (BenchmarkDotNet): 4.
+- Static analysis (SonarQube): no Medium or High issues.
+- In game with DrakesTestLab: the full suite of 41 tests per run (1 of them visual tests that check screenshots), run 3 times in a row on the release build, all green (the release requirement).
 
 ## 1.0.1
 
