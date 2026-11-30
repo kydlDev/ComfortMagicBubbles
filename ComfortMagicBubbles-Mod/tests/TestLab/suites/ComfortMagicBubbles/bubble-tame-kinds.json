@@ -1,7 +1,12 @@
 {
   "name": "bubble-tame-kinds",
   "description": "D-007: a tamed animal's Frost Orbs bubble takes the Frost Orbs Tamed animals row; its Goblin Shaman shield bubble takes that kind's single row, Other creatures (user, 2026-11-16: the shield is cast by a creature, one row whoever wears it)",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },

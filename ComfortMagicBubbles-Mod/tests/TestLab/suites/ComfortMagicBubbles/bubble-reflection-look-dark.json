@@ -2,7 +2,12 @@
   "name": "bubble-reflection-look-dark",
   "description": "NEGATIVE test of bubble-reflection-look: Reflection 0 % (clear glass) with the first, too strong glass tint put back (_GlassTint 0.85, no glow: the dark red bubble the user saw on 2026-11-14) and the same darkness check - it must FAIL, which proves the measurement sees a dark bubble.",
   "expectFailure": "not darker than the game's look",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "use", "block": "lookSetup", "args": { "effect": "Staff_shield" } },

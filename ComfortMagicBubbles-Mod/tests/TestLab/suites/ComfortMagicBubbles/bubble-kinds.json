@@ -2,6 +2,11 @@
     "description":  "The bubble kinds take the colour of their own row: Yourself for the two staffs, the single Other creatures row for the Goblin Shaman shield",
     "name":  "bubble-kinds",
     "asserts":  [
+      {
+        "check": "hook",
+        "name": "kc.errorsThisTest",
+        "expect": "errors 0"
+      },
                     {
                         "check": "noErrors", "source": "ComfortMagicBubbles"
                     }

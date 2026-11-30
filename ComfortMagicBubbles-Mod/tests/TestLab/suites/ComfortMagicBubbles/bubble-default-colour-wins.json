@@ -2,6 +2,11 @@
     "description":  "\"Default color\" ON is priority 1: the picked colour is ignored and the game colour stays (D-008). The game colour of the Staff of Protection bubble is red",
     "name":  "bubble-default-colour-wins",
     "asserts":  [
+      {
+        "check": "hook",
+        "name": "kc.errorsThisTest",
+        "expect": "errors 0"
+      },
                     {
                         "check": "noErrors", "source": "ComfortMagicBubbles"
                     }

@@ -1,7 +1,12 @@
 {
   "name": "bubble-aim-probe",
   "description": "Probe (D-026): hold the attack key with a bow and with two staffs and log what the game reports (draw time, attack running, hold flag) - decides whether the Aiming rule can cover staffs. Drawing a bow must read drawingBow True.",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear the arena" },

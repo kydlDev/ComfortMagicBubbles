@@ -1,7 +1,12 @@
 {
   "name": "bubble-look",
   "description": "D-011: opacity and distortion-free are the main settings and apply to every bubble even with Default color ON; they follow live changes and never depend on the wearer",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "use", "block": "arenaWithPlayer2" },

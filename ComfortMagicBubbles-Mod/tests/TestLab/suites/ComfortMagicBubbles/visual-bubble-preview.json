@@ -1,7 +1,12 @@
 {
   "name": "visual-bubble-preview",
   "description": "T-012 (user 2026-11-27): the Colour panel of each staff's F6 tab starts with a 3D preview of the bubble's DESIGN (shape, pattern, reflection; any colour) so people see what to expect. The scene of each kind is made and rendered (a texture exists, one preview bubble alive), the panel draws the viewport under its title, and the screenshots (default look, then the patterns StardustBlue, StardustGold, ClearSky, Hex, Comb, Cage and Outline, one screenshot each) go to the session folder for a person to look at; the pattern is reset at the end",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.hubPreview", "args": { "kind": "Staff of Protection" }, "contains": "shown True, sized True, texture 256x256, rendered True, preview bubbles 1", "label": "Staff of Protection: the preview scene shows the bubble and renders it" },

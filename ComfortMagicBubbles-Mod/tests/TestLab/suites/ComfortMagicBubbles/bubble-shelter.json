@@ -1,7 +1,12 @@
 {
   "name": "bubble-shelter",
   "description": "D-019 auto-fade, Interior rule under a roof (user, 2026-11-16: 'Interior does not trigger any fading' - reported from a built house): inside a wooden hut (walls and a thatch roof) built around the local player the game reports Shelter and his bubble dims to the rule's fade-to; with the rule off or the hut gone it is the game's own 52 % again. Camera close is off, so only the Interior rule can dim",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },

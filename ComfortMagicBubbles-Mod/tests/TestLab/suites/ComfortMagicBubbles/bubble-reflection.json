@@ -1,7 +1,12 @@
 {
   "name": "bubble-reflection",
   "description": "Reflection switch on the game's bubble (user, 2026-11-16: a switch instead of 0-100, where 0-99 all looked the same): ON = the game's own material with its shine (Metallic / Glossiness 1.00 / 0.80 on the Staff of Protection); OFF = the mod's shader draws it as clear glass (pattern 7: no light highlights, reflection 0) with the game's opacity and distortion kept; ON again = the game's material is back",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },

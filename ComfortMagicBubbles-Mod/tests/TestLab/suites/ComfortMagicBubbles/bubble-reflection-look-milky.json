@@ -2,7 +2,12 @@
   "name": "bubble-reflection-look-milky",
   "description": "NEGATIVE test of bubble-reflection-look: puts the old bug back on the game's material (sphere Metallic 0 and Glossiness 0, as Reflection 0 % did before 2026-11-13; since 2026-11-14 0 % draws clear glass instead, so the bug is put on the 100 % material) and runs the same whiteness check - it must FAIL, which proves the measurement sees a milky bubble.",
   "expectFailure": "not whiter than the game's look",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "use", "block": "lookSetup", "args": { "effect": "Staff_shield" } },

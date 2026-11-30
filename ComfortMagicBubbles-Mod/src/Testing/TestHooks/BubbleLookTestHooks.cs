@@ -1,6 +1,8 @@
 using System.Globalization;
 using KydlCore.Common;
 using UnityEngine;
+using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Integrations.Unity;
 
 namespace ComfortMagicBubbles.Testing.TestHooks;
 
@@ -26,7 +28,7 @@ internal static class BubbleLookTestHooks
         if (sphere == null) return problem;
         var camera = Camera.main;
         if (camera == null) return BubbleTestHooks.Reason("no main camera");
-        if (!Measure(camera, sphere, out var whiteness, out var pixels, out var why, out var mean)) return BubbleTestHooks.Reason(why);
+        if (!BubbleScreenMeter.Measure(camera, sphere, ShotWidth, out var whiteness, out var pixels, out var why, out var mean)) return BubbleTestHooks.Reason(why);
 
         var culture = CultureInfo.InvariantCulture;
         if (mark == "base")
@@ -55,10 +57,42 @@ internal static class BubbleLookTestHooks
         var camera = Camera.main;
         if (camera == null) return BubbleTestHooks.Reason("no main camera");
         if (_baseLuma < 0f) return BubbleTestHooks.Reason("no base measured (call bubble.whiteness with mark \"base\" first)");
-        if (!Measure(camera, sphere, out _, out var pixels, out var why, out var mean)) return BubbleTestHooks.Reason(why);
+        if (!BubbleScreenMeter.Measure(camera, sphere, ShotWidth, out _, out var pixels, out var why, out var mean)) return BubbleTestHooks.Reason(why);
         var drop = _baseLuma - Luma(mean);
         ModLog.Info($"BubbleLookTestHooks: luminance {Luma(mean):0.000} vs base {_baseLuma:0.000} = {drop:+0.000;-0.000} darker over {pixels} pixel(s)");
         return drop.ToString("0.000", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>
+    /// The settle check of the glass guard: "settled" when the glass is at most <paramref name="max"/> whiter than the stored base (call
+    /// bubble.whiteness with mark "base" first), else "high". The test waits for it, the mod's guard lowers the glow meanwhile.
+    /// </summary>
+    [TestHook("ComfortMagicBubbles.bubble.glassSettled")]
+    static string GlassSettled(string who, string effect, double max)
+    {
+        var sphere = BubbleTestHooks.FindSphere(who, effect, out var problem);
+        if (sphere == null) return problem;
+        var camera = Camera.main;
+        if (camera == null) return BubbleTestHooks.Reason("no main camera");
+        if (_baseWhiteness < 0f) return BubbleTestHooks.Reason("no base measured (call bubble.whiteness with mark \"base\" first)");
+        if (!BubbleScreenMeter.Measure(camera, sphere, ShotWidth, out var whiteness, out _, out var why, out _)) return BubbleTestHooks.Reason(why);
+        var rise = whiteness - _baseWhiteness;
+        ModLog.Info($"BubbleLookTestHooks: glass rise {rise:+0.000;-0.000} (limit {max:0.000}), guard {GlassState(sphere)}");
+        return rise <= max ? "settled" : "high";
+    }
+
+    /// <summary>The glass guard's state on the bubble: "level N glow G". Expected outcome: that text, or a reason.</summary>
+    [TestHook("ComfortMagicBubbles.bubble.glassLevel")]
+    static string GlassLevel(string who, string effect)
+    {
+        var sphere = BubbleTestHooks.FindSphere(who, effect, out var problem);
+        return sphere == null ? problem : GlassState(sphere);
+    }
+
+    static string GlassState(MeshRenderer sphere)
+    {
+        var bubble = sphere.GetComponentInParent<ComfortMagicBubbles.Integrations.Valheim.StyledBubble>();
+        return bubble == null ? "no styled bubble" : $"level {bubble.GlassLevel} glow {GlassGlowGuard.GlowOf(bubble.GlassLevel).ToString("0.00", CultureInfo.InvariantCulture)}";
     }
 
     static float Luma(Color c) => (0.2126f * c.r) + (0.7152f * c.g) + (0.0722f * c.b);
@@ -74,7 +108,7 @@ internal static class BubbleLookTestHooks
         if (sphere == null) return problem;
         var camera = Camera.main;
         if (camera == null) return BubbleTestHooks.Reason("no main camera");
-        if (!Measure(camera, sphere, out _, out var pixels, out var why, out var mean)) return BubbleTestHooks.Reason(why);
+        if (!BubbleScreenMeter.Measure(camera, sphere, ShotWidth, out _, out var pixels, out var why, out var mean)) return BubbleTestHooks.Reason(why);
         var text = $"{Mathf.RoundToInt(mean.r * 255f)},{Mathf.RoundToInt(mean.g * 255f)},{Mathf.RoundToInt(mean.b * 255f)}";
         ModLog.Info($"BubbleLookTestHooks: mean colour {text} over {pixels} pixel(s)");
         return text;
@@ -126,56 +160,5 @@ internal static class BubbleLookTestHooks
         var text = $"known [{known}] on [{string.Join(" ", material.shaderKeywords)}]";
         ModLog.Info("BubbleLookTestHooks: " + text);
         return text;
-    }
-
-    /// Renders the camera into a small texture and averages min(R, G, B) inside the bubble's circle. Expected outcome: true with at least 50 pixels.
-    static bool Measure(Camera camera, MeshRenderer sphere, out float whiteness, out int pixels, out string why, out Color mean)
-    {
-        whiteness = 0f; pixels = 0; why = null; mean = Color.black;
-        int w = ShotWidth, h = Mathf.Max(1, Mathf.RoundToInt(ShotWidth * (float)Screen.height / Mathf.Max(1, Screen.width)));
-        var bounds = sphere.bounds;
-        var centre = camera.WorldToViewportPoint(bounds.center);
-        var edge = camera.WorldToViewportPoint(bounds.center + camera.transform.right * bounds.extents.x);
-        if (centre.z <= 0f) { why = "the bubble is behind the camera"; return false; }
-        float cx = centre.x * w, cy = centre.y * h, radius = Mathf.Abs(edge.x - centre.x) * w * 0.9f;   // 90 %: leave the rim out
-
-        var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32);
-        var target = camera.targetTexture;
-        var active = RenderTexture.active;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        try
-        {
-            camera.targetTexture = rt;
-            camera.Render();
-            RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
-            tex.Apply(false);
-        }
-        finally
-        {
-            camera.targetTexture = target;
-            RenderTexture.active = active;
-            RenderTexture.ReleaseTemporary(rt);
-        }
-
-        double sum = 0, sr = 0, sg = 0, sb = 0;
-        var colours = tex.GetPixels32();
-        Object.Destroy(tex);
-        for (int y = Mathf.Max(0, (int)(cy - radius)); y < Mathf.Min(h, (int)(cy + radius) + 1); y++)
-        {
-            for (int x = Mathf.Max(0, (int)(cx - radius)); x < Mathf.Min(w, (int)(cx + radius) + 1); x++)
-            {
-                float dx = x - cx, dy = y - cy;
-                if (dx * dx + dy * dy > radius * radius) continue;
-                var c = colours[y * w + x];
-                sum += Mathf.Min(c.r, Mathf.Min(c.g, c.b)) / 255f;
-                sr += c.r / 255f; sg += c.g / 255f; sb += c.b / 255f;
-                pixels++;
-            }
-        }
-        if (pixels < 50) { why = $"only {pixels} pixel(s) of the bubble on screen (radius {radius:0.0} px)"; return false; }
-        whiteness = (float)(sum / pixels);
-        mean = new Color((float)(sr / pixels), (float)(sg / pixels), (float)(sb / pixels));
-        return true;
     }
 }

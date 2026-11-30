@@ -1,7 +1,12 @@
 {
   "name": "bubble-reflection-look",
   "description": "How Reflection 0 % LOOKS on the game's default bubble (user, 2026-11-13: 0 % made the bubble milky / washed out). The camera is rendered and the whiteness inside the bubble (mean of min(R,G,B)) is measured at 100 % (base) and at 0 %: 0 % must not be whiter than 100 % and not clearly darker (luminance at most 0.05 lower; the dark-red glass of 2026-11-14 was 0.2 lower). Negative tests: bubble-reflection-look-milky, bubble-reflection-look-dark. Screenshots of both for a person.",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "use", "block": "lookSetup", "args": { "effect": "Staff_shield" } },
@@ -9,6 +14,8 @@
     { "do": "use", "block": "shot" },
     { "do": "setConfig", "values": { "Staff of Protection - Appearance/Reflection": false } },
     { "do": "wait", "seconds": 1 },
+    { "do": "wait", "label": "the mod's glass guard lowers the glow when the glass gets whiter than the limit (0.025 small step, 0.03 hard, target 0.02): at most 15 s", "until": { "check": "hook", "name": "ComfortMagicBubbles.bubble.glassSettled", "args": { "who": "me", "effect": "Staff_shield", "max": 0.03 }, "expect": "settled" }, "timeout": 15 },
+    { "do": "hook", "label": "the guard's level (information)", "name": "ComfortMagicBubbles.bubble.glassLevel", "args": { "who": "me", "effect": "Staff_shield" }, "regex": "^level [0-3] glow 0\\.[0-9]{2}$" },
     { "do": "check", "check": "hook", "label": "Reflection 0 %: not whiter than the game's look (no milky bubble)", "name": "ComfortMagicBubbles.bubble.whiteness", "args": { "who": "me", "effect": "Staff_shield", "mark": "vs" }, "max": 0.03 },
     { "do": "check", "check": "hook", "label": "Reflection 0 %: not darker than the game's look (no dark red glass)", "name": "ComfortMagicBubbles.bubble.dimming", "args": { "who": "me", "effect": "Staff_shield" }, "max": 0.05 },
     { "do": "use", "block": "shot" },
@@ -17,5 +24,5 @@
       "command": "killall"
     }
   ],
-  "timeout": 90
+  "timeout": 120
 }

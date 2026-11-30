@@ -2,6 +2,11 @@
     "description":  "Staff of Protection on yourself takes the picked colour (D-007: self row)",
     "name":  "bubble-self-colour",
     "asserts":  [
+      {
+        "check": "hook",
+        "name": "kc.errorsThisTest",
+        "expect": "errors 0"
+      },
                     {
                         "check": "noErrors", "source": "ComfortMagicBubbles"
                     }

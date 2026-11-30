@@ -1,7 +1,12 @@
 {
   "name": "bubble-crowd",
   "description": "D-019 / D-020 auto-fade, Crowd rule: with 3 characters wearing a bubble within 20 m (you + tamed animals) every one of those bubbles dims to 30 %, light included; 2 are no crowd; the count, the radius, the fade-to, the rule switch and the Auto-fade switch all apply live",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },

@@ -2,7 +2,12 @@
   "name": "meta-two-is-no-crowd",
   "description": "Negative test (must FAIL to pass): with only 2 bubbled characters (you + one tamed animal) expecting the dimmed 16 % is caught - proves bubble-crowd can tell 2 from 3",
   "expectFailure": true,
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
