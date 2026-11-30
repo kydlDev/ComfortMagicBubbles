@@ -41,7 +41,13 @@ internal sealed class StyledBubble : MonoBehaviour
     /// a strong tint (0.85) made the Staff of Shield's pure red a dark red bubble (average colour inside the bubble 144,106,53 vs the game's 194,159,90);
     /// an almost clear tint plus a soft glow in the colour matches the game's look (193,162,89, luminance within 0.01).
     /// </summary>
-    const float GlassTint = 0.05f, GlassGlow = 0.4f;
+    const float GlassTint = 0.05f;
+    /// <summary>The glass guard (2026-11-30): pixels across of its off-screen shot - small, it runs every second or two.</summary>
+    const int GuardShotWidth = 240;
+    /// <summary>Next time (unscaled seconds) any bubble may run the guard: one check at a time, whatever the number of bubbles.</summary>
+    static float _nextGuardAny;
+    int _glassLevel;
+    float _nextGuard;
     static readonly HashSet<StyledBubble> Live = new HashSet<StyledBubble>();
 
     BubbleKind _kind;
@@ -198,18 +204,67 @@ internal sealed class StyledBubble : MonoBehaviour
         }
         else
         {
+            _glassLevel = 0;
             ShowMaterial(_material);
-            Write(ColorId, _gameColor, shown);
-            Write(TintId, _gameTint, shown);
-            if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
-            // The game's material is only shown at Reflection 100 % (below it the clear glass takes over): its own shine, untouched.
-            if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, _gameMetallic);
-            if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, _gameGlossiness);
+            WriteGameLook(shown);
         }
 
         _lights.Apply(lightsRecolour, lightsColour, shown);
         _smoke.Apply(lightsRecolour, lightsColour, shown);
         { var returnedAt197 = shown; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Render:197", 2d, $"StyledBubble.Render: returns {returnedAt197} (line 197)"); return returnedAt197; }
+    }
+
+    /// <summary>Writes the game's own look (its colour, tint, refraction and shine, with the opacity setting) into the game's material.</summary>
+    void WriteGameLook(BubbleLook shown)
+    {
+        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WriteGameLook", 2d, $"StyledBubble.WriteGameLook(shown={shown})");
+        Write(ColorId, _gameColor, shown);
+        Write(TintId, _gameTint, shown);
+        if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
+        // The game's material is only shown at Reflection 100 % (below it the clear glass takes over): its own shine, untouched.
+        if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, _gameMetallic);
+        if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, _gameGlossiness);
+    }
+
+    /// <summary>The glass guard's level (0 = normal glow; see <see cref="GlassGlowGuard"/>). Read by the test hooks.</summary>
+    internal int GlassLevel => _glassLevel;
+
+    /// <summary>
+    /// The glass guard (user, 2026-11-30): while the clear glass is shown, measures on screen how much whiter it looks than the game's own bubble in
+    /// the same scene (the game's look is rendered off-screen for one shot, then the glass is put back) and lowers its glow when that is too much
+    /// (<see cref="GlassGlowGuard"/>). Skipped for the preview, for a colour the player chose (the game's look is no fair reference then) and while
+    /// another bubble was checked a moment ago.
+    /// </summary>
+    void WatchGlass()
+    {
+        var now = Time.unscaledTime;
+        var camera = Camera.main;
+        var applicable = !_preview && !_recolour && _sphere != null && _patternShown && _look.UsesClearGlass && _patternMaterial != null && camera != null;
+        if (!applicable || now < _nextGuard || now < _nextGuardAny) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WatchGlass:skip", 5d, $"StyledBubble.WatchGlass: nothing to check (applicable {applicable}, next check in {_nextGuard - now:0.0} s, any bubble in {_nextGuardAny - now:0.0} s)"); return; }
+        _nextGuard = now + GlassGlowGuard.SlowSeconds;
+        _nextGuardAny = now + 0.1f;
+        if (!BubbleScreenMeter.Measure(camera, _sphere, GuardShotWidth, out var glass, out _, out var whyGlass, out _)) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WatchGlass:glass", 5d, $"StyledBubble.WatchGlass: the glass could not be measured ({whyGlass})"); return; }
+
+        var shown = _look.WithFade(_fade);
+        float game;
+        bool measured;
+        string whyGame;
+        ShowMaterial(_material);
+        try
+        {
+            WriteGameLook(shown);
+            measured = BubbleScreenMeter.Measure(camera, _sphere, GuardShotWidth, out game, out _, out whyGame, out _);
+        }
+        finally { ShowMaterial(_patternMaterial); }
+        if (!measured) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WatchGlass:game", 5d, $"StyledBubble.WatchGlass: the game's look could not be measured ({whyGame})"); return; }
+
+        var rise = glass - game;
+        var level = GlassGlowGuard.NextLevel(rise, _glassLevel);
+        _nextGuard = now + GlassGlowGuard.CheckSeconds(rise, level);
+        if (level == _glassLevel) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WatchGlass:same", 5d, $"StyledBubble.WatchGlass: rise {rise:+0.000;-0.000} (glass {glass:0.000}, game {game:0.000}) keeps level {_glassLevel}"); return; }
+        ModLog.Info($"StyledBubble: '{name}' ({_kind}) clear glass {rise:+0.000;-0.000} whiter than the game's bubble (early {GlassGlowGuard.Early:0.000}, limit {GlassGlowGuard.Limit:0.000}) - glow {GlassGlowGuard.GlowOf(_glassLevel):0.00} -> {GlassGlowGuard.GlowOf(level):0.00}");
+        _glassLevel = level;
+        _patternMaterial.SetFloat(GlassGlowId, GlassGlowGuard.GlowOf(level));
     }
 
     /// <summary>
@@ -235,7 +290,7 @@ internal sealed class StyledBubble : MonoBehaviour
         _patternMaterial.SetFloat(ReflectionId, PatternReflection * shown.ReflectionPercent / BubbleLook.MaxReflection);
         _patternMaterial.SetFloat(DistortionId, shown.DistortionFree ? 0f : _gameRefraction);
         _patternMaterial.SetFloat(GlassTintId, GlassTint);
-        _patternMaterial.SetFloat(GlassGlowId, GlassGlow);
+        _patternMaterial.SetFloat(GlassGlowId, GlassGlowGuard.GlowOf(_glassLevel));
         ShowMaterial(_patternMaterial);
     }
 
@@ -296,6 +351,8 @@ internal sealed class StyledBubble : MonoBehaviour
             _fade = next;
             Render();
         }
+
+        WatchGlass();
 
         if (ModLog.IsDue(StatusKey, StatusSeconds))
         {

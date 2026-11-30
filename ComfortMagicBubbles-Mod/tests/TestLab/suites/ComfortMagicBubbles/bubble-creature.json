@@ -1,7 +1,12 @@
 {
   "name": "bubble-creature",
   "description": "D-005 / D-007: a wild creature's Goblin Shaman shield bubble takes the Other creatures row (the only row of that kind since 2026-11-16) and follows live changes; a Staff of Protection bubble on a wild creature has no row and keeps the game colour",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },

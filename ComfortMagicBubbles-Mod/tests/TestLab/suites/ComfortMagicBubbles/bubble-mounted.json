@@ -1,7 +1,12 @@
 {
   "name": "bubble-mounted",
   "description": "D-019/D-026 auto-fade, Mounted rule on the game's own mount: the player rides a tamed Lox (the game's saddle, no other mod) and the own bubble dims to 30 %; the rule switch applies live; after the dismount the bubble is back. Vanilla only.",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },

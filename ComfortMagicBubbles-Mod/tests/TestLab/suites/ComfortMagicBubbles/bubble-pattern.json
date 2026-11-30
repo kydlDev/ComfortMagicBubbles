@@ -1,7 +1,12 @@
 {
   "name": "bubble-pattern",
   "description": "D-028 patterns in game: choosing a pattern swaps the Staff of Protection's sphere to the pattern shader (embedded bundle) with the right pattern / density, the pattern's own colour or the player's colour row, the Opacity setting, Reflection and Distortion-free; the game's default brings the game's material back; every pattern of the list is checked.",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear the arena" },

@@ -1,7 +1,12 @@
 {
   "name": "bubble-colour-apply",
   "description": "Changing a colour through the Colour panel at the end of the staff's F6 tab like a player (user, 2026-11-13: picked colours did not show because 'Default color' stayed on): Pick colour on the 'Yourself' row, type a hex code (preview only: the bubble keeps the game colour), Apply -> the colour is saved, 'Default color' is off and the bubble shows the colour. Negative test: bubble-colour-apply-skipped.",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "setConfig", "values": { "Staff of Protection - Yourself/Default color": true, "General/Enable Auto-Fade": false } },

@@ -1,7 +1,12 @@
 {
   "name": "bubble-crowd-who-counts",
   "description": "D-020 auto-fade, Crowd rule: players and tamed animals count, a wild creature with a bubble does not - you + another player + a wild Goblin are 2 (no fade); the moment the Goblin is tamed they are 3 and the bubbles dim",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "use", "block": "arenaWithPlayer2" },

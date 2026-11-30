@@ -7,13 +7,14 @@
 
 ### Changed
 - Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- The clear glass (a staff's bubble with `Reflection` off) now watches itself: every second or two it compares how white it looks with the game's own bubble in the same scene and lowers its glow in steps when it gets whiter (0.025: one small step, 0.03: a harder step, until it is back under 0.02), so it no longer turns milky in bright scenes.
 - Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
 
 ### Docs
 - The FAQ has 11 questions.
 
 ### Testing
-- Unit tests: 214 passed.
+- Unit tests: 233 passed.
 - Integration tests: 61 passed.
 - Property-based tests (FsCheck, included in the unit tests above): 3 property checks with generated inputs.
 - Coverage of the testable code: 98.3%. Mutation testing (Stryker): 99.6% of the mutants are caught by the tests.

@@ -1,7 +1,12 @@
 {
   "name": "bubble-smoke",
   "description": "D-016: the smoke particles of the Goblin Shaman shield take the bubble's colour and fade with the Opacity setting; with Default color ON at 100 % new particles have the game's own colour again; the other two bubbles show no smoke",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },

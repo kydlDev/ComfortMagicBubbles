@@ -1,7 +1,12 @@
 {
   "name": "bubble-tame",
   "description": "D-007 / D-011: a tamed animal's Staff of Protection bubble takes the Tamed animals row (not Yourself, not Other players), follows live changes, keeps the game colour with Default color ON, and gets the same opacity as every other bubble of that weapon; your own bubble keeps the Yourself row",
-  "asserts": [ { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    }, { "check": "noErrors", "source": "ComfortMagicBubbles" } ],
   "steps": [
     { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "ComfortMagicBubbles.bubble.clearArea", "args": { "radius": 30 }, "contains": "removed", "label": "clear trees, rocks and creatures around the arena" },
