@@ -6,7 +6,7 @@
 - A live 3D preview of the bubble in each staff tab of the F6 hub; it redraws while you change colour, opacity, pattern and the other appearance settings.
 
 ### Changed
-- Needs KydlCore 1.2.0 or newer; Jotunn is no longer needed (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
+- Needs KydlCore 1.2.0 or newer (the version check on joining a server comes from KydlCore, as before: only when both sides have the mod the versions must match).
 - The clear glass (a staff's bubble with `Reflection` off) now watches itself: every second or two it compares how white it looks with the game's own bubble in the same scene and lowers its glow in steps when it gets whiter (0.025: one small step, 0.03: a harder step, until it is back under 0.02), so it no longer turns milky in bright scenes.
 - Debug log (`[DebugLog] Enable`): much more detailed. Every step says what it did and with which values, every early stop says why, and frequent lines are throttled so the log stays readable.
 
