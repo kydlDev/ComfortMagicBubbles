@@ -43,7 +43,7 @@ internal static bool Old(ConfigFile c, params string[] sectionAndKey)
         bool b;
         if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
         {
-            { var returnedAt46 = b; if (RuleLog.IsOn()) ModLog.Every("ModSettings.Old:46", 2d, $"ModSettings.Old: returns {returnedAt46} (line 46)"); return returnedAt46; }
+            { var oldResult = b; if (RuleLog.IsOn()) ModLog.Every("ModSettings.Old:46", 2d, $"ModSettings.Old: returns {oldResult} (line 46)"); return oldResult; }
         }
     }
 
@@ -93,7 +93,7 @@ internal static bool Old(ConfigFile c, params string[] sectionAndKey)
         if (_tidied) { if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Tidy: returns 0 (line 93) - inputs (c={c})"); return 0; }
         _tidied = true;
         ConfigTools.ApplyCommaFix(c, _savedLines ?? new string[0]);    // "3,5" typed by hand means 3.5, not 35
-        { var returnedAt96 = ConfigTools.DropRemoved(c); if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Tidy: returns {returnedAt96} (line 96)"); return returnedAt96; }
+        { var dropRemoved = ConfigTools.DropRemoved(c); if (RuleLog.IsOn()) ModLog.Verbose($"ModSettings.Tidy: returns {dropRemoved} (line 96)"); return dropRemoved; }
     }
 
     /// Expected outcome: every player entry is bound (returns that check).

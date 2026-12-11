@@ -46,6 +46,6 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
             distance = d;
             best = character;
         }
-        { var returnedAt49 = best; if (RuleLog.IsOn()) ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:49", 2d, $"ReplicatedBubbleWatcher.NearestCharacter: returns {returnedAt49} (line 49)"); return returnedAt49; }
+        { var nearestCharacter = best; if (RuleLog.IsOn()) ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:49", 2d, $"ReplicatedBubbleWatcher.NearestCharacter: returns {nearestCharacter} (line 49)"); return nearestCharacter; }
     }
 }

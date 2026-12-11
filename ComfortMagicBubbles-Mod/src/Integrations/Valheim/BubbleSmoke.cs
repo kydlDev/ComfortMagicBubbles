@@ -55,7 +55,7 @@ internal sealed class BubbleSmoke
             }
         }
 
-        { var returnedAt58 = written; if (RuleLog.IsOn()) ModLog.Every("BubbleSmoke.Apply:58", 2d, $"BubbleSmoke.Apply: returns {returnedAt58} (line 58)"); return returnedAt58; }
+        { var apply = written; if (RuleLog.IsOn()) ModLog.Every("BubbleSmoke.Apply:58", 2d, $"BubbleSmoke.Apply: returns {apply} (line 58)"); return apply; }
     }
 
     /// <summary>
@@ -68,6 +68,6 @@ internal sealed class BubbleSmoke
         var gameColour = game.Evaluate(MiddleOfRange);
         var tinted = recolour ? colour : gameColour;
         tinted.a = look.ScaleAlpha(gameColour.a);
-        { var returnedAt71 = !recolour && look.IsGameOpacity ? game : new ParticleSystem.MinMaxGradient(tinted); if (RuleLog.IsOn()) ModLog.Every("BubbleSmoke.Tinted:71", 2d, $"BubbleSmoke.Tinted: returns {returnedAt71} (line 71)"); return returnedAt71; }
+        { var tintedResult = !recolour && look.IsGameOpacity ? game : new ParticleSystem.MinMaxGradient(tinted); if (RuleLog.IsOn()) ModLog.Every("BubbleSmoke.Tinted:71", 2d, $"BubbleSmoke.Tinted: returns {tintedResult} (line 71)"); return tintedResult; }
     }
 }

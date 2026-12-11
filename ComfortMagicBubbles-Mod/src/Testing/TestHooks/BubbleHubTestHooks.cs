@@ -65,7 +65,7 @@ internal static partial class BubbleTestHooks
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"BubbleTestHooks.HubPreview(kind={kind})");
         var page = HubKind(kind);
-        if (page == null || page.MakeScene == null) { var returnedAt70 = page == null ? "no such kind or the feature is off" : "the page has no preview"; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleTestHooks.HubPreview: returns {returnedAt70} (line 70)"); return returnedAt70; }
+        if (page == null || page.MakeScene == null) { var hubPreviewResult = page == null ? "no such kind or the feature is off" : "the page has no preview"; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleTestHooks.HubPreview: returns {hubPreviewResult} (line 70)"); return hubPreviewResult; }
         var scene = page.MakeScene();
         try
         {
@@ -75,7 +75,7 @@ internal static partial class BubbleTestHooks
             var previews = 0;
             foreach (var bubble in Integrations.Valheim.StyledBubble.LiveBubbles) if (bubble != null && bubble.IsPreview) previews++;
             var texture = scene.Texture != null ? scene.Texture.width + "x" + scene.Texture.height : "none";
-            { var returnedAt79 = $"shown {shown}, sized {sized}, texture {texture}, rendered {rendered}, preview bubbles {previews}"; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleTestHooks.HubPreview: returns {returnedAt79} (line 79)"); return returnedAt79; }
+            { var hubPreviewValue = $"shown {shown}, sized {sized}, texture {texture}, rendered {rendered}, preview bubbles {previews}"; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleTestHooks.HubPreview: returns {hubPreviewValue} (line 79)"); return hubPreviewValue; }
         }
         finally
         {

@@ -60,16 +60,16 @@ internal static class BubbleSections
     internal static string Migrate(string section)
     {
         if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate", 2d, $"BubbleSections.Migrate(section={section})");
-        if (string.IsNullOrEmpty(section)) { var returnedAt63 = section; if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:63", 2d, $"BubbleSections.Migrate: returns {returnedAt63} (line 63)"); return returnedAt63; }
+        if (string.IsNullOrEmpty(section)) { var migrate = section; if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:63", 2d, $"BubbleSections.Migrate: returns {migrate} (line 63)"); return migrate; }
         foreach (BubbleKind kind in Enum.GetValues(typeof(BubbleKind)))
         {
             var prefix = OldKind(kind) + Separator;
             if (!section.StartsWith(prefix, StringComparison.Ordinal)) continue;
             var rest = section.Substring(prefix.Length);
-            { var returnedAt69 = Kind(kind) + Separator + (rest == OldAppearance ? Appearance : rest); if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:69", 2d, $"BubbleSections.Migrate: returns {returnedAt69} (line 69)"); return returnedAt69; }
+            { var migrateResult = Kind(kind) + Separator + (rest == OldAppearance ? Appearance : rest); if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:69", 2d, $"BubbleSections.Migrate: returns {migrateResult} (line 69)"); return migrateResult; }
         }
 
-        { var returnedAt72 = section; if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:72", 2d, $"BubbleSections.Migrate: returns {returnedAt72} (line 72)"); return returnedAt72; }
+        { var migrateValue = section; if (RuleLog.IsOn()) RuleLog.Every("BubbleSections.Migrate:72", 2d, $"BubbleSections.Migrate: returns {migrateValue} (line 72)"); return migrateValue; }
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ internal static class BubbleSections
         if (RuleLog.IsOn()) RuleLog.Verbose($"BubbleSections.MigrateValue(newSection={newSection}, key={key}, value={value})");
         // Stryker disable once String : the replacement text of the null guard is not an integer either, TryParse fails the same way (equivalent mutant)
         var isOldReflection = IsAppearance(newSection) && key == ReflectionKey && int.TryParse((value ?? "").Trim(), out _);
-        if (!isOldReflection) { var returnedAt84 = value; if (RuleLog.IsOn()) RuleLog.Verbose($"BubbleSections.MigrateValue: returns {returnedAt84} (line 84)"); return returnedAt84; }
-        { var returnedAt85 = int.Parse(value.Trim()) >= OldReflectionOn ? "true" : "false"; if (RuleLog.IsOn()) RuleLog.Verbose($"BubbleSections.MigrateValue: returns {returnedAt85} (line 85)"); return returnedAt85; }
+        if (!isOldReflection) { var migrateValue = value; if (RuleLog.IsOn()) RuleLog.Verbose($"BubbleSections.MigrateValue: returns {migrateValue} (line 84)"); return migrateValue; }
+        { var migrateValueResult = int.Parse(value.Trim()) >= OldReflectionOn ? "true" : "false"; if (RuleLog.IsOn()) RuleLog.Verbose($"BubbleSections.MigrateValue: returns {migrateValueResult} (line 85)"); return migrateValueResult; }
     }
 }

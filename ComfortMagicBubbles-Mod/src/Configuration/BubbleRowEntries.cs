@@ -72,7 +72,7 @@ internal sealed class BubbleRowEntries
             _syncing = false;
         }
 
-        { var returnedAt75 = HexEntry.Value == Hex; if (RuleLog.IsOn()) ModLog.Every("BubbleRowEntries.SyncHexFromChannels:75", 2d, $"BubbleRowEntries.SyncHexFromChannels: returns {returnedAt75} (line 75)"); return returnedAt75; }
+        { var syncHexFromChannels = HexEntry.Value == Hex; if (RuleLog.IsOn()) ModLog.Every("BubbleRowEntries.SyncHexFromChannels:75", 2d, $"BubbleRowEntries.SyncHexFromChannels: returns {syncHexFromChannels} (line 75)"); return syncHexFromChannels; }
     }
 
     /// <summary>Writes Red / Green / Blue from the Hex entry; text that is not a colour is put back to the colour of the three numbers. Expected outcome: true when the text was a colour.</summary>

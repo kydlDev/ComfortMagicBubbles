@@ -43,7 +43,7 @@ internal static class BubbleStyler
                 $"{(instances != null ? instances.Length : 0)} instance(s), {styled} bubble(s) styled, feature running {Running}");
         }
 
-        { var returnedAt46 = styled; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleStyler.StyleSpawned: returns {returnedAt46} (line 46)"); return returnedAt46; }
+        { var styleSpawned = styled; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleStyler.StyleSpawned: returns {styleSpawned} (line 46)"); return styleSpawned; }
     }
 
     /// <summary>Styles a bubble once its wearer is known. Expected outcome: true when the bubble is a known kind and was styled.</summary>
@@ -63,7 +63,7 @@ internal static class BubbleStyler
             ModLog.Verbose($"BubbleStyler: '{bubble.name}' ({kind}) worn by {(wearer != null ? wearer.name : "nobody")}: initialised {initialised}, styled {applied}");
         }
 
-        { var returnedAt66 = applied; if (RuleLog.IsOn()) ModLog.Every("BubbleStyler.Style:66", 2d, $"BubbleStyler.Style: returns {returnedAt66} (line 66)"); return returnedAt66; }
+        { var styleResult = applied; if (RuleLog.IsOn()) ModLog.Every("BubbleStyler.Style:66", 2d, $"BubbleStyler.Style: returns {styleResult} (line 66)"); return styleResult; }
     }
 
     /// <summary>
@@ -81,7 +81,7 @@ internal static class BubbleStyler
             ModLog.Verbose($"BubbleStyler: synced bubble '{bubble.name}' at {bubble.transform.position} - looking for its wearer for up to {WearerSearchSeconds:0.#} s");
         }
 
-        { var returnedAt84 = watch && bubble.GetComponent<ReplicatedBubbleWatcher>() != null; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleStyler.WatchReplicated: returns {returnedAt84} (line 84)"); return returnedAt84; }
+        { var watchReplicated = watch && bubble.GetComponent<ReplicatedBubbleWatcher>() != null; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleStyler.WatchReplicated: returns {watchReplicated} (line 84)"); return watchReplicated; }
     }
 
     static bool Running => BubblesFeature.Instance != null && BubblesFeature.Instance.Running;

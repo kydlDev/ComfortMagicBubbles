@@ -50,7 +50,7 @@ internal sealed class BubbleLookSettings
                 new AcceptableValueRange<int>(BubblePatternSettings.MinDensity, BubblePatternSettings.MaxDensity)));
         }
 
-        { var returnedAt53 = _opacity.ContainsKey(kind) && _reflection.ContainsKey(kind) && _pattern.ContainsKey(kind); if (RuleLog.IsOn()) ModLog.Verbose($"BubbleLookSettings.BindKind: returns {returnedAt53} (line 53)"); return returnedAt53; }
+        { var bindKind = _opacity.ContainsKey(kind) && _reflection.ContainsKey(kind) && _pattern.ContainsKey(kind); if (RuleLog.IsOn()) ModLog.Verbose($"BubbleLookSettings.BindKind: returns {bindKind} (line 53)"); return bindKind; }
     }
 
     /// <summary>The opacity entry of a kind (the hub writes it). Null for an unbound kind.</summary>
