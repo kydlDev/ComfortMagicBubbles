@@ -30,7 +30,7 @@ internal static class BubbleFadeRules
             opacity = Math.Min(opacity, settings.Night.When(facts.Night));
         }
 
-        { var returnedAt33 = new BubbleFade(opacity, BubbleFade.Full); if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRules.Target:33", 2d, $"BubbleFadeRules.Target: returns {returnedAt33} (line 33)"); return returnedAt33; }
+        { var targetResult = new BubbleFade(opacity, BubbleFade.Full); if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRules.Target:33", 2d, $"BubbleFadeRules.Target: returns {targetResult} (line 33)"); return targetResult; }
     }
 
     /// <summary>
@@ -54,7 +54,7 @@ internal static class BubbleFadeRules
             // Stryker restore all
         }
 
-        { var returnedAt57 = causes; if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRules.Causes:57", 2d, $"BubbleFadeRules.Causes: returns {returnedAt57} (line 57)"); return returnedAt57; }
+        { var causesResult = causes; if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRules.Causes:57", 2d, $"BubbleFadeRules.Causes: returns {causesResult} (line 57)"); return causesResult; }
     }
 
     static BubbleFadeCauses Flag(bool applies, BubbleFadeCauses cause) => applies ? cause : BubbleFadeCauses.None;
@@ -80,7 +80,7 @@ internal static class BubbleFadeRules
 
         // A bubble without a radius was not measured (facts not set): the rule does not apply to it.
         var applies = settings.CameraClose.On && facts.BubbleRadiusMetres > 0f;
-        { var returnedAt83 = applies && close ? settings.CameraClose.FadeTo : BubbleFade.Full; if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRules.CameraClose:83", 2d, $"BubbleFadeRules.CameraClose: returns {returnedAt83} (line 83)"); return returnedAt83; }
+        { var cameraClose = applies && close ? settings.CameraClose.FadeTo : BubbleFade.Full; if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRules.CameraClose:83", 2d, $"BubbleFadeRules.CameraClose: returns {cameraClose} (line 83)"); return cameraClose; }
     }
 
     /// <summary>
@@ -94,7 +94,7 @@ internal static class BubbleFadeRules
         var reach = blendSeconds <= 0f ? BubbleFade.Full : Math.Max(0f, elapsedSeconds) / blendSeconds;
         var distance = target - current;
         // Stryker disable once Equality : equivalent - at distance == reach, current + reach is the target
-        { var returnedAt97 = Math.Abs(distance) <= reach ? target : current + (Math.Sign(distance) * reach); if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRules.Step:97", 2d, $"BubbleFadeRules.Step: returns {returnedAt97} (line 97)"); return returnedAt97; }
+        { var stepResult = Math.Abs(distance) <= reach ? target : current + (Math.Sign(distance) * reach); if (RuleLog.IsOn()) RuleLog.Every("BubbleFadeRules.Step:97", 2d, $"BubbleFadeRules.Step: returns {stepResult} (line 97)"); return stepResult; }
     }
 
     /// <summary>Both factors one blend step closer to their targets.</summary>

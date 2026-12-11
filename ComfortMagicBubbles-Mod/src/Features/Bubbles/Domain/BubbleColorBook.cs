@@ -45,7 +45,7 @@ internal sealed class BubbleColorBook
             _playerOrder.Add(name);
         }
 
-        { var returnedAt48 = isNew && _players.ContainsKey(name); if (RuleLog.IsOn()) RuleLog.Every("BubbleColorBook.EnsurePlayer:48", 2d, $"BubbleColorBook.EnsurePlayer: returns {returnedAt48} (line 48)"); return returnedAt48; }
+        { var ensurePlayer = isNew && _players.ContainsKey(name); if (RuleLog.IsOn()) RuleLog.Every("BubbleColorBook.EnsurePlayer:48", 2d, $"BubbleColorBook.EnsurePlayer: returns {ensurePlayer} (line 48)"); return ensurePlayer; }
     }
 
     /// <summary>Sets a player's row (adds it when unknown). Expected outcome: true when the row now holds the given choice.</summary>
@@ -59,7 +59,7 @@ internal sealed class BubbleColorBook
             _players[name] = choice;
         }
 
-        { var returnedAt62 = named && _players[name].Color.Equals(choice.Color) && _players[name].UseGameColor == choice.UseGameColor; if (RuleLog.IsOn()) RuleLog.Every("BubbleColorBook.SetPlayer:62", 2d, $"BubbleColorBook.SetPlayer: returns {returnedAt62} (line 62)"); return returnedAt62; }
+        { var setPlayer = named && _players[name].Color.Equals(choice.Color) && _players[name].UseGameColor == choice.UseGameColor; if (RuleLog.IsOn()) RuleLog.Every("BubbleColorBook.SetPlayer:62", 2d, $"BubbleColorBook.SetPlayer: returns {setPlayer} (line 62)"); return setPlayer; }
     }
 
     /// <summary>The row of a known player; for an unknown or blank name the "Other players" default.</summary>

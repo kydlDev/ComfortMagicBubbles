@@ -26,7 +26,7 @@ internal static class BubbleRules
             kind = BubbleKind.GoblinShield;
         }
 
-        { var returnedAt29 = frostOrbs || goblinShield || Is(name, StaffShieldPrefab); if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.TryGetKind:29", 2d, $"BubbleRules.TryGetKind: returns {returnedAt29} (line 29)"); return returnedAt29; }
+        { var tryGetKind = frostOrbs || goblinShield || Is(name, StaffShieldPrefab); if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.TryGetKind:29", 2d, $"BubbleRules.TryGetKind: returns {tryGetKind} (line 29)"); return tryGetKind; }
     }
 
     /// <summary>True when the object name is the prefab's name, alone or followed by "(Clone)" (exact, ordinal comparison).</summary>
@@ -36,7 +36,7 @@ internal static class BubbleRules
         var plain = name != null && name.Length == prefab.Length;
         var clone = name != null && name.Length == prefab.Length + CloneSuffix.Length
             && string.CompareOrdinal(name, prefab.Length, CloneSuffix, 0, CloneSuffix.Length) == 0;
-        { var returnedAt39 = (plain || clone) && string.CompareOrdinal(name, 0, prefab, 0, prefab.Length) == 0; if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.Is:39", 2d, $"BubbleRules.Is: returns {returnedAt39} (line 39)"); return returnedAt39; }
+        { var result = (plain || clone) && string.CompareOrdinal(name, 0, prefab, 0, prefab.Length) == 0; if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.Is:39", 2d, $"BubbleRules.Is: returns {result} (line 39)"); return result; }
     }
 
     static bool NeedsTrim(string name) =>
@@ -56,7 +56,7 @@ internal static class BubbleRules
     internal static BubbleTarget Classify(bool isPlayer, bool isLocalPlayer, bool isTamed)
     {
         if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.Classify", 2d, $"BubbleRules.Classify(isPlayer={isPlayer}, isLocalPlayer={isLocalPlayer}, isTamed={isTamed})");
-        if (isPlayer) { var returnedAt59 = isLocalPlayer ? BubbleTarget.Self : BubbleTarget.OtherPlayer; if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.Classify:59", 2d, $"BubbleRules.Classify: returns {returnedAt59} (line 59)"); return returnedAt59; }
-        { var returnedAt60 = isTamed ? BubbleTarget.Tame : BubbleTarget.Creature; if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.Classify:60", 2d, $"BubbleRules.Classify: returns {returnedAt60} (line 60)"); return returnedAt60; }
+        if (isPlayer) { var classify = isLocalPlayer ? BubbleTarget.Self : BubbleTarget.OtherPlayer; if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.Classify:59", 2d, $"BubbleRules.Classify: returns {classify} (line 59)"); return classify; }
+        { var classifyResult = isTamed ? BubbleTarget.Tame : BubbleTarget.Creature; if (RuleLog.IsOn()) RuleLog.Every("BubbleRules.Classify:60", 2d, $"BubbleRules.Classify: returns {classifyResult} (line 60)"); return classifyResult; }
     }
 }

@@ -65,7 +65,7 @@ internal sealed class BubbleColorSettings
             ModLog.Decision("bubble player row", "added", $"{kind}, player '{playerName}', seeded from the Other players row");
         }
 
-        { var returnedAt68 = added && _players.ContainsKey(PlayerKey(kind, playerName)); if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.EnsurePlayer:68", 2d, $"BubbleColorSettings.EnsurePlayer: returns {returnedAt68} (line 68)"); return returnedAt68; }
+        { var ensurePlayer = added && _players.ContainsKey(PlayerKey(kind, playerName)); if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.EnsurePlayer:68", 2d, $"BubbleColorSettings.EnsurePlayer: returns {ensurePlayer} (line 68)"); return ensurePlayer; }
     }
 
     /// <summary>The colour rows of a kind for the hub: the fixed targets, then every known player. Expected outcome: label + entries per row.</summary>
@@ -109,7 +109,7 @@ internal sealed class BubbleColorSettings
         var chars = name.ToCharArray();
         for (var i = 0; i < chars.Length; i++)
             if ("=\n\t\"'[]".IndexOf(chars[i]) >= 0) chars[i] = '_';
-        { var returnedAt112 = new string(chars); if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SafeName:112", 2d, $"BubbleColorSettings.SafeName: returns {returnedAt112} (line 112)"); return returnedAt112; }
+        { var safeName = new string(chars); if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SafeName:112", 2d, $"BubbleColorSettings.SafeName: returns {safeName} (line 112)"); return safeName; }
     }
 
     void BindFixedRow(BubbleKind kind, BubbleTarget target)
@@ -153,7 +153,7 @@ internal sealed class BubbleColorSettings
         var sections = new List<string>();
         try
         {
-            if (!File.Exists(_config.ConfigFilePath)) { var returnedAt156 = sections; if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SavedSections:156", 2d, $"BubbleColorSettings.SavedSections: returns {returnedAt156} (line 156)"); return returnedAt156; }
+            if (!File.Exists(_config.ConfigFilePath)) { var savedSections = sections; if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SavedSections:156", 2d, $"BubbleColorSettings.SavedSections: returns {savedSections} (line 156)"); return savedSections; }
             foreach (var line in File.ReadAllLines(_config.ConfigFilePath))
             {
                 var text = line.Trim();
@@ -172,7 +172,7 @@ internal sealed class BubbleColorSettings
                 "Player rows of earlier sessions are not restored now; check that the config file is not read-protected.");
         }
 
-        { var returnedAt175 = sections; if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SavedSections:175", 2d, $"BubbleColorSettings.SavedSections: returns {returnedAt175} (line 175)"); return returnedAt175; }
+        { var savedSectionsResult = sections; if (RuleLog.IsOn()) ModLog.Every("BubbleColorSettings.SavedSections:175", 2d, $"BubbleColorSettings.SavedSections: returns {savedSectionsResult} (line 175)"); return savedSectionsResult; }
     }
 
     /// <summary>Raised after a colour row changed AND the colour book took the new value (so a restyle sees the new colour).</summary>

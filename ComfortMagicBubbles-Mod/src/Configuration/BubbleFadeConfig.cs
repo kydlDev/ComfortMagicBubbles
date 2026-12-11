@@ -112,14 +112,14 @@ internal sealed class BubbleFadeConfig
         }
 
         Rebuild(null, EventArgs.Empty);
-        { var returnedAt115 = _enable != null && _nightFadeTo != null && Current.Enabled == _enable.Value; if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Bind:115", 2d, $"BubbleFadeConfig.Bind: returns {returnedAt115} (line 115)"); return returnedAt115; }
+        { var bind = _enable != null && _nightFadeTo != null && Current.Enabled == _enable.Value; if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Bind:115", 2d, $"BubbleFadeConfig.Bind: returns {bind} (line 115)"); return bind; }
     }
 
     ConfigEntry<T> Watch<T>(ConfigEntry<T> entry)
     {
         if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Watch", 2d, $"BubbleFadeConfig.Watch(entry={entry})");
         entry.SettingChanged += Rebuild;
-        { var returnedAt122 = entry; if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Watch:122", 2d, $"BubbleFadeConfig.Watch: returns {returnedAt122} (line 122)"); return returnedAt122; }
+        { var watch = entry; if (RuleLog.IsOn()) ModLog.Every("BubbleFadeConfig.Watch:122", 2d, $"BubbleFadeConfig.Watch: returns {watch} (line 122)"); return watch; }
     }
 
     void Rebuild(object sender, EventArgs e)

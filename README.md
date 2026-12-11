@@ -1,4 +1,4 @@
-﻿# ComfortMagicBubbles
+# ComfortMagicBubbles
 
 Makes the magic bubbles of Valheim readable and pretty: change the **opacity, colour, pattern and distortion** of the Staff of Protection, Northern Vengeance and Goblin Shaman shield bubbles, separately for **yourself, other players and tames**. Client-side: it only changes what *you* see.
 

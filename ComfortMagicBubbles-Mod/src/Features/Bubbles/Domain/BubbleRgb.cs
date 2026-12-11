@@ -38,7 +38,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             color = new BubbleRgb((value >> 16) & 0xFF, (value >> 8) & 0xFF, value & 0xFF);
         }
 
-        { var returnedAt41 = parsed; if (RuleLog.IsOn()) RuleLog.Every("BubbleRgb.TryParseHex:41", 2d, $"BubbleRgb.TryParseHex: returns {returnedAt41} (line 41)"); return returnedAt41; }
+        { var tryParseHex = parsed; if (RuleLog.IsOn()) RuleLog.Every("BubbleRgb.TryParseHex:41", 2d, $"BubbleRgb.TryParseHex: returns {tryParseHex} (line 41)"); return tryParseHex; }
     }
 
     /// <summary>The colour as "#RRGGBB" (upper case).</summary>

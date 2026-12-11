@@ -21,7 +21,7 @@ internal static class BubblePreviewModel
         if (!Enum.TryParse(modelId, out BubbleKind kind))
         {
             ModLog.Warn($"BubblePreviewModel: '{modelId}' is no bubble kind - no preview");
-            { GameObject returnedAt22 = null; if (RuleLog.IsOn()) ModLog.Verbose($"BubblePreviewModel.Make: returns null (line 22) - inputs (modelId={modelId})"); return returnedAt22; }
+            { GameObject make = null; if (RuleLog.IsOn()) ModLog.Verbose($"BubblePreviewModel.Make: returns null (line 22) - inputs (modelId={modelId})"); return make; }
         }
 
         var prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(PrefabOf(kind)) : null;
@@ -31,7 +31,7 @@ internal static class BubblePreviewModel
         if (sourceFilter == null || sourceRenderer == null)
         {
             ModLog.Warn($"BubblePreviewModel: the game has no '{PrefabOf(kind)}' with a '{StyledBubble.SphereName}' mesh yet (prefab {(prefab != null)}) - no preview");
-            { GameObject returnedAt30 = null; if (RuleLog.IsOn()) ModLog.Verbose($"BubblePreviewModel.Make: returns null (line 30) - inputs (modelId={modelId})"); return returnedAt30; }
+            { GameObject makeResult = null; if (RuleLog.IsOn()) ModLog.Verbose($"BubblePreviewModel.Make: returns null (line 30) - inputs (modelId={modelId})"); return makeResult; }
         }
 
         var root = new GameObject("CMB_Preview_" + kind);
@@ -45,7 +45,7 @@ internal static class BubblePreviewModel
         var styled = root.AddComponent<StyledBubble>();
         var ready = styled.InitialisePreview(kind) && styled.Apply();
         ModLog.Verbose($"BubblePreviewModel: preview of {kind} made from '{prefab.name}' (mesh '{sourceFilter.sharedMesh.name}', styled {ready})");
-        { var returnedAt46 = root; if (RuleLog.IsOn()) ModLog.Verbose($"BubblePreviewModel.Make: returns {returnedAt46} (line 46)"); return returnedAt46; }
+        { var makeValue = root; if (RuleLog.IsOn()) ModLog.Verbose($"BubblePreviewModel.Make: returns {makeValue} (line 46)"); return makeValue; }
     }
 
     static string PrefabOf(BubbleKind kind)
@@ -59,6 +59,6 @@ internal static class BubblePreviewModel
             default: name = BubbleRules.StaffShieldPrefab; break;
         }
 
-        { var returnedAt58 = name; if (RuleLog.IsOn()) ModLog.Verbose($"BubblePreviewModel.PrefabOf: returns {returnedAt58} (line 58)"); return returnedAt58; }
+        { var prefabOf = name; if (RuleLog.IsOn()) ModLog.Verbose($"BubblePreviewModel.PrefabOf: returns {prefabOf} (line 58)"); return prefabOf; }
     }
 }

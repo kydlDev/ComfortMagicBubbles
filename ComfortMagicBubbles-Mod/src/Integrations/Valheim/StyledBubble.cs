@@ -103,7 +103,7 @@ internal sealed class StyledBubble : MonoBehaviour
             ReadGameValues(meshRenderer);
         }
 
-        { var returnedAt96 = meshRenderer != null && _material != null; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Initialise:96", 2d, $"StyledBubble.Initialise: returns {returnedAt96} (line 96)"); return returnedAt96; }
+        { var initialise = meshRenderer != null && _material != null; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Initialise:96", 2d, $"StyledBubble.Initialise: returns {initialise} (line 96)"); return initialise; }
     }
 
     /// <summary>
@@ -114,7 +114,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.InitialisePreview(kind={kind})");
         _preview = true;
-        { var returnedAt85 = Initialise(kind, null); if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.InitialisePreview: returns {returnedAt85} (line 85)"); return returnedAt85; }
+        { var initialise = Initialise(kind, null); if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.InitialisePreview: returns {initialise} (line 85)"); return initialise; }
     }
 
     /// <summary>Applies the current settings to this bubble. Expected outcome: true when the material holds the configured opacity afterwards.</summary>
@@ -126,7 +126,7 @@ internal sealed class StyledBubble : MonoBehaviour
             ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) not restyled - material {(_material != null ? "ok" : "gone")}, wearer {(_wearer != null ? "ok" : "gone")}");
         }
 
-        { var returnedAt108 = ready && Paint(); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Apply:108", 2d, $"StyledBubble.Apply: returns {returnedAt108} (line 108)"); return returnedAt108; }
+        { var applyResult = ready && Paint(); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Apply:108", 2d, $"StyledBubble.Apply: returns {applyResult} (line 108)"); return applyResult; }
     }
 
     /// <summary>Re-applies the settings to every bubble on screen.</summary>
@@ -175,8 +175,8 @@ internal sealed class StyledBubble : MonoBehaviour
         var shown = Render();
         ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, pattern {_look.Pattern.Pattern} (shown {_patternShown}), colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
             $"auto-fade {_fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
-        if (_patternShown) { var returnedAt157 = Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown)); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Paint:157", 2d, $"StyledBubble.Paint: returns {returnedAt157} (line 157)"); return returnedAt157; }
-        { var returnedAt158 = !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a)); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Paint:158", 2d, $"StyledBubble.Paint: returns {returnedAt158} (line 158)"); return returnedAt158; }
+        if (_patternShown) { var paint = Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown)); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Paint:157", 2d, $"StyledBubble.Paint: returns {paint} (line 157)"); return paint; }
+        { var paintResult = !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a)); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Paint:158", 2d, $"StyledBubble.Paint: returns {paintResult} (line 158)"); return paintResult; }
     }
 
     /// <summary>Writes the remembered look, dimmed by the auto-fade as it is now, into material, lights and smoke. Expected outcome: the look written.</summary>
@@ -211,7 +211,7 @@ internal sealed class StyledBubble : MonoBehaviour
 
         _lights.Apply(lightsRecolour, lightsColour, shown);
         _smoke.Apply(lightsRecolour, lightsColour, shown);
-        { var returnedAt197 = shown; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Render:197", 2d, $"StyledBubble.Render: returns {returnedAt197} (line 197)"); return returnedAt197; }
+        { var render = shown; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Render:197", 2d, $"StyledBubble.Render: returns {render} (line 197)"); return render; }
     }
 
     /// <summary>Writes the game's own look (its colour, tint, refraction and shine, with the opacity setting) into the game's material.</summary>
@@ -308,7 +308,7 @@ internal sealed class StyledBubble : MonoBehaviour
         if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Target", 2d, $"StyledBubble.Target: wearer={(_wearer != null ? _wearer.name : "none")}");
         var player = _wearer as Player;
         playerName = player != null ? player.GetPlayerName() : null;
-        { var returnedAt241 = BubbleRules.Classify(player != null, player != null && player == Player.m_localPlayer, _wearer.IsTamed()); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Target:241", 2d, $"StyledBubble.Target: returns {returnedAt241} (line 241)"); return returnedAt241; }
+        { var classify = BubbleRules.Classify(player != null, player != null && player == Player.m_localPlayer, _wearer.IsTamed()); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Target:241", 2d, $"StyledBubble.Target: returns {classify} (line 241)"); return classify; }
     }
 
     void Write(int propertyId, Color gameValue, BubbleLook shown)

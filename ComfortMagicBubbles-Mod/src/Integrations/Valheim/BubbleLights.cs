@@ -49,7 +49,7 @@ internal sealed class BubbleLights
     {
         if (RuleLog.IsOn()) ModLog.Every("BubbleLights.BaseIntensity", 2d, $"BubbleLights.BaseIntensity(light={light})");
         var flicker = light != null ? light.GetComponent<LightFlicker>() : null;
-        { var returnedAt52 = flicker != null ? FlickerBase(flicker) : light != null ? light.intensity : 0f; if (RuleLog.IsOn()) ModLog.Every("BubbleLights.BaseIntensity:52", 2d, $"BubbleLights.BaseIntensity: returns {returnedAt52} (line 52)"); return returnedAt52; }
+        { var baseIntensity = flicker != null ? FlickerBase(flicker) : light != null ? light.intensity : 0f; if (RuleLog.IsOn()) ModLog.Every("BubbleLights.BaseIntensity:52", 2d, $"BubbleLights.BaseIntensity: returns {baseIntensity} (line 52)"); return baseIntensity; }
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ internal sealed class BubbleLights
             }
         }
 
-        { var returnedAt73 = written; if (RuleLog.IsOn()) ModLog.Every("BubbleLights.Apply:73", 2d, $"BubbleLights.Apply: returns {returnedAt73} (line 73)"); return returnedAt73; }
+        { var apply = written; if (RuleLog.IsOn()) ModLog.Every("BubbleLights.Apply:73", 2d, $"BubbleLights.Apply: returns {apply} (line 73)"); return apply; }
     }
 
     void SetBrightness(int index, float brightness)

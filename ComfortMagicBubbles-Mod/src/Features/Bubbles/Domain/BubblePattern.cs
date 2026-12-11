@@ -76,7 +76,7 @@ internal static class BubblePatterns
         if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.Labels: {Enum.GetValues(typeof(BubblePattern)).Length} pattern(s)");
         var labels = new List<string>();
         foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern))) labels.Add(Info(pattern).Label);
-        { var returnedAt79 = labels; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.Labels: returns {returnedAt79} (line 79)"); return returnedAt79; }
+        { var labelsResult = labels; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.Labels: returns {labelsResult} (line 79)"); return labelsResult; }
     }
 
     /// <summary>The pattern with this name (the game's default for an unknown name). Expected outcome: the pattern whose label it is.</summary>
@@ -84,8 +84,8 @@ internal static class BubblePatterns
     {
         if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel(label={label})");
         foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern)))
-            if (Info(pattern).Label == label) { var returnedAt87 = pattern; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel: returns {returnedAt87} (line 87)"); return returnedAt87; }
-        { var returnedAt88 = BubblePattern.GameDefault; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel: returns {returnedAt88} (line 88)"); return returnedAt88; }
+            if (Info(pattern).Label == label) { var fromLabel = pattern; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabel} (line 87)"); return fromLabel; }
+        { var fromLabelResult = BubblePattern.GameDefault; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabelResult} (line 88)"); return fromLabelResult; }
     }
 }
 

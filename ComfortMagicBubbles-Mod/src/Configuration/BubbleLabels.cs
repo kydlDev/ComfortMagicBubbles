@@ -10,7 +10,7 @@ internal static class BubbleLabels
     internal static string Kind(BubbleKind kind)
     {
         if (RuleLog.IsOn()) ModLog.Every("BubbleLabels.Kind", 2d, $"BubbleLabels.Kind(kind={kind})");
-        { var returnedAt13 = BubbleSections.Kind(kind); if (RuleLog.IsOn()) ModLog.Every("BubbleLabels.Kind:13", 2d, $"BubbleLabels.Kind: returns {returnedAt13} (line 13)"); return returnedAt13; }
+        { var kindResult = BubbleSections.Kind(kind); if (RuleLog.IsOn()) ModLog.Every("BubbleLabels.Kind:13", 2d, $"BubbleLabels.Kind: returns {kindResult} (line 13)"); return kindResult; }
     }
 
     internal static string Target(BubbleTarget target)
