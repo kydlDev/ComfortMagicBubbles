@@ -22,7 +22,7 @@ Makes the magic bubbles of Valheim readable and pretty: change the **opacity, co
 Shield generators and Forsaken power shields are not touched.
 
 ## How to use
-- Requires **KydlCore** (installed automatically by the mod manager).
+- Requires **KydlCore 1.3.0 or newer** (installed automatically by the mod manager).
 - Open the KY hub with **F6** and choose the tab of your staff (**Staff of Protection**, **Northern Vengeance** or **Goblin Shaman shield**): its appearance and pattern are there, and its **Colour** panel is at the end of the tab. The colour editor opens only when you click **Pick colour**. A 3D preview of the bubble in each tab shows your changes as you make them. The auto-fade rules are in the **Auto-fade** tab. Changes apply live.
 
 ## Configuration

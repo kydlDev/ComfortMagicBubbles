@@ -4,7 +4,7 @@
     "requireMods":  [
                         {
                             "guid":  "com.kydldev.ComfortMagicBubbles",
-                            "minVersion":  "1.0.2"
+                            "minVersion":  "1.0.3"
                         },
                         {
                             "guid":  "com.kydldev.KydlCore",

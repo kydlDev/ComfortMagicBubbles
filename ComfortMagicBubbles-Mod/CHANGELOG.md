@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.3
+
+### Changed
+- Needs KydlCore 1.3.0 or newer.
+- Every text of the F6 page is now in the language files (config text), checked by a lab test.
+- The 3D preview windows log the exact exception when the scene cannot be made.
+
 ## 1.0.2
 
 ### New

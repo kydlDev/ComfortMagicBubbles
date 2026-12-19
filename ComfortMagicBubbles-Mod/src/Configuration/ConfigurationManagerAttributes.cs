@@ -7,7 +7,5 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal sealed class ConfigurationManagerAttributes
 {
-#pragma warning disable S1104, CA1051 // the Configuration Manager reads public FIELDS with exactly these names
-    public int? Order;
-#pragma warning restore S1104, CA1051
+    internal int? Order;
 }
