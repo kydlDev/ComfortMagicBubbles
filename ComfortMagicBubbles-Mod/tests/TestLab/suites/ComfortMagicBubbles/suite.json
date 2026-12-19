@@ -121,6 +121,7 @@
     "tests":  [
                   "startup-clean",
                   "hub-page",
+                  "config-text",
                   "feature-toggle",
                   "bubble-self-colour",
                   "bubble-default-colour-wins",
