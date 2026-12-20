@@ -369,16 +369,11 @@ internal sealed class StyledBubble : MonoBehaviour
     /// </summary>
     private bool Paint()
     {
-        BubblesFeature feature = BubblesFeature.Instance;
-        bool running = feature != null && feature.Running;
-        BubbleColorChoice choice = running && !IsPreview
-            ? feature.Choose(Kind, Target(out string playerName), playerName)
-            : BubbleColorChoice.GameDefault;
-        _look = running ? feature.LookOf(Kind) : BubbleLook.Game;
+        bool running = FeatureRunning();
+        BubbleColorChoice choice = ChooseColour(running);
+        _look = running ? BubblesFeature.Instance.LookOf(Kind) : BubbleLook.Game;
         _recolour = running && !choice.UseGameColor;
-        _colour = _recolour
-            ? new Color(choice.Color.R / Number255, choice.Color.G / 255f, choice.Color.B / 255f)
-            : Color.white;
+        _colour = _recolour ? ToColor(choice.Color) : Color.white;
         if (!running)
         {
             // Feature off: the game's own look at once, no fade left over.
@@ -393,47 +388,75 @@ internal sealed class StyledBubble : MonoBehaviour
             $"pattern {_look.Pattern.Pattern} (shown {_patternShown}), " +
             $"colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
             $"auto-fade {Fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
-        if (_patternShown)
+        bool painted = PaintMatches(shown);
+        if (RuleLog.IsOn())
         {
-            bool paint = Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown));
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("StyledBubble.Paint:349", RuleLog.StatusSeconds,
-                    $"StyledBubble.Paint: returns {paint} (line 349)");
-            }
-
-            {
-                bool paintValue = paint;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.Paint:352", RuleLog.StatusSeconds,
-                        $"StyledBubble.Paint: returns {paintValue} (line 352)");
-                }
-
-                return paintValue;
-            }
+            ModLog.Every("StyledBubble.Paint", RuleLog.StatusSeconds,
+                $"StyledBubble.Paint: returns {painted}");
         }
 
+        return painted;
+    }
+
+    /// The bubbles feature exists and is switched on.
+    private static bool FeatureRunning()
+    {
+        BubblesFeature feature = BubblesFeature.Instance;
+        bool running = feature != null && feature.Running;
+        if (RuleLog.IsOn())
         {
-            bool paintResult = !_material.HasProperty(ColorId) ||
-                               Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("StyledBubble.Paint:360", RuleLog.StatusSeconds,
-                    $"StyledBubble.Paint: returns {paintResult} (line 360)");
-            }
-
-            {
-                bool paint2 = paintResult;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.Paint:363", RuleLog.StatusSeconds,
-                        $"StyledBubble.Paint: returns {paint2} (line 363)");
-                }
-
-                return paint2;
-            }
+            ModLog.Every("StyledBubble.FeatureRunning", RuleLog.StatusSeconds,
+                $"StyledBubble.FeatureRunning: returns {running}");
         }
+
+        return running;
+    }
+
+    /// The colour the settings choose for this bubble (the game's own while the feature is off or in the preview).
+    private BubbleColorChoice ChooseColour(bool running)
+    {
+        BubbleColorChoice choice = BubbleColorChoice.GameDefault;
+        if (running && !IsPreview)
+        {
+            choice = BubblesFeature.Instance.Choose(Kind, Target(out string playerName), playerName);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.ChooseColour", RuleLog.StatusSeconds,
+                $"StyledBubble.ChooseColour: running={running}, returns {choice}");
+        }
+
+        return choice;
+    }
+
+    /// The colour of a stored 0-255 colour as a Unity colour.
+    private static Color ToColor(BubbleRgb rgb)
+    {
+        var colour = new Color(rgb.R / Number255, rgb.G / Number255, rgb.B / Number255);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.ToColor", RuleLog.StatusSeconds,
+                $"StyledBubble.ToColor: rgb={rgb}, returns {colour}");
+        }
+
+        return colour;
+    }
+
+    /// The bubble material (or the pattern material) carries the opacity that was just written.
+    private bool PaintMatches(BubbleLook shown)
+    {
+        bool matches = _patternShown
+            ? Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown))
+            : !_material.HasProperty(ColorId) ||
+              Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.PaintMatches", RuleLog.StatusSeconds,
+                $"StyledBubble.PaintMatches: shown={shown}, returns {matches}");
+        }
+
+        return matches;
     }
 
     /// <summary>
@@ -442,12 +465,6 @@ internal sealed class StyledBubble : MonoBehaviour
     /// </summary>
     private BubbleLook Render()
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("StyledBubble.Render", RuleLog.StatusSeconds,
-                $"StyledBubble.Render: wearer={(Wearer != null ? Wearer.name : "none")}, sphere={_sphere != null}");
-        }
-
         BubbleLook shown = _look.WithFade(Fade);
         bool invisible = shown.Pattern.IsInvisible;
         if (invisible)
@@ -460,12 +477,41 @@ internal sealed class StyledBubble : MonoBehaviour
             _sphere.enabled = !invisible;
         }
 
-        // A pattern, or the clear glass that replaces the game's bubble below 100 % reflection
-        // (BubbleLook.UsesClearGlass), is drawn by the mod's shader.
-        _patternShown = (!shown.Pattern.IsGame || shown.UsesClearGlass) && !invisible && PatternShader.Available &&
-                        _sphere != null;
-        bool lightsRecolour = _recolour;
-        Color lightsColour = _colour;
+        _patternShown = ShowsPattern(shown, invisible);
+        WriteSurface(shown, out bool lightsRecolour, out Color lightsColour);
+        _lights.Apply(lightsRecolour, lightsColour, shown);
+        _smoke.Apply(lightsRecolour, lightsColour, shown);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.Render", RuleLog.StatusSeconds,
+                $"StyledBubble.Render: wearer={(Wearer != null ? Wearer.name : "none")}, sphere={_sphere != null}, " +
+                $"returns {shown}");
+        }
+
+        return shown;
+    }
+
+    /// A pattern, or the clear glass that replaces the game's bubble below 100 % reflection
+    /// (BubbleLook.UsesClearGlass), is drawn by the mod's shader.
+    private bool ShowsPattern(BubbleLook shown, bool invisible)
+    {
+        bool wanted = !shown.Pattern.IsGame || shown.UsesClearGlass;
+        bool possible = !invisible && PatternShader.Available && _sphere != null;
+        bool drawn = wanted && possible;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.ShowsPattern", RuleLog.StatusSeconds,
+                $"StyledBubble.ShowsPattern: invisible={invisible}, returns {drawn}");
+        }
+
+        return drawn;
+    }
+
+    /// Writes the pattern or the game's look; gives the colour that light and smoke follow.
+    private void WriteSurface(BubbleLook shown, out bool lightsRecolour, out Color lightsColour)
+    {
+        lightsRecolour = _recolour;
+        lightsColour = _colour;
         if (_patternShown)
         {
             WritePattern(shown);
@@ -473,9 +519,8 @@ internal sealed class StyledBubble : MonoBehaviour
             {
                 // The pattern's own colour also tints the bubble's light and smoke while the player keeps the game
                 // colour.
-                BubbleRgb own = BubblePatterns.Info(shown.Pattern.Pattern).Colour;
                 lightsRecolour = true;
-                lightsColour = new Color(own.R / Number255, own.G / 255f, own.B / 255f);
+                lightsColour = ToColor(BubblePatterns.Info(shown.Pattern.Pattern).Colour);
             }
         }
         else
@@ -485,26 +530,10 @@ internal sealed class StyledBubble : MonoBehaviour
             WriteGameLook(shown);
         }
 
-        _lights.Apply(lightsRecolour, lightsColour, shown);
-        _smoke.Apply(lightsRecolour, lightsColour, shown);
+        if (RuleLog.IsOn())
         {
-            BubbleLook render = shown;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("StyledBubble.Render:422", RuleLog.StatusSeconds,
-                    $"StyledBubble.Render: returns {render} (line 422)");
-            }
-
-            {
-                BubbleLook renderResult = render;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.Render:425", RuleLog.StatusSeconds,
-                        $"StyledBubble.Render: returns {renderResult} (line 425)");
-                }
-
-                return renderResult;
-            }
+            ModLog.Every("StyledBubble.WriteSurface", RuleLog.StatusSeconds,
+                $"StyledBubble.WriteSurface: shown={shown}, pattern {_patternShown}, lights recolour {lightsRecolour}");
         }
     }
 
@@ -551,54 +580,89 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         float now = Time.unscaledTime;
         Camera camera = Camera.main;
-        bool applicable = !IsPreview && !_recolour && _sphere != null && _patternShown && _look.UsesClearGlass &&
-                          _patternMaterial != null && camera != null;
-        if (!applicable || now < _nextGuard || now < _nextGuardAny)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("StyledBubble.WatchGlass:skip", Number5,
-                    $"StyledBubble.WatchGlass: nothing to check (applicable {applicable}, next check " +
-                    $"in {_nextGuard - now:0.0} s, any bubble in {_nextGuardAny - now:0.0} s)");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.WatchGlass:482", RuleLog.StatusSeconds,
-                        $"StyledBubble.WatchGlass: returns (line 482) - applicable={applicable}");
-                }
-
-                return;
-            }
+            ModLog.Every("StyledBubble.WatchGlass", RuleLog.StatusSeconds,
+                $"StyledBubble.WatchGlass: now={now}, glass level {GlassLevel}, camera {camera != null}");
         }
 
-        _nextGuard = now + GlassGlowGuard.SlowSeconds;
-        _nextGuardAny = now + Number0p1;
-        if (!BubbleScreenMeter.Measure(camera, _sphere, GuardShotWidth, out float glass, out _, out string whyGlass,
-                out _))
+        if (GlassCheckDue(now, camera))
         {
-            if (RuleLog.IsOn())
+            _nextGuard = now + GlassGlowGuard.SlowSeconds;
+            DelayAnyGlassCheck(now + Number0p1);
+            if (TryMeasureGlass(camera, out float glass, out float game))
             {
-                ModLog.Every("StyledBubble.WatchGlass:glass", Number5,
-                    $"StyledBubble.WatchGlass: the glass could not be measured ({whyGlass})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.WatchGlass:496", RuleLog.StatusSeconds,
-                        $"StyledBubble.WatchGlass: returns (line 496) - whyGlass={whyGlass}");
-                }
-
-                return;
+                ApplyGlassLevel(now, glass, game);
             }
         }
+    }
 
+    /// The glass check is wanted now (applicable and neither this bubble nor any other was checked a moment ago).
+    private bool GlassCheckDue(float now, Camera camera)
+    {
+        bool own = !IsPreview && !_recolour && _sphere != null;
+        bool glassShown = _patternShown && _look.UsesClearGlass && _patternMaterial != null;
+        bool applicable = own && glassShown && camera != null;
+        bool due = applicable && now >= _nextGuard && now >= _nextGuardAny;
+        if (!due && RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.WatchGlass:skip", Number5,
+                $"StyledBubble.WatchGlass: nothing to check (applicable {applicable}, next check " +
+                $"in {_nextGuard - now:0.0} s, any bubble in {_nextGuardAny - now:0.0} s)");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.GlassCheckDue", RuleLog.StatusSeconds,
+                $"StyledBubble.GlassCheckDue: now={now}, returns {due}");
+        }
+
+        return due;
+    }
+
+    /// No other bubble is checked before this time.
+    private static void DelayAnyGlassCheck(float until)
+    {
+        _nextGuardAny = until;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.DelayAnyGlassCheck", RuleLog.StatusSeconds,
+                $"StyledBubble.DelayAnyGlassCheck: until={until}");
+        }
+    }
+
+    /// Measures the glass and the game's look on screen; false when one could not be measured.
+    private bool TryMeasureGlass(Camera camera, out float glass, out float game)
+    {
+        game = 0f;
+        bool measured = BubbleScreenMeter.Measure(camera, _sphere, GuardShotWidth, out glass, out _,
+            out string whyGlass, out _);
+        if (measured)
+        {
+            measured = MeasureGameLook(camera, out game);
+        }
+        else
+        {
+            ModLog.Every("StyledBubble.WatchGlass:glass", Number5,
+                $"StyledBubble.WatchGlass: the glass could not be measured ({whyGlass})");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.TryMeasureGlass", RuleLog.StatusSeconds,
+                $"StyledBubble.TryMeasureGlass: glass={glass}, game={game}, returns {measured}");
+        }
+
+        return measured;
+    }
+
+    /// The game's look is rendered for one shot, then the glass is put back.
+    private bool MeasureGameLook(Camera camera, out float game)
+    {
         BubbleLook shown = _look.WithFade(Fade);
-        float game;
         bool measured;
         string whyGame;
+        game = 0f;
         ShowMaterial(_material);
         try
         {
@@ -612,52 +676,40 @@ internal sealed class StyledBubble : MonoBehaviour
 
         if (!measured)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("StyledBubble.WatchGlass:game", Number5,
-                    $"StyledBubble.WatchGlass: the game's look could not be measured ({whyGame})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.WatchGlass:522", RuleLog.StatusSeconds,
-                        $"StyledBubble.WatchGlass: returns (line 522) - whyGame={whyGame}");
-                }
-
-                return;
-            }
+            ModLog.Every("StyledBubble.WatchGlass:game", Number5,
+                $"StyledBubble.WatchGlass: the game's look could not be measured ({whyGame})");
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.MeasureGameLook", RuleLog.StatusSeconds,
+                $"StyledBubble.MeasureGameLook: game={game}, returns {measured}");
+        }
+
+        return measured;
+    }
+
+    /// Lowers or raises the glass glow by what the measured rise says and schedules the next check.
+    private void ApplyGlassLevel(float now, float glass, float game)
+    {
         float rise = glass - game;
         int level = GlassGlowGuard.NextLevel(rise, GlassLevel);
         _nextGuard = now + GlassGlowGuard.CheckSeconds(rise, level);
         if (level == GlassLevel)
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("StyledBubble.WatchGlass:same", Number5,
-                    $"StyledBubble.WatchGlass: rise {rise:+0.000;-0.000} (glass {glass:0.000}, game {game:0.000}) " +
-                    $"keeps level {GlassLevel}");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.WatchGlass:537", RuleLog.StatusSeconds,
-                        $"StyledBubble.WatchGlass: returns (line 537) - level={level}");
-                }
-
-                return;
-            }
+            ModLog.Every("StyledBubble.WatchGlass:same", Number5,
+                $"StyledBubble.WatchGlass: rise {rise:+0.000;-0.000} (glass {glass:0.000}, game {game:0.000}) " +
+                $"keeps level {GlassLevel}");
         }
-
-        ModLog.Info(
-            $"StyledBubble: '{name}' ({Kind}) clear glass {rise:+0.000;-0.000} whiter than the game's bubble " +
-            $"(early {GlassGlowGuard.Early:0.000}, limit {GlassGlowGuard.Limit:0.000}) - " +
-            $"glow {GlassGlowGuard.GlowOf(GlassLevel):0.00} -> {GlassGlowGuard.GlowOf(level):0.00}");
-        GlassLevel = level;
-        _patternMaterial.SetFloat(GlassGlowId, GlassGlowGuard.GlowOf(level));
+        else
+        {
+            ModLog.Info(
+                $"StyledBubble: '{name}' ({Kind}) clear glass {rise:+0.000;-0.000} whiter than the game's bubble " +
+                $"(early {GlassGlowGuard.Early:0.000}, limit {GlassGlowGuard.Limit:0.000}) - " +
+                $"glow {GlassGlowGuard.GlowOf(GlassLevel):0.00} -> {GlassGlowGuard.GlowOf(level):0.00}");
+            GlassLevel = level;
+            _patternMaterial.SetFloat(GlassGlowId, GlassGlowGuard.GlowOf(level));
+        }
     }
 
     /// <summary>
@@ -685,7 +737,7 @@ internal sealed class StyledBubble : MonoBehaviour
         // Opacity setting).
         Color own = glass
             ? new Color(_gameColor.r, _gameColor.g, _gameColor.b)
-            : new Color(info.Colour.R / 255f, info.Colour.G / 255f, info.Colour.B / 255f);
+            : ToColor(info.Colour);
         Color colour = _recolour ? _colour : own;
         _patternMaterial.SetFloat(PatternId, glass ? BubblePatterns.GlassShaderId : info.ShaderId);
         _patternMaterial.SetColor(ColorId, colour);
