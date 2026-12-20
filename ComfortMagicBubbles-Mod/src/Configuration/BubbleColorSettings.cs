@@ -18,6 +18,8 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal sealed class BubbleColorSettings
 {
+    private const int Number22 = 2;
+
     private const int Number2 = 2;
 
     private const string PlayerPrefix = " - Player: ";
@@ -361,7 +363,7 @@ internal sealed class BubbleColorSettings
                 // today's name
                 if (text.Length > Number2 && text[0] == '[' && text[text.Length - 1] == ']')
                 {
-                    sections.Add(BubbleSections.Migrate(text.Substring(1, text.Length - 2)));
+                    sections.Add(BubbleSections.Migrate(text.Substring(1, text.Length - Number22)));
                 }
             }
         }

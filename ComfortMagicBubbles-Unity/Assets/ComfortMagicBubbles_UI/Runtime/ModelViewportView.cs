@@ -16,6 +16,9 @@ namespace ComfortMagicBubbles.Ui;
 /// </summary>
 internal static class ModelViewportView
 {
+    private const int Number42 = 4;
+    private const int Number102 = 10;
+
     /// `title` = shown top-left, `modelId` = what makeScene's rig shows, `hint` / `reset` / `unavailable` = the texts
     /// (the caller localizes).
     internal static VisualElement Build(string title, string modelId, Func<IModelScene> makeScene,
@@ -26,10 +29,10 @@ internal static class ModelViewportView
         var frame = new VisualElement { name = "kydl-viewport" };
         frame.style.flexShrink = 0;
         frame.style.height = settings.FrameHeight;
-        frame.style.marginTop = 10;
+        frame.style.marginTop = Number102;
         frame.style.backgroundColor = UiKit.Track;
         UiKit.Borders(frame, 1, UiKit.Border);
-        UiKit.Radius(frame, 4);
+        UiKit.Radius(frame, Number42);
         frame.style.overflow = Overflow.Hidden; // what is zoomed past the frame is never shown
 
         IModelScene scene = null;
@@ -59,6 +62,14 @@ internal static class ModelViewportView
     /// The live viewport: owns the scene (disposed when the window goes away), the orbit and the input.
     private sealed class Viewport
     {
+        private const float Number8 = 8f;
+        private const int Number16 = 16;
+        private const int Number250 = 250;
+        private const int Number4 = 4;
+        private const int Number6 = 6;
+        private const int Number82 = 8;
+        private const int Number10 = 10;
+
         private readonly VisualElement _frame;
         private readonly Image _image;
         private readonly string _modelId;
@@ -88,22 +99,22 @@ internal static class ModelViewportView
 
             Label name = UiKit.TextLabel(title ?? "", TextRole.Section);
             name.style.position = Position.Absolute;
-            name.style.left = 10;
-            name.style.top = 6;
+            name.style.left = Number10;
+            name.style.top = Number6;
             name.pickingMode = PickingMode.Ignore;
             frame.Add(name);
 
             Label hintLabel = UiKit.TextLabel(hint ?? "", TextRole.SmallNote);
             hintLabel.style.position = Position.Absolute;
-            hintLabel.style.left = 10;
-            hintLabel.style.bottom = 8;
+            hintLabel.style.left = Number10;
+            hintLabel.style.bottom = Number82;
             hintLabel.pickingMode = PickingMode.Ignore;
             frame.Add(hintLabel);
 
             var buttons = new VisualElement { name = "kydl-viewport-buttons" };
             buttons.style.position = Position.Absolute;
-            buttons.style.right = 6;
-            buttons.style.bottom = 4;
+            buttons.style.right = Number6;
+            buttons.style.bottom = Number4;
             buttons.style.flexDirection = FlexDirection.Row;
             buttons.Add(UiControls.Button("+", () => Changed(_orbit.StepZoom(1f), "zoom in button")));
             buttons.Add(UiControls.Button("-", () => Changed(_orbit.StepZoom(-1f), "zoom out button")));
@@ -125,7 +136,7 @@ internal static class ModelViewportView
                 {
                     Draw(null);
                 }
-            }).Every(250);
+            }).Every(Number250);
 
             bool shown = _scene.Show(_modelId);
             _orbit.Reset();
@@ -231,7 +242,7 @@ internal static class ModelViewportView
             Rect r = frame.contentRect;
             float scale = PixelsPerPoint();
             int w = Mathf.RoundToInt(r.width * scale), h = Mathf.RoundToInt(r.height * scale);
-            if (w < 16 || h < 16)
+            if (w < Number16 || h < 16)
             {
                 UiLog.Verbose("ModelViewportView: frame " + r.width + "x" + r.height +
                               " UI px is too small (hidden tab?), no texture");
@@ -260,7 +271,7 @@ internal static class ModelViewportView
             }
 
             float height = s.targetTexture != null ? s.targetTexture.height : Screen.height;
-            return Mathf.Clamp(height / s.referenceResolution.y, 0.25f, 8f);
+            return Mathf.Clamp(height / s.referenceResolution.y, 0.25f, Number8);
         }
 
         private void Changed(bool changed, string entry)

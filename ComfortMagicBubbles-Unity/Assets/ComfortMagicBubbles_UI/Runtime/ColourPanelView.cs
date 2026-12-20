@@ -16,6 +16,12 @@ namespace ComfortMagicBubbles.Ui;
 /// </summary>
 internal static class ColourPanelView
 {
+    private const float Number0p35 = 0.35f;
+    private const int Number4 = 4;
+    private const int Number6 = 6;
+    private const int Number22 = 22;
+    private const int Number28 = 28;
+
     internal static VisualElement Build(BubbleKindPage kind)
     {
         var panel = new VisualElement();
@@ -61,11 +67,11 @@ internal static class ColourPanelView
         // The saved colour, always visible on the row (user, 2026-11-13); dimmed while "Default color" is on (the
         // colour is then not used).
         var swatch = new VisualElement();
-        swatch.style.width = 28;
-        swatch.style.height = 22;
+        swatch.style.width = Number28;
+        swatch.style.height = Number22;
         swatch.style.flexShrink = 0;
-        swatch.style.marginLeft = 6;
-        UiKit.Radius(swatch, 4);
+        swatch.style.marginLeft = Number6;
+        UiKit.Radius(swatch, Number4);
         UiKit.Borders(swatch, 1, UiKit.Border);
 
         void ShowSwatch()
@@ -75,7 +81,7 @@ internal static class ColourPanelView
                 swatch.style.backgroundColor = c;
             }
 
-            swatch.style.opacity = useGame ? 0.35f : 1f;
+            swatch.style.opacity = useGame ? Number0p35 : 1f;
             swatch.tooltip = saved + (useGame ? " (not used while 'Default color' is on)" : "");
         }
 

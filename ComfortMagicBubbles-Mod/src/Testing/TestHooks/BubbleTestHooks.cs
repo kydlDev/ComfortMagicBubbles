@@ -20,6 +20,9 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static partial class BubbleTestHooks
 {
+    private const float Number255 = 255f;
+    private const float Number100 = 100f;
+
     private static readonly Dictionary<string, string> PrefabOf = new()
     {
         ["Staff_shield"] = "vfx_StaffShield",
@@ -186,7 +189,7 @@ internal static partial class BubbleTestHooks
         }
 
         float alpha = material.HasProperty("_Opacity") ? material.GetFloat("_Opacity") : material.GetColor("_Color").a;
-        return Mathf.RoundToInt(alpha * 100f).ToString();
+        return Mathf.RoundToInt(alpha * Number100).ToString();
     }
 
     /// Whether the bubble's sphere is switched on: "True" / "False", or "none" / "no sphere".
@@ -283,9 +286,9 @@ internal static partial class BubbleTestHooks
         }
 
         Color c = renderer.sharedMaterial.GetColor("_Color");
-        return "#" + Mathf.RoundToInt(c.r * 255f).ToString("X2") +
-               Mathf.RoundToInt(c.g * 255f).ToString("X2") +
-               Mathf.RoundToInt(c.b * 255f).ToString("X2") + "/" + Mathf.RoundToInt(c.a * 100f);
+        return "#" + Mathf.RoundToInt(c.r * Number255).ToString("X2") +
+               Mathf.RoundToInt(c.g * Number255).ToString("X2") +
+               Mathf.RoundToInt(c.b * Number255).ToString("X2") + "/" + Mathf.RoundToInt(c.a * 100f);
     }
 
     /// Removes the simulated replicated bubble.

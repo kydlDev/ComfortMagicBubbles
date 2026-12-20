@@ -20,6 +20,8 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal static class ModSettings
 {
+    private const int Number2 = 2;
+
     // [General]
     public static ConfigEntry<bool> EnableMod;
 
@@ -72,7 +74,7 @@ internal static class ModSettings
         PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
             BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
         IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += 2)
+        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += Number2)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
             bool b;

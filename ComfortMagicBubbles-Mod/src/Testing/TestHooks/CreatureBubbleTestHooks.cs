@@ -21,6 +21,8 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class CreatureBubbleTestHooks
 {
+    private const float Number2p5 = 2.5f;
+
     /// <summary>
     ///     Tameable.Tame is private; the game's public entry (its "tame" console command) tames every tameable creature
     ///     in a radius. 2 m = only the test creature.
@@ -171,7 +173,7 @@ internal static class CreatureBubbleTestHooks
             return Reason($"'{tag}' ({creature.name}) has no game saddle (Sadle)");
         }
 
-        creature.transform.position = player.transform.position + player.transform.forward * 2.5f;
+        creature.transform.position = player.transform.position + player.transform.forward * Number2p5;
         Physics.SyncTransforms();
         Tameable tameable = creature.GetComponent<Tameable>();
         bool accepted = saddle.Interact(player, false, false);

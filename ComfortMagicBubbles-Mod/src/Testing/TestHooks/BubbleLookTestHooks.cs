@@ -16,6 +16,8 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class BubbleLookTestHooks
 {
+    private const float Number0p0722 = 0.0722f;
+
     private const int ShotWidth = 480;
     private static float _baseWhiteness = -1f, _baseLuma = -1f;
 
@@ -163,7 +165,7 @@ internal static class BubbleLookTestHooks
 
     private static float Luma(Color c)
     {
-        return 0.2126f * c.r + 0.7152f * c.g + 0.0722f * c.b;
+        return 0.2126f * c.r + 0.7152f * c.g + Number0p0722 * c.b;
     }
 
     /// <summary>

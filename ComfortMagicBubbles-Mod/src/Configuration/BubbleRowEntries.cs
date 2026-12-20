@@ -15,6 +15,10 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal sealed class BubbleRowEntries
 {
+    private const int Number4 = 4;
+    private const int Number3 = 3;
+    private const int Number2 = 2;
+
     internal const string UseGameKey = "Default color",
         RedKey = "Red",
         GreenKey = "Green",
@@ -54,15 +58,15 @@ internal sealed class BubbleRowEntries
         Red = config.Bind(section, RedKey, seed.Color.R,
             new ConfigDescription(
                 $"Red part (0-255) of the bubble colour for {what}. Used only while 'Default color' is OFF.", channel,
-                new ConfigurationManagerAttributes { Order = FirstOrder - 2 }));
+                new ConfigurationManagerAttributes { Order = FirstOrder - Number2 }));
         Green = config.Bind(section, GreenKey, seed.Color.G,
             new ConfigDescription(
                 $"Green part (0-255) of the bubble colour for {what}. Used only while 'Default color' is OFF.", channel,
-                new ConfigurationManagerAttributes { Order = FirstOrder - 3 }));
+                new ConfigurationManagerAttributes { Order = FirstOrder - Number3 }));
         Blue = config.Bind(section, BlueKey, seed.Color.B,
             new ConfigDescription(
                 $"Blue part (0-255) of the bubble colour for {what}. Used only while 'Default color' is OFF.", channel,
-                new ConfigurationManagerAttributes { Order = FirstOrder - 4 }));
+                new ConfigurationManagerAttributes { Order = FirstOrder - Number4 }));
 
         // Red / Green / Blue are the saved truth: a Hex left over from an older edit of the file is rewritten from them
         SyncHexFromChannels();

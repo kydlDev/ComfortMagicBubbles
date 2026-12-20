@@ -13,6 +13,9 @@ namespace ComfortMagicBubbles.Integrations.Unity;
 /// </summary>
 internal static class BubbleScreenMeter
 {
+    private const int Number50 = 50;
+    private const float Number2552 = 255f;
+
     private const float Number255 = 255f;
 
     /// <summary>
@@ -86,13 +89,13 @@ internal static class BubbleScreenMeter
                 Color32 c = colours[y * w + x];
                 sum += Mathf.Min(c.r, Mathf.Min(c.g, c.b)) / Number255;
                 sr += c.r / Number255;
-                sg += c.g / 255f;
-                sb += c.b / 255f;
+                sg += c.g / Number2552;
+                sb += c.b / Number2552;
                 pixels++;
             }
         }
 
-        if (pixels < 50)
+        if (pixels < Number50)
         {
             why = $"only {pixels} pixel(s) of the bubble on screen (radius {radius:0.0} px)";
             if (RuleLog.IsOn())

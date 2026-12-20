@@ -13,6 +13,8 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class BubbleSituationTestHooks
 {
+    private const float Number0p5 = 0.5f;
+
     private const float InteriorTestHeight = 5000f, GroundClearance = 0.5f;
 
     /// Puts the local player at interior height or back on the ground where he stands. The game treats everything above
@@ -58,7 +60,7 @@ internal static class BubbleSituationTestHooks
         }
 
         env.m_debugTimeOfDay = true;
-        env.m_debugTime = night ? 0f : 0.5f;
+        env.m_debugTime = night ? 0f : Number0p5;
         return night ? "night requested" : "day requested";
     }
 

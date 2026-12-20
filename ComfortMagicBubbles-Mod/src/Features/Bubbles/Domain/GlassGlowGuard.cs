@@ -18,6 +18,8 @@ namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 /// </summary>
 internal static class GlassGlowGuard
 {
+    private const int Number2 = 2;
+
     /// <summary>The rise the adjustments aim for (less is fine).</summary>
     internal const float Target = 0.02f;
 
@@ -91,8 +93,8 @@ internal static class GlassGlowGuard
                 $"GlassGlowGuard.NextLevelFrom(rise={rise}, level={level})");
         }
 
-        return rise >= Limit ? Math.Min(MaxLevel, Math.Max(level + 1, 2)) :
-            rise >= Early ? Math.Min(2, level + 1) : level;
+        return rise >= Limit ? Math.Min(MaxLevel, Math.Max(level + 1, Number2)) :
+            rise >= Early ? Math.Min(Number2, level + 1) : level;
     }
 
     /// <summary>

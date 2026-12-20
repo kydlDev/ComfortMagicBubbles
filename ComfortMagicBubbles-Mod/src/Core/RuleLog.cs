@@ -15,6 +15,8 @@ namespace ComfortMagicBubbles.Core;
 /// </summary>
 public static class RuleLog
 {
+    private const double Number1000 = 1000d;
+
     /// <summary>Seconds between two status lines of one key (the throttle of every per-call debug line).</summary>
     public const double StatusSeconds = 2d;
 
@@ -65,7 +67,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * 1000d)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * Number1000)
             {
                 return false;
             }
