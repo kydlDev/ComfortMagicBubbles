@@ -6,6 +6,14 @@
 - Needs KydlCore 1.3.0 or newer.
 - Every text of the F6 page is now in the language files (config text), checked by a lab test.
 - The 3D preview windows log the exact exception when the scene cannot be made.
+- Inside: the code was reworked to the current code-quality rules (smaller methods, no suppressed warnings); nothing you see in game changes.
+
+### Testing
+- Unit tests: 239 passed.
+- Integration tests: 71 passed.
+- Coverage of the testable code: 98.1%. Mutation testing (Stryker): 98.3% of the mutants are caught by the tests.
+- Static analysis (SonarQube): no Medium or High issues.
+- TestLab tests (in game with DrakesTestLab): the full suite of 43 tests per run, run 3 times in a row on the release build.
 
 ## 1.0.2
 
