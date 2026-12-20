@@ -1,19 +1,22 @@
+using System;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 
 namespace ComfortMagicBubbles.Tests.Unit;
 
 public class BubbleColorBookTests
 {
-    static readonly BubbleRgb Red = new BubbleRgb(255, 0, 0);
-    static readonly BubbleRgb Green = new BubbleRgb(0, 255, 0);
-    static readonly BubbleRgb Blue = new BubbleRgb(0, 0, 255);
+    private static readonly BubbleRgb Red = new(255, 0, 0);
+    private static readonly BubbleRgb Green = new(0, 255, 0);
+    private static readonly BubbleRgb Blue = new(0, 0, 255);
 
     [Test]
     public void NewBook_EveryRowIsGameColor()
     {
         var book = new BubbleColorBook();
-        foreach (BubbleTarget target in System.Enum.GetValues(typeof(BubbleTarget)))
+        foreach (BubbleTarget target in Enum.GetValues(typeof(BubbleTarget)))
+        {
             Assert.That(book.Resolve(target, "Anyone").UseGameColor, Is.True, target.ToString());
+        }
     }
 
     [Test]
@@ -25,7 +28,7 @@ public class BubbleColorBookTests
         Assert.That(book.EnsurePlayer("Player2"), Is.True);
         Assert.That(book.EnsurePlayer("Player2"), Is.False);
 
-        var row = book.GetPlayer("Player2");
+        BubbleColorChoice row = book.GetPlayer("Player2");
         Assert.That(row.UseGameColor, Is.True);
         Assert.That(row.Color, Is.EqualTo(Green));
         Assert.That(book.PlayerNames, Is.EqualTo(new[] { "Player2" }));
@@ -76,7 +79,7 @@ public class BubbleColorBookTests
         var book = new BubbleColorBook();
         book.SetRow(BubbleTarget.OtherPlayer, new BubbleColorChoice(false, Green));
 
-        var row = book.Resolve(BubbleTarget.OtherPlayer, "Stranger");
+        BubbleColorChoice row = book.Resolve(BubbleTarget.OtherPlayer, "Stranger");
 
         Assert.That(row.UseGameColor, Is.False);
         Assert.That(row.Color, Is.EqualTo(Green));

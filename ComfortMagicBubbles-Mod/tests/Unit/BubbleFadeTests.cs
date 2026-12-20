@@ -1,5 +1,4 @@
 using ComfortMagicBubbles.Features.Bubbles.Domain;
-using NUnit.Framework;
 
 namespace ComfortMagicBubbles.UnitTests;
 
@@ -7,7 +6,7 @@ namespace ComfortMagicBubbles.UnitTests;
 [TestFixture]
 public class BubbleFadeTests
 {
-    const float Tolerance = 0.0001f;
+    private const float Tolerance = 0.0001f;
 
     [TestCase(-1f, 0f)]
     [TestCase(-0.001f, 0f)]
@@ -34,7 +33,10 @@ public class BubbleFadeTests
     }
 
     [Test]
-    public void Unset_IsNotDimmed() => Assert.That(default(BubbleFade).Opacity, Is.EqualTo(1f).And.EqualTo(default(BubbleFade).Light));
+    public void Unset_IsNotDimmed()
+    {
+        Assert.That(default(BubbleFade).Opacity, Is.EqualTo(1f).And.EqualTo(default(BubbleFade).Light));
+    }
 
     [Test]
     public void SameFactors_AreEqual_AndHashTheSame()
@@ -48,14 +50,26 @@ public class BubbleFadeTests
     }
 
     [Test]
-    public void DifferentOpacity_IsNotEqual() => Assert.That(new BubbleFade(0.3f, 0.6f).Equals(new BubbleFade(0.5f, 0.6f)), Is.False);
+    public void DifferentOpacity_IsNotEqual()
+    {
+        Assert.That(new BubbleFade(0.3f, 0.6f).Equals(new BubbleFade(0.5f, 0.6f)), Is.False);
+    }
 
     [Test]
-    public void DifferentLight_IsNotEqual() => Assert.That(new BubbleFade(0.3f, 0.6f).Equals(new BubbleFade(0.3f, 0.9f)), Is.False);
+    public void DifferentLight_IsNotEqual()
+    {
+        Assert.That(new BubbleFade(0.3f, 0.6f).Equals(new BubbleFade(0.3f, 0.9f)), Is.False);
+    }
 
     [Test]
-    public void NotABubbleFade_IsNotEqual() => Assert.That(new BubbleFade(0.3f, 0.6f).Equals("0.3"), Is.False);
+    public void NotABubbleFade_IsNotEqual()
+    {
+        Assert.That(new BubbleFade(0.3f, 0.6f).Equals("0.3"), Is.False);
+    }
 
     [Test]
-    public void HashCode_UsesBothFactors() => Assert.That(new BubbleFade(0.3f, 0.6f).GetHashCode(), Is.Not.EqualTo(new BubbleFade(0.3f, 0.9f).GetHashCode()));
+    public void HashCode_UsesBothFactors()
+    {
+        Assert.That(new BubbleFade(0.3f, 0.6f).GetHashCode(), Is.Not.EqualTo(new BubbleFade(0.3f, 0.9f).GetHashCode()));
+    }
 }

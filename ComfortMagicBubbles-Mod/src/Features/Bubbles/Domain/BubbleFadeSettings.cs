@@ -1,9 +1,9 @@
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>
-/// The auto-fade settings as plain values (D-019), read from the config by the game side and handed to <see cref="BubbleFadeRules"/>.
-/// Defaults are the user's starting values of 2026-11-13: every rule on, fade to 30 %, crowd = 3 bubbled characters within 20 m,
-/// camera fade starts 3 m outside the shell, blend over half a second.
+///     The auto-fade settings as plain values (D-019), read from the config by the game side and handed to
+///     <see cref="BubbleFadeRules" />. Defaults are the user's starting values of 2026-11-13: every rule on, fade to 30
+///     %, crowd = 3 bubbled characters within 20 m, camera fade starts 3 m outside the shell, blend over half a second.
 /// </summary>
 internal sealed class BubbleFadeSettings
 {
@@ -12,7 +12,7 @@ internal sealed class BubbleFadeSettings
     internal const float DefaultCameraStartMetres = 3f, MinCameraStartMetres = 0f, MaxCameraStartMetres = 10f;
     internal const float DefaultBlendSeconds = 0.5f, MinBlendSeconds = 0f, MaxBlendSeconds = 3f;
 
-    static readonly BubbleFadeRule DefaultRule = new BubbleFadeRule(true, BubbleFadeRule.DefaultFadeToPercent);
+    private static readonly BubbleFadeRule DefaultRule = new(true, BubbleFadeRule.DefaultFadeToPercent);
 
     /// <summary>The functionality switch ([General] Enable Auto-Fade): off = no rule dims anything.</summary>
     internal bool Enabled { get; set; } = true;
@@ -32,7 +32,10 @@ internal sealed class BubbleFadeSettings
     /// <summary>The camera is near or inside the bubble.</summary>
     internal BubbleFadeRule CameraClose { get; set; } = DefaultRule;
 
-    /// <summary>How far outside the shell the camera rule starts to dim, in metres (at the shell it has reached its "fade to").</summary>
+    /// <summary>
+    ///     How far outside the shell the camera rule starts to dim, in metres (at the shell it has reached its "fade
+    ///     to").
+    /// </summary>
     internal float CameraStartMetres { get; set; } = DefaultCameraStartMetres;
 
     /// <summary>Riding: the rider's and the mount's bubble.</summary>

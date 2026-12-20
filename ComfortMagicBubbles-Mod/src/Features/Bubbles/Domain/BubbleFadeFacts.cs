@@ -1,12 +1,15 @@
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>
-/// What the game side read about ONE bubble in this frame - plain numbers and flags, so the rules need no game type.
-/// A fact that is not set means "does not apply" (false / 0), which dims nothing.
+///     What the game side read about ONE bubble in this frame - plain numbers and flags, so the rules need no game
+///     type. A fact that is not set means "does not apply" (false / 0), which dims nothing.
 /// </summary>
 internal struct BubbleFadeFacts
 {
-    /// <summary>How many players and tamed animals wear a bubble within the crowd radius of the local player (the local player included when bubbled).</summary>
+    /// <summary>
+    ///     How many players and tamed animals wear a bubble within the crowd radius of the local player (the local
+    ///     player included when bubbled).
+    /// </summary>
     internal int BubbledCharactersNearby { get; set; }
 
     /// <summary>This bubble's wearer is one of those counted characters.</summary>

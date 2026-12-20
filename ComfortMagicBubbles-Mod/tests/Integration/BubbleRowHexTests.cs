@@ -2,13 +2,13 @@ using System;
 using System.IO;
 using System.Reflection;
 using BepInEx.Configuration;
-using NUnit.Framework;
 
 namespace ComfortMagicBubbles.Tests.Integration;
 
 /// <summary>
-/// The Hex entry of a colour row stays in sync with Red / Green / Blue in both directions (user 2026-11-16: a hex box for every colour in the F1 menu).
-/// The row class is internal to the mod, so the tests reach it through the built DLL.
+///     The Hex entry of a colour row stays in sync with Red / Green / Blue in both directions (user 2026-11-16: a hex
+///     box for every colour in the F1 menu). The row class is internal to the mod, so the tests reach it through the
+///     built DLL.
 /// </summary>
 public class BubbleRowHexTests
 {
@@ -16,7 +16,10 @@ public class BubbleRowHexTests
     private string _path;
 
     [SetUp]
-    public void SetUp() => _path = Path.Combine(Path.GetTempPath(), "cmb-hex-" + Guid.NewGuid().ToString("N") + ".cfg");
+    public void SetUp()
+    {
+        _path = Path.Combine(Path.GetTempPath(), "cmb-hex-" + Guid.NewGuid().ToString("N") + ".cfg");
+    }
 
     [TearDown]
     public void TearDown()
@@ -32,19 +35,26 @@ public class BubbleRowHexTests
         Type rgb = ModAssembly.Type("ComfortMagicBubbles.Features.Bubbles.Domain.BubbleRgb");
         Type choice = ModAssembly.Type("ComfortMagicBubbles.Features.Bubbles.Domain.BubbleColorChoice");
         object color = Activator.CreateInstance(rgb, All, null, new object[] { r, g, b }, null);
-        object seed = Activator.CreateInstance(choice, All, null, new object[] { false, color }, null);
-        return Activator.CreateInstance(ModAssembly.Type("ComfortMagicBubbles.Configuration.BubbleRowEntries"), All, null,
-            new object[] { new ConfigFile(path, true), "Test - Row", "the test row", seed }, null);
+        object seed = Activator.CreateInstance(choice, All, null, new[] { false, color }, null);
+        return Activator.CreateInstance(ModAssembly.Type("ComfortMagicBubbles.Configuration.BubbleRowEntries"), All,
+            null,
+            new[] { new ConfigFile(path, true), "Test - Row", "the test row", seed }, null);
     }
 
-    private static ConfigEntry<T> Entry<T>(object row, string name) => (ConfigEntry<T>)row.GetType().GetProperty(name, All).GetValue(row, null);
+    private static ConfigEntry<T> Entry<T>(object row, string name)
+    {
+        return (ConfigEntry<T>)row.GetType().GetProperty(name, All).GetValue(row, null);
+    }
 
-    private static int[] Channels(object row) => new[] { Entry<int>(row, "Red").Value, Entry<int>(row, "Green").Value, Entry<int>(row, "Blue").Value };
+    private static int[] Channels(object row)
+    {
+        return new[] { Entry<int>(row, "Red").Value, Entry<int>(row, "Green").Value, Entry<int>(row, "Blue").Value };
+    }
 
     [Test]
     public void NewRow_HexShowsTheSeedColour()
     {
-        var row = Create(_path, 255, 128, 0);
+        object row = Create(_path, 255, 128, 0);
 
         Assert.That(Entry<string>(row, "HexEntry").Value, Is.EqualTo("#FF8000"));
     }
@@ -52,7 +62,7 @@ public class BubbleRowHexTests
     [Test]
     public void TypingHex_MovesRedGreenBlue()
     {
-        var row = Create(_path, 0, 0, 0);
+        object row = Create(_path, 0, 0, 0);
 
         Entry<string>(row, "HexEntry").Value = "#1A2B3C";
 
@@ -62,7 +72,7 @@ public class BubbleRowHexTests
     [Test]
     public void TypingHexInLowerCaseWithoutHash_IsNormalised()
     {
-        var row = Create(_path, 0, 0, 0);
+        object row = Create(_path, 0, 0, 0);
 
         Entry<string>(row, "HexEntry").Value = "00ffff";
 
@@ -73,7 +83,7 @@ public class BubbleRowHexTests
     [Test]
     public void MovingAChannel_RewritesTheHex()
     {
-        var row = Create(_path, 10, 20, 30);
+        object row = Create(_path, 10, 20, 30);
 
         Entry<int>(row, "Green").Value = 255;
 
@@ -86,7 +96,7 @@ public class BubbleRowHexTests
     [TestCase("#GGGGGG")]
     public void WrongHex_IsPutBackToTheColourOfTheThreeNumbers(string text)
     {
-        var row = Create(_path, 10, 20, 30);
+        object row = Create(_path, 10, 20, 30);
 
         Entry<string>(row, "HexEntry").Value = text;
 
@@ -97,7 +107,7 @@ public class BubbleRowHexTests
     [Test]
     public void SetHex_FromTheHub_UpdatesTheHexEntryToo()
     {
-        var row = Create(_path, 0, 0, 0);
+        object row = Create(_path, 0, 0, 0);
 
         Assert.That((bool)row.GetType().GetMethod("SetHex", All).Invoke(row, new object[] { "#FFFFFF" }), Is.True);
 
@@ -109,7 +119,7 @@ public class BubbleRowHexTests
     {
         File.WriteAllText(_path, "[Test - Row]\n\nRed = 1\n\nGreen = 2\n\nBlue = 3\n\nHex = #FFFFFF\n");
 
-        var row = Create(_path, 9, 9, 9);
+        object row = Create(_path, 9, 9, 9);
 
         Assert.That(Entry<string>(row, "HexEntry").Value, Is.EqualTo("#010203"));
     }

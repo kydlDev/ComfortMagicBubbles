@@ -1,144 +1,340 @@
-// kydl:read-only-observer - only reads creatures (name, tamed, position) to style a bubble; never moves, commands or spawns one
+// kydl:read-only-observer - only reads creatures (name, tamed, position) to style a bubble; never moves, commands or
+// spawns one
+
 using System.Collections.Generic;
-using KydlCore.Common;
-using UnityEngine;
+using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 using ComfortMagicBubbles.Integrations.Unity;
-using ComfortMagicBubbles.Core;
+using KydlCore.Common;
+using UnityEngine;
 
 namespace ComfortMagicBubbles.Integrations.Valheim;
 
 /// <summary>
-/// One bubble the mod looks after. Remembers the game's own values once, then (re)applies the settings: the main look (opacity, distortion-free -
-/// every bubble, D-011) and the colour extra (only while "Default color" is off, D-008). Called again when a setting changes, so the bubble on
-/// screen follows the config / hub live. Every frame it blends towards what the auto-fade rules ask for (D-019) and repaints only while that
-/// value moves. With the feature off it restores the game's own values.
+///     One bubble the mod looks after. Remembers the game's own values once, then (re)applies the settings: the main
+///     look (opacity, distortion-free - every bubble, D-011) and the colour extra (only while "Default color" is off,
+///     D-008). Called again when a setting changes, so the bubble on screen follows the config / hub live. Every frame
+///     it blends towards what the auto-fade rules ask for (D-019) and repaints only while that value moves. With the
+///     feature off it restores the game's own values.
 /// </summary>
 internal sealed class StyledBubble : MonoBehaviour
 {
     internal const string SphereName = "Sphere";
-    const string StatusKey = "bubble-auto-fade";
-    const double StatusSeconds = 5d;
-    static readonly int ColorId = Shader.PropertyToID("_Color");
-    static readonly int TintId = Shader.PropertyToID("_TintColor");
-    static readonly int RefractionId = Shader.PropertyToID("_RefractionIntensity");
-    static readonly int MetallicId = Shader.PropertyToID("_Metallic");
-    static readonly int GlossinessId = Shader.PropertyToID("_Glossiness");
-    static readonly int PatternId = Shader.PropertyToID("_Pattern");
-    static readonly int OpacityId = Shader.PropertyToID("_Opacity");
-    static readonly int StrengthId = Shader.PropertyToID("_Strength");
-    static readonly int SpeedId = Shader.PropertyToID("_Speed");
-    static readonly int DensityId = Shader.PropertyToID("_Density");
-    static readonly int ReflectionId = Shader.PropertyToID("_Reflection");
-    static readonly int DistortionId = Shader.PropertyToID("_Distortion");
+    private const string StatusKey = "bubble-auto-fade";
+    private const double StatusSeconds = 5d;
+
     /// <summary>The pattern shader's reflection at 100 % (its default); the Reflection setting scales it.</summary>
-    const float PatternReflection = 0.5f;
-    static readonly int GlassTintId = Shader.PropertyToID("_GlassTint");
-    static readonly int GlassGlowId = Shader.PropertyToID("_GlassGlow");
+    private const float PatternReflection = 0.5f;
+
     /// <summary>
-    /// The clear glass's tint strength and glow (2026-11-14, photos Photos\ComfortMagicBubbles\20261114-0120_glass-variants.jpg and -0127_glass-variants-2.jpg):
-    /// a strong tint (0.85) made the Staff of Shield's pure red a dark red bubble (average colour inside the bubble 144,106,53 vs the game's 194,159,90);
-    /// an almost clear tint plus a soft glow in the colour matches the game's look (193,162,89, luminance within 0.01).
+    ///     The clear glass's tint strength and glow (2026-11-14, photos
+    ///     Photos\ComfortMagicBubbles\20261114-0120_glass-variants.jpg and -0127_glass-variants-2.jpg): a strong tint
+    ///     (0.85) made the Staff of Shield's pure red a dark red bubble (average colour inside the bubble
+    ///     144,106,53 vs the game's 194,159,90);
+    ///     an almost clear tint plus a soft glow in the colour matches the game's look (193,162,89, luminance within
+    ///     0.01).
     /// </summary>
-    const float GlassTint = 0.05f;
-    /// <summary>The glass guard (2026-11-30): pixels across of its off-screen shot - small, it runs every second or two.</summary>
-    const int GuardShotWidth = 240;
-    /// <summary>Next time (unscaled seconds) any bubble may run the guard: one check at a time, whatever the number of bubbles.</summary>
-    static float _nextGuardAny;
-    int _glassLevel;
-    float _nextGuard;
-    static readonly HashSet<StyledBubble> Live = new HashSet<StyledBubble>();
+    private const float GlassTint = 0.05f;
 
-    BubbleKind _kind;
-    Character _wearer;
-    bool _preview;
-    Material _material;
-    Material _patternMaterial;
-    bool _patternShown;
-    Color _gameColor, _gameTint;
-    float _gameRefraction, _gameMetallic, _gameGlossiness;
-    BubbleLights _lights;
-    BubbleSmoke _smoke;
+    /// <summary>
+    ///     The glass guard (2026-11-30): pixels across of its off-screen shot - small, it runs every second or two.
+    /// </summary>
+    private const int GuardShotWidth = 240;
 
-    // What the settings asked for at the last Apply (kept so the per-frame blend repaints without asking the settings again).
-    BubbleLook _look = BubbleLook.Game;
-    bool _recolour;
-    Color _colour = Color.white;
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly int TintId = Shader.PropertyToID("_TintColor");
+    private static readonly int RefractionId = Shader.PropertyToID("_RefractionIntensity");
+    private static readonly int MetallicId = Shader.PropertyToID("_Metallic");
+    private static readonly int GlossinessId = Shader.PropertyToID("_Glossiness");
+    private static readonly int PatternId = Shader.PropertyToID("_Pattern");
+    private static readonly int OpacityId = Shader.PropertyToID("_Opacity");
+    private static readonly int StrengthId = Shader.PropertyToID("_Strength");
+    private static readonly int SpeedId = Shader.PropertyToID("_Speed");
+    private static readonly int DensityId = Shader.PropertyToID("_Density");
+    private static readonly int ReflectionId = Shader.PropertyToID("_Reflection");
+    private static readonly int DistortionId = Shader.PropertyToID("_Distortion");
+
+    private static readonly int GlassTintId = Shader.PropertyToID("_GlassTint");
+    private static readonly int GlassGlowId = Shader.PropertyToID("_GlassGlow");
+
+    /// <summary>
+    ///     Next time (unscaled seconds) any bubble may run the guard: one check at a time, whatever the number of
+    ///     bubbles.
+    /// </summary>
+    private static float _nextGuardAny;
+
+    private BubbleFadeCauses _causes = BubbleFadeCauses.None;
+    private Color _colour = Color.white;
 
     // The auto-fade: where the blend is now and where it is going.
-    BubbleFade _fade = BubbleFade.None;
-    BubbleFade _fadeTarget = BubbleFade.None;
-    BubbleFadeCauses _causes = BubbleFadeCauses.None;
-    MeshRenderer _sphere;
+    private BubbleFade _fadeTarget = BubbleFade.None;
+    private Color _gameColor, _gameTint;
+    private float _gameRefraction, _gameMetallic, _gameGlossiness;
+
+    private BubbleLights _lights;
+
+    // What the settings asked for at the last Apply (kept so the per-frame blend repaints without asking the settings
+    // again).
+    private BubbleLook _look = BubbleLook.Game;
+    private Material _material;
+    private float _nextGuard;
+    private Material _patternMaterial;
+    private bool _patternShown;
+    private bool _recolour;
+    private BubbleSmoke _smoke;
+    private MeshRenderer _sphere;
 
     /// <summary>True for the hub's 3D preview bubble (no wearer, not a world object).</summary>
-    internal bool IsPreview => _preview;
+    internal bool IsPreview { get; private set; }
 
-    /// <summary>The bubble kind (set by <see cref="Initialise"/>).</summary>
-    internal BubbleKind Kind => _kind;
+    /// <summary>The bubble kind (set by <see cref="Initialise" />).</summary>
+    internal BubbleKind Kind { get; private set; }
 
     /// <summary>The character the bubble is on (null once that character is gone).</summary>
-    internal Character Wearer => _wearer;
+    internal Character Wearer { get; private set; }
 
     /// <summary>The auto-fade factors the bubble shows right now (mid-blend values included).</summary>
-    internal BubbleFade Fade => _fade;
+    internal BubbleFade Fade { get; private set; } = BubbleFade.None;
 
     /// <summary>Every bubble the mod looks after that is on screen now. Read-only for callers.</summary>
-    internal static HashSet<StyledBubble> LiveBubbles => Live;
+    internal static HashSet<StyledBubble> LiveBubbles { get; } = new();
 
-    /// <summary>Reads the game's own values and ties the bubble to its wearer. Expected outcome: true when the bubble has a usable sphere material.</summary>
+    /// <summary>
+    ///     The glass guard's level (0 = normal glow; see <see cref="GlassGlowGuard" />). Read by the test hooks.
+    /// </summary>
+    internal int GlassLevel { get; private set; }
+
+    /// <summary>
+    ///     Auto-fade (D-019): asks the rules where this bubble should be, moves one blend step towards it and repaints
+    ///     only when the value moved. No allocation while nothing changes; the log lines are built only when a rule
+    ///     starts or stops, and every few seconds for the status.
+    /// </summary>
+    private void Update()
+    {
+        BubblesFeature feature = BubblesFeature.Instance;
+        if (_material == null || Wearer == null || feature == null || !feature.Running)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.Update:260", 2d,
+                    $"StyledBubble.Update: returns (line 121) - when _material == null || _wearer == null || feature " +
+                    $"== null || !feature.Running: _material={_material}, _wearer={Wearer}, feature={feature}");
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.Update:125", 2d,
+                        $"StyledBubble.Update: returns (line 125) - _material={_material}, _wearer={Wearer}");
+                }
+
+                return;
+            }
+        }
+
+        BubbleFadeSettings settings = feature.FadeSettings;
+        BubbleFadeFacts facts = BubbleSituation.FactsFor(Wearer, settings);
+        MeasureCamera(ref facts);
+        BubbleFade target = BubbleFadeRules.Target(settings, facts);
+
+        // The log follows the rules that apply, not the factors: the camera rule moves its factor every frame.
+        BubbleFadeCauses causes = BubbleFadeRules.Causes(settings, facts);
+        if (causes != _causes)
+        {
+            ModLog.State($"auto-fade rules of '{name}' ({Kind}) on {Wearer.name}", _causes.ToString(),
+                causes.ToString(),
+                $"target {target}, camera {facts.CameraDistanceMetres:0.0} m from the centre, " +
+                $"radius {facts.BubbleRadiusMetres:0.0} m; {BubbleSituation.Describe()}");
+            _causes = causes;
+        }
+
+        _fadeTarget = target;
+
+        BubbleFade next = BubbleFadeRules.Step(Fade, target, Time.deltaTime, settings.BlendSeconds);
+        if (!next.Equals(Fade))
+        {
+            Fade = next;
+            Render();
+        }
+
+        WatchGlass();
+
+        if (ModLog.IsDue(StatusKey, StatusSeconds))
+        {
+            ModLog.Every(StatusKey, StatusSeconds,
+                $"StyledBubble: {LiveBubbles.Count} bubble(s) on screen; '{name}' ({Kind}) on {Wearer.name}: " +
+                $"auto-fade {Fade} (target {_fadeTarget}); {BubbleSituation.Describe()}");
+        }
+    }
+
+    private void OnEnable()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"StyledBubble.OnEnable: live bubbles before {LiveBubbles.Count}");
+        }
+
+        LiveBubbles.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"StyledBubble.OnDisable: live bubbles before {LiveBubbles.Count}");
+        }
+
+        LiveBubbles.Remove(this);
+    }
+
+    /// <summary>
+    ///     The Sphere's material is this bubble's own copy (Renderer.material makes one): Unity does not free it with
+    ///     the object.
+    /// </summary>
+    private void OnDestroy()
+    {
+        if (_material != null)
+        {
+            ModLog.Verbose(
+                $"StyledBubble: '{name}' ({Kind}) is gone - its material copy '{_material.name}' is destroyed");
+            Destroy(_material);
+        }
+
+        if (_patternMaterial != null)
+        {
+            Destroy(_patternMaterial);
+        }
+    }
+
+    /// <summary>
+    ///     Reads the game's own values and ties the bubble to its wearer. Expected outcome: true when the bubble has a
+    ///     usable sphere material.
+    /// </summary>
     internal bool Initialise(BubbleKind kind, Character wearer)
     {
-        _kind = kind;
-        _wearer = wearer;
-        var sphere = transform.Find(SphereName);
-        var meshRenderer = sphere != null ? sphere.GetComponent<MeshRenderer>() : null;
+        Kind = kind;
+        Wearer = wearer;
+        Transform sphere = transform.Find(SphereName);
+        MeshRenderer meshRenderer = sphere != null ? sphere.GetComponent<MeshRenderer>() : null;
         if (meshRenderer == null)
         {
-            ModLog.Warn($"StyledBubble: '{name}' has no '{SphereName}' MeshRenderer - the game changed the bubble prefab? The bubble is left as the game made it.");
+            ModLog.Warn(
+                $"StyledBubble: '{name}' has no '{SphereName}' MeshRenderer - the game changed the bubble prefab? " +
+                $"The bubble is left as the game made it.");
         }
         else
         {
             ReadGameValues(meshRenderer);
         }
 
-        { var initialise = meshRenderer != null && _material != null; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Initialise:96", 2d, $"StyledBubble.Initialise: returns {initialise} (line 96)"); return initialise; }
+        {
+            bool initialise = meshRenderer != null && _material != null;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.Initialise:96", 2d,
+                    $"StyledBubble.Initialise: returns {initialise} (line 220)");
+            }
+
+            {
+                bool initialiseResult = initialise;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.Initialise:223", 2d,
+                        $"StyledBubble.Initialise: returns {initialiseResult} (line 223)");
+                }
+
+                return initialiseResult;
+            }
+        }
     }
 
     /// <summary>
-    /// Ties a bubble that is only a PICTURE (the 3D preview of the hub, T-012) to its kind: no wearer, no auto-fade, no colour row - the design the
-    /// settings give (pattern, reflection, opacity, distortion-free). Expected outcome: true when the bubble has a usable sphere material.
+    ///     Ties a bubble that is only a PICTURE (the 3D preview of the hub, T-012) to its kind: no wearer, no
+    ///     auto-fade, no colour row - the design the settings give (pattern, reflection, opacity, distortion-free).
+    ///     Expected outcome: true when the bubble has a usable sphere material.
     /// </summary>
     internal bool InitialisePreview(BubbleKind kind)
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.InitialisePreview(kind={kind})");
-        _preview = true;
-        { var initialise = Initialise(kind, null); if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.InitialisePreview: returns {initialise} (line 85)"); return initialise; }
-    }
-
-    /// <summary>Applies the current settings to this bubble. Expected outcome: true when the material holds the configured opacity afterwards.</summary>
-    internal bool Apply()
-    {
-        var ready = _material != null && (_wearer != null || _preview);
-        if (!ready)
+        if (RuleLog.IsOn())
         {
-            ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) not restyled - material {(_material != null ? "ok" : "gone")}, wearer {(_wearer != null ? "ok" : "gone")}");
+            ModLog.Verbose($"StyledBubble.InitialisePreview(kind={kind})");
         }
 
-        { var applyResult = ready && Paint(); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Apply:108", 2d, $"StyledBubble.Apply: returns {applyResult} (line 108)"); return applyResult; }
+        IsPreview = true;
+        {
+            bool initialise = Initialise(kind, null);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"StyledBubble.InitialisePreview: returns {initialise} (line 244)");
+            }
+
+            {
+                bool initialisePreview = initialise;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Verbose($"StyledBubble.InitialisePreview: returns {initialisePreview} (line 247)");
+                }
+
+                return initialisePreview;
+            }
+        }
+    }
+
+    /// <summary>
+    ///     Applies the current settings to this bubble. Expected outcome: true when the material holds the configured
+    ///     opacity afterwards.
+    /// </summary>
+    internal bool Apply()
+    {
+        bool ready = _material != null && (Wearer != null || IsPreview);
+        if (!ready)
+        {
+            ModLog.Verbose(
+                $"StyledBubble: '{name}' ({Kind}) not restyled - material {(_material != null ? "ok" : "gone")}, " +
+                $"wearer {(Wearer != null ? "ok" : "gone")}");
+        }
+
+        {
+            bool applyResult = ready && Paint();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.Apply:269", 2d, $"StyledBubble.Apply: returns {applyResult} (line 269)");
+            }
+
+            {
+                bool applyValue = applyResult;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.Apply:272", 2d, $"StyledBubble.Apply: returns {applyValue} (line 272)");
+                }
+
+                return applyValue;
+            }
+        }
     }
 
     /// <summary>Re-applies the settings to every bubble on screen.</summary>
     internal static void RestyleAll()
     {
-        if (RuleLog.IsOn()) ModLog.Verbose($"StyledBubble.RestyleAll: {Live.Count} live bubble(s)");
-        foreach (var bubble in new List<StyledBubble>(Live))
-            if (bubble != null) bubble.Apply();
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"StyledBubble.RestyleAll: {LiveBubbles.Count} live bubble(s)");
+        }
+
+        foreach (StyledBubble bubble in new List<StyledBubble>(LiveBubbles))
+        {
+            if (bubble != null)
+            {
+                bubble.Apply();
+            }
+        }
     }
 
-    /// <summary>Remembers what the game set, once: restoring and opacity scaling both start from these values.</summary>
-    void ReadGameValues(MeshRenderer meshRenderer)
+    /// <summary>
+    ///     Remembers what the game set, once: restoring and opacity scaling both start from these values.
+    /// </summary>
+    private void ReadGameValues(MeshRenderer meshRenderer)
     {
         _sphere = meshRenderer;
         _material = meshRenderer.material;
@@ -149,103 +345,240 @@ internal sealed class StyledBubble : MonoBehaviour
         _gameGlossiness = _material.HasProperty(GlossinessId) ? _material.GetFloat(GlossinessId) : 0f;
         _lights = new BubbleLights(gameObject);
         _smoke = new BubbleSmoke(gameObject);
-        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) material '{_material.name}' shader '{_material.shader.name}', game colour {_gameColor}, tint {_gameTint}, " +
-            $"refraction {_gameRefraction}, metallic {_gameMetallic}, glossiness {_gameGlossiness}, {_lights.Count} light(s), {_smoke.Count} particle system(s)");
+        ModLog.Verbose(
+            $"StyledBubble: '{name}' ({Kind}) material '{_material.name}' shader '{_material.shader.name}', game " +
+            $"colour {_gameColor}, tint {_gameTint}, " +
+            $"refraction {_gameRefraction}, metallic {_gameMetallic}, glossiness {_gameGlossiness}, {_lights.Count} " +
+            $"light(s), {_smoke.Count} particle system(s)");
     }
 
     /// <summary>
-    /// Asks the settings what this bubble should look like, remembers the answer and writes it (D-016: the lights and the smoke follow).
-    /// Expected outcome: true when the bubble colour carries the configured opacity.
+    ///     Asks the settings what this bubble should look like, remembers the answer and writes it (D-016: the lights
+    ///     and the smoke follow). Expected outcome: true when the bubble colour carries the configured opacity.
     /// </summary>
-    bool Paint()
+    private bool Paint()
     {
-        var feature = BubblesFeature.Instance;
-        var running = feature != null && feature.Running;
-        var choice = running && !_preview ? feature.Choose(_kind, Target(out var playerName), playerName) : BubbleColorChoice.GameDefault;
-        _look = running ? feature.LookOf(_kind) : BubbleLook.Game;
+        BubblesFeature feature = BubblesFeature.Instance;
+        bool running = feature != null && feature.Running;
+        BubbleColorChoice choice = running && !IsPreview
+            ? feature.Choose(Kind, Target(out string playerName), playerName)
+            : BubbleColorChoice.GameDefault;
+        _look = running ? feature.LookOf(Kind) : BubbleLook.Game;
         _recolour = running && !choice.UseGameColor;
-        _colour = _recolour ? new Color(choice.Color.R / 255f, choice.Color.G / 255f, choice.Color.B / 255f) : Color.white;
+        _colour = _recolour
+            ? new Color(choice.Color.R / 255f, choice.Color.G / 255f, choice.Color.B / 255f)
+            : Color.white;
         if (!running)
         {
             // Feature off: the game's own look at once, no fade left over.
-            _fade = BubbleFade.None;
+            Fade = BubbleFade.None;
             _fadeTarget = BubbleFade.None;
         }
 
-        var shown = Render();
-        ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) opacity {_look.OpacityPercent}%, distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, pattern {_look.Pattern.Pattern} (shown {_patternShown}), colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
-            $"auto-fade {_fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
-        if (_patternShown) { var paint = Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown)); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Paint:157", 2d, $"StyledBubble.Paint: returns {paint} (line 157)"); return paint; }
-        { var paintResult = !_material.HasProperty(ColorId) || Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a)); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Paint:158", 2d, $"StyledBubble.Paint: returns {paintResult} (line 158)"); return paintResult; }
+        BubbleLook shown = Render();
+        ModLog.Verbose(
+            $"StyledBubble: '{name}' ({Kind}) opacity {_look.OpacityPercent}%, " +
+            $"distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, " +
+            $"pattern {_look.Pattern.Pattern} (shown {_patternShown}), " +
+            $"colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
+            $"auto-fade {Fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
+        if (_patternShown)
+        {
+            bool paint = Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.Paint:349", 2d, $"StyledBubble.Paint: returns {paint} (line 349)");
+            }
+
+            {
+                bool paintValue = paint;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.Paint:352", 2d, $"StyledBubble.Paint: returns {paintValue} (line 352)");
+                }
+
+                return paintValue;
+            }
+        }
+
+        {
+            bool paintResult = !_material.HasProperty(ColorId) ||
+                               Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.Paint:360", 2d, $"StyledBubble.Paint: returns {paintResult} (line 360)");
+            }
+
+            {
+                bool paint2 = paintResult;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.Paint:363", 2d, $"StyledBubble.Paint: returns {paint2} (line 363)");
+                }
+
+                return paint2;
+            }
+        }
     }
 
-    /// <summary>Writes the remembered look, dimmed by the auto-fade as it is now, into material, lights and smoke. Expected outcome: the look written.</summary>
-    BubbleLook Render()
+    /// <summary>
+    ///     Writes the remembered look, dimmed by the auto-fade as it is now, into material, lights and smoke. Expected
+    ///     outcome: the look written.
+    /// </summary>
+    private BubbleLook Render()
     {
-        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Render", 2d, $"StyledBubble.Render: wearer={(_wearer != null ? _wearer.name : "none")}, sphere={(_sphere != null)}");
-        var shown = _look.WithFade(_fade);
-        var invisible = shown.Pattern.IsInvisible;
-        if (invisible) shown = shown.Hidden();
-        if (_sphere != null) _sphere.enabled = !invisible;
-        // A pattern, or the clear glass that replaces the game's bubble below 100 % reflection (BubbleLook.UsesClearGlass), is drawn by the mod's shader.
-        _patternShown = (!shown.Pattern.IsGame || shown.UsesClearGlass) && !invisible && PatternShader.Available && _sphere != null;
-        var lightsRecolour = _recolour;
-        var lightsColour = _colour;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.Render", 2d,
+                $"StyledBubble.Render: wearer={(Wearer != null ? Wearer.name : "none")}, sphere={_sphere != null}");
+        }
+
+        BubbleLook shown = _look.WithFade(Fade);
+        bool invisible = shown.Pattern.IsInvisible;
+        if (invisible)
+        {
+            shown = shown.Hidden();
+        }
+
+        if (_sphere != null)
+        {
+            _sphere.enabled = !invisible;
+        }
+
+        // A pattern, or the clear glass that replaces the game's bubble below 100 % reflection
+        // (BubbleLook.UsesClearGlass), is drawn by the mod's shader.
+        _patternShown = (!shown.Pattern.IsGame || shown.UsesClearGlass) && !invisible && PatternShader.Available &&
+                        _sphere != null;
+        bool lightsRecolour = _recolour;
+        Color lightsColour = _colour;
         if (_patternShown)
         {
             WritePattern(shown);
             if (!_recolour && !shown.Pattern.IsGame)
             {
-                // The pattern's own colour also tints the bubble's light and smoke while the player keeps the game colour.
-                var own = BubblePatterns.Info(shown.Pattern.Pattern).Colour;
+                // The pattern's own colour also tints the bubble's light and smoke while the player keeps the game
+                // colour.
+                BubbleRgb own = BubblePatterns.Info(shown.Pattern.Pattern).Colour;
                 lightsRecolour = true;
                 lightsColour = new Color(own.R / 255f, own.G / 255f, own.B / 255f);
             }
         }
         else
         {
-            _glassLevel = 0;
+            GlassLevel = 0;
             ShowMaterial(_material);
             WriteGameLook(shown);
         }
 
         _lights.Apply(lightsRecolour, lightsColour, shown);
         _smoke.Apply(lightsRecolour, lightsColour, shown);
-        { var render = shown; if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Render:197", 2d, $"StyledBubble.Render: returns {render} (line 197)"); return render; }
-    }
+        {
+            BubbleLook render = shown;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.Render:422", 2d, $"StyledBubble.Render: returns {render} (line 422)");
+            }
 
-    /// <summary>Writes the game's own look (its colour, tint, refraction and shine, with the opacity setting) into the game's material.</summary>
-    void WriteGameLook(BubbleLook shown)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WriteGameLook", 2d, $"StyledBubble.WriteGameLook(shown={shown})");
-        Write(ColorId, _gameColor, shown);
-        Write(TintId, _gameTint, shown);
-        if (_material.HasProperty(RefractionId)) _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
-        // The game's material is only shown at Reflection 100 % (below it the clear glass takes over): its own shine, untouched.
-        if (_material.HasProperty(MetallicId)) _material.SetFloat(MetallicId, _gameMetallic);
-        if (_material.HasProperty(GlossinessId)) _material.SetFloat(GlossinessId, _gameGlossiness);
-    }
+            {
+                BubbleLook renderResult = render;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.Render:425", 2d,
+                        $"StyledBubble.Render: returns {renderResult} (line 425)");
+                }
 
-    /// <summary>The glass guard's level (0 = normal glow; see <see cref="GlassGlowGuard"/>). Read by the test hooks.</summary>
-    internal int GlassLevel => _glassLevel;
+                return renderResult;
+            }
+        }
+    }
 
     /// <summary>
-    /// The glass guard (user, 2026-11-30): while the clear glass is shown, measures on screen how much whiter it looks than the game's own bubble in
-    /// the same scene (the game's look is rendered off-screen for one shot, then the glass is put back) and lowers its glow when that is too much
-    /// (<see cref="GlassGlowGuard"/>). Skipped for the preview, for a colour the player chose (the game's look is no fair reference then) and while
-    /// another bubble was checked a moment ago.
+    ///     Writes the game's own look (its colour, tint, refraction and shine, with the opacity setting) into the
+    ///     game's material.
     /// </summary>
-    void WatchGlass()
+    private void WriteGameLook(BubbleLook shown)
     {
-        var now = Time.unscaledTime;
-        var camera = Camera.main;
-        var applicable = !_preview && !_recolour && _sphere != null && _patternShown && _look.UsesClearGlass && _patternMaterial != null && camera != null;
-        if (!applicable || now < _nextGuard || now < _nextGuardAny) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WatchGlass:skip", 5d, $"StyledBubble.WatchGlass: nothing to check (applicable {applicable}, next check in {_nextGuard - now:0.0} s, any bubble in {_nextGuardAny - now:0.0} s)"); return; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.WriteGameLook", 2d, $"StyledBubble.WriteGameLook(shown={shown})");
+        }
+
+        Write(ColorId, _gameColor, shown);
+        Write(TintId, _gameTint, shown);
+        if (_material.HasProperty(RefractionId))
+        {
+            _material.SetFloat(RefractionId, shown.DistortionFree ? 0f : _gameRefraction);
+        }
+
+        // The game's material is only shown at Reflection 100 % (below it the clear glass takes over): its own shine,
+        // untouched.
+        if (_material.HasProperty(MetallicId))
+        {
+            _material.SetFloat(MetallicId, _gameMetallic);
+        }
+
+        if (_material.HasProperty(GlossinessId))
+        {
+            _material.SetFloat(GlossinessId, _gameGlossiness);
+        }
+    }
+
+    /// <summary>
+    ///     The glass guard (user, 2026-11-30): while the clear glass is shown, measures on screen how much whiter it
+    ///     looks than the game's own bubble in the same scene (the game's look is rendered off-screen for one shot,
+    ///     then the glass is put back) and lowers its glow when that is too much (<see cref="GlassGlowGuard" />).
+    ///     Skipped for the preview, for a colour the player chose (the game's look is no fair reference then) and while
+    ///     another bubble was checked a moment ago.
+    /// </summary>
+    private void WatchGlass()
+    {
+        float now = Time.unscaledTime;
+        Camera camera = Camera.main;
+        bool applicable = !IsPreview && !_recolour && _sphere != null && _patternShown && _look.UsesClearGlass &&
+                          _patternMaterial != null && camera != null;
+        if (!applicable || now < _nextGuard || now < _nextGuardAny)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.WatchGlass:skip", 5d,
+                    $"StyledBubble.WatchGlass: nothing to check (applicable {applicable}, next check " +
+                    $"in {_nextGuard - now:0.0} s, any bubble in {_nextGuardAny - now:0.0} s)");
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.WatchGlass:482", 2d,
+                        $"StyledBubble.WatchGlass: returns (line 482) - applicable={applicable}");
+                }
+
+                return;
+            }
+        }
+
         _nextGuard = now + GlassGlowGuard.SlowSeconds;
         _nextGuardAny = now + 0.1f;
-        if (!BubbleScreenMeter.Measure(camera, _sphere, GuardShotWidth, out var glass, out _, out var whyGlass, out _)) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WatchGlass:glass", 5d, $"StyledBubble.WatchGlass: the glass could not be measured ({whyGlass})"); return; }
+        if (!BubbleScreenMeter.Measure(camera, _sphere, GuardShotWidth, out float glass, out _, out string whyGlass,
+                out _))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.WatchGlass:glass", 5d,
+                    $"StyledBubble.WatchGlass: the glass could not be measured ({whyGlass})");
+            }
 
-        var shown = _look.WithFade(_fade);
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.WatchGlass:496", 2d,
+                        $"StyledBubble.WatchGlass: returns (line 496) - whyGlass={whyGlass}");
+                }
+
+                return;
+            }
+        }
+
+        BubbleLook shown = _look.WithFade(Fade);
         float game;
         bool measured;
         string whyGame;
@@ -255,32 +588,87 @@ internal sealed class StyledBubble : MonoBehaviour
             WriteGameLook(shown);
             measured = BubbleScreenMeter.Measure(camera, _sphere, GuardShotWidth, out game, out _, out whyGame, out _);
         }
-        finally { ShowMaterial(_patternMaterial); }
-        if (!measured) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WatchGlass:game", 5d, $"StyledBubble.WatchGlass: the game's look could not be measured ({whyGame})"); return; }
+        finally
+        {
+            ShowMaterial(_patternMaterial);
+        }
 
-        var rise = glass - game;
-        var level = GlassGlowGuard.NextLevel(rise, _glassLevel);
+        if (!measured)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.WatchGlass:game", 5d,
+                    $"StyledBubble.WatchGlass: the game's look could not be measured ({whyGame})");
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.WatchGlass:522", 2d,
+                        $"StyledBubble.WatchGlass: returns (line 522) - whyGame={whyGame}");
+                }
+
+                return;
+            }
+        }
+
+        float rise = glass - game;
+        int level = GlassGlowGuard.NextLevel(rise, GlassLevel);
         _nextGuard = now + GlassGlowGuard.CheckSeconds(rise, level);
-        if (level == _glassLevel) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WatchGlass:same", 5d, $"StyledBubble.WatchGlass: rise {rise:+0.000;-0.000} (glass {glass:0.000}, game {game:0.000}) keeps level {_glassLevel}"); return; }
-        ModLog.Info($"StyledBubble: '{name}' ({_kind}) clear glass {rise:+0.000;-0.000} whiter than the game's bubble (early {GlassGlowGuard.Early:0.000}, limit {GlassGlowGuard.Limit:0.000}) - glow {GlassGlowGuard.GlowOf(_glassLevel):0.00} -> {GlassGlowGuard.GlowOf(level):0.00}");
-        _glassLevel = level;
+        if (level == GlassLevel)
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.WatchGlass:same", 5d,
+                    $"StyledBubble.WatchGlass: rise {rise:+0.000;-0.000} (glass {glass:0.000}, game {game:0.000}) " +
+                    $"keeps level {GlassLevel}");
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.WatchGlass:537", 2d,
+                        $"StyledBubble.WatchGlass: returns (line 537) - level={level}");
+                }
+
+                return;
+            }
+        }
+
+        ModLog.Info(
+            $"StyledBubble: '{name}' ({Kind}) clear glass {rise:+0.000;-0.000} whiter than the game's bubble " +
+            $"(early {GlassGlowGuard.Early:0.000}, limit {GlassGlowGuard.Limit:0.000}) - " +
+            $"glow {GlassGlowGuard.GlowOf(GlassLevel):0.00} -> {GlassGlowGuard.GlowOf(level):0.00}");
+        GlassLevel = level;
         _patternMaterial.SetFloat(GlassGlowId, GlassGlowGuard.GlowOf(level));
     }
 
     /// <summary>
-    /// Draws the chosen pattern with the player's settings (D-028): the colour is the colour row (or the pattern's own colour), opacity and the
-    /// auto-fade are folded into the shader's opacity, reflection scales the shader's reflection, distortion-free switches the refraction off.
+    ///     Draws the chosen pattern with the player's settings (D-028): the colour is the colour row (or the pattern's
+    ///     own colour), opacity and the auto-fade are folded into the shader's opacity, reflection scales the shader's
+    ///     reflection, distortion-free switches the refraction off.
     /// </summary>
-    void WritePattern(BubbleLook shown)
+    private void WritePattern(BubbleLook shown)
     {
-        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.WritePattern", 2d, $"StyledBubble.WritePattern(shown={shown})");
-        if (_patternMaterial == null) _patternMaterial = new Material(PatternShader.Shader) { name = "CMB pattern " + name };
-        var settings = shown.Pattern;
-        var info = BubblePatterns.Info(settings.Pattern);
-        var glass = shown.UsesClearGlass;
-        // Clear glass keeps what the game's bubble had: its colour (or the player's colour row) and its opacity (x the Opacity setting).
-        var own = glass ? new Color(_gameColor.r, _gameColor.g, _gameColor.b) : new Color(info.Colour.R / 255f, info.Colour.G / 255f, info.Colour.B / 255f);
-        var colour = _recolour ? _colour : own;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.WritePattern", 2d, $"StyledBubble.WritePattern(shown={shown})");
+        }
+
+        if (_patternMaterial == null)
+        {
+            _patternMaterial = new Material(PatternShader.Shader) { name = "CMB pattern " + name };
+        }
+
+        BubblePatternSettings settings = shown.Pattern;
+        BubblePatternInfo info = BubblePatterns.Info(settings.Pattern);
+        bool glass = shown.UsesClearGlass;
+        // Clear glass keeps what the game's bubble had: its colour (or the player's colour row) and its opacity (x the
+        // Opacity setting).
+        Color own = glass
+            ? new Color(_gameColor.r, _gameColor.g, _gameColor.b)
+            : new Color(info.Colour.R / 255f, info.Colour.G / 255f, info.Colour.B / 255f);
+        Color colour = _recolour ? _colour : own;
         _patternMaterial.SetFloat(PatternId, glass ? BubblePatterns.GlassShaderId : info.ShaderId);
         _patternMaterial.SetColor(ColorId, colour);
         _patternMaterial.SetFloat(OpacityId, PatternOpacity(shown));
@@ -290,104 +678,146 @@ internal sealed class StyledBubble : MonoBehaviour
         _patternMaterial.SetFloat(ReflectionId, PatternReflection * shown.ReflectionPercent / BubbleLook.MaxReflection);
         _patternMaterial.SetFloat(DistortionId, shown.DistortionFree ? 0f : _gameRefraction);
         _patternMaterial.SetFloat(GlassTintId, GlassTint);
-        _patternMaterial.SetFloat(GlassGlowId, GlassGlowGuard.GlowOf(_glassLevel));
+        _patternMaterial.SetFloat(GlassGlowId, GlassGlowGuard.GlowOf(GlassLevel));
         ShowMaterial(_patternMaterial);
     }
 
-    /// <summary>The pattern shader's opacity: full for a pattern, the game's own alpha for the clear glass (both x the Opacity setting and the auto-fade).</summary>
-    float PatternOpacity(BubbleLook shown) => shown.ScaleAlpha(shown.UsesClearGlass ? _gameColor.a : 1f);
+    /// <summary>
+    ///     The pattern shader's opacity: full for a pattern, the game's own alpha for the clear glass (both x the
+    ///     Opacity setting and the auto-fade).
+    /// </summary>
+    private float PatternOpacity(BubbleLook shown)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.PatternOpacity", 2d, $"StyledBubble.PatternOpacity(shown={shown})");
+        }
+
+        {
+            float patternOpacity = shown.ScaleAlpha(shown.UsesClearGlass ? _gameColor.a : 1f);
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.PatternOpacity:594", 2d,
+                    $"StyledBubble.PatternOpacity: returns {patternOpacity} (line 594)");
+            }
+
+            return patternOpacity;
+        }
+    }
 
     /// <summary>Puts a material on the Sphere (only when it is not already there).</summary>
-    void ShowMaterial(Material material)
+    private void ShowMaterial(Material material)
     {
-        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.ShowMaterial", 2d, $"StyledBubble.ShowMaterial(material={material})");
-        if (_sphere != null && _sphere.sharedMaterial != material) _sphere.sharedMaterial = material;
-    }
-    BubbleTarget Target(out string playerName)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Target", 2d, $"StyledBubble.Target: wearer={(_wearer != null ? _wearer.name : "none")}");
-        var player = _wearer as Player;
-        playerName = player != null ? player.GetPlayerName() : null;
-        { var classify = BubbleRules.Classify(player != null, player != null && player == Player.m_localPlayer, _wearer.IsTamed()); if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Target:241", 2d, $"StyledBubble.Target: returns {classify} (line 241)"); return classify; }
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.ShowMaterial", 2d, $"StyledBubble.ShowMaterial(material={material})");
+        }
+
+        if (_sphere != null && _sphere.sharedMaterial != material)
+        {
+            _sphere.sharedMaterial = material;
+        }
     }
 
-    void Write(int propertyId, Color gameValue, BubbleLook shown)
+    private BubbleTarget Target(out string playerName)
     {
-        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Write", 2d, $"StyledBubble.Write(propertyId={propertyId}, gameValue={gameValue}, shown={shown})");
-        if (!_material.HasProperty(propertyId)) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Write:247", 2d, $"StyledBubble.Write: returns (line 247) - inputs (propertyId={propertyId}, gameValue={gameValue}, shown={shown})"); return; }
-        var colour = _recolour ? _colour : gameValue;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.Target", 2d,
+                $"StyledBubble.Target: wearer={(Wearer != null ? Wearer.name : "none")}");
+        }
+
+        var player = Wearer as Player;
+        playerName = player != null ? player.GetPlayerName() : null;
+        {
+            BubbleTarget classify = BubbleRules.Classify(player != null,
+                player != null && player == Player.m_localPlayer, Wearer.IsTamed());
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.Target:626", 2d, $"StyledBubble.Target: returns {classify} (line 626)");
+            }
+
+            {
+                BubbleTarget targetResult = classify;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.Target:629", 2d,
+                        $"StyledBubble.Target: returns {targetResult} (line 629)");
+                }
+
+                return targetResult;
+            }
+        }
+    }
+
+    private void Write(int propertyId, Color gameValue, BubbleLook shown)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.Write", 2d,
+                $"StyledBubble.Write(propertyId={propertyId}, gameValue={gameValue}, shown={shown})");
+        }
+
+        if (!_material.HasProperty(propertyId))
+        {
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.Write:247", 2d,
+                    $"StyledBubble.Write: returns (line 646) - inputs (propertyId={propertyId}, " +
+                    $"gameValue={gameValue}, shown={shown})");
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.Write:650", 2d,
+                        $"StyledBubble.Write: returns (line 650) - inputs (propertyId={propertyId}, " +
+                        $"gameValue={gameValue}, shown={shown})");
+                }
+
+                return;
+            }
+        }
+
+        Color colour = _recolour ? _colour : gameValue;
         colour.a = shown.ScaleAlpha(gameValue.a);
         _material.SetColor(propertyId, colour);
     }
 
     /// <summary>
-    /// Auto-fade (D-019): asks the rules where this bubble should be, moves one blend step towards it and repaints only when the value moved.
-    /// No allocation while nothing changes; the log lines are built only when a rule starts or stops, and every few seconds for the status.
+    ///     Camera rule facts: the distance from the camera to the shell's centre and the shell's radius, both measured
+    ///     from the Sphere renderer's world bounds (so a bubble that grows or shrinks is followed). Without a camera or
+    ///     sphere the radius stays 0 and the rule does not apply.
     /// </summary>
-    void Update()
+    private void MeasureCamera(ref BubbleFadeFacts facts)
     {
-        var feature = BubblesFeature.Instance;
-        if (_material == null || _wearer == null || feature == null || !feature.Running) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.Update:260", 2d, $"StyledBubble.Update: returns (line 260) - when _material == null || _wearer == null || feature == null || !feature.Running: _material={(_material)}, _wearer={(_wearer)}, feature={(feature)}"); return; }
-
-        var settings = feature.FadeSettings;
-        var facts = BubbleSituation.FactsFor(_wearer, settings);
-        MeasureCamera(ref facts);
-        var target = BubbleFadeRules.Target(settings, facts);
-
-        // The log follows the rules that apply, not the factors: the camera rule moves its factor every frame.
-        var causes = BubbleFadeRules.Causes(settings, facts);
-        if (causes != _causes)
+        if (RuleLog.IsOn())
         {
-            ModLog.State($"auto-fade rules of '{name}' ({_kind}) on {_wearer.name}", _causes.ToString(), causes.ToString(),
-                $"target {target}, camera {facts.CameraDistanceMetres:0.0} m from the centre, radius {facts.BubbleRadiusMetres:0.0} m; {BubbleSituation.Describe()}");
-            _causes = causes;
+            ModLog.Every("StyledBubble.MeasureCamera", 2d, $"StyledBubble.MeasureCamera(facts={facts})");
         }
 
-        _fadeTarget = target;
-
-        var next = BubbleFadeRules.Step(_fade, target, Time.deltaTime, settings.BlendSeconds);
-        if (!next.Equals(_fade))
+        Camera camera = Camera.main;
+        if (_sphere == null || camera == null)
         {
-            _fade = next;
-            Render();
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("StyledBubble.MeasureCamera:299", 2d,
+                    $"StyledBubble.MeasureCamera: returns (line 676) - inputs (facts={facts})");
+            }
+
+            {
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("StyledBubble.MeasureCamera:679", 2d,
+                        $"StyledBubble.MeasureCamera: returns (line 679) - inputs (facts={facts})");
+                }
+
+                return;
+            }
         }
 
-        WatchGlass();
-
-        if (ModLog.IsDue(StatusKey, StatusSeconds))
-        {
-            ModLog.Every(StatusKey, StatusSeconds, $"StyledBubble: {Live.Count} bubble(s) on screen; '{name}' ({_kind}) on {_wearer.name}: auto-fade {_fade} (target {_fadeTarget}); {BubbleSituation.Describe()}");
-        }
-    }
-
-    /// <summary>
-    /// Camera rule facts: the distance from the camera to the shell's centre and the shell's radius, both measured from the Sphere renderer's
-    /// world bounds (so a bubble that grows or shrinks is followed). Without a camera or sphere the radius stays 0 and the rule does not apply.
-    /// </summary>
-    void MeasureCamera(ref BubbleFadeFacts facts)
-    {
-        if (RuleLog.IsOn()) ModLog.Every("StyledBubble.MeasureCamera", 2d, $"StyledBubble.MeasureCamera(facts={facts})");
-        var camera = Camera.main;
-        if (_sphere == null || camera == null) { if (RuleLog.IsOn()) ModLog.Every("StyledBubble.MeasureCamera:299", 2d, $"StyledBubble.MeasureCamera: returns (line 299) - inputs (facts={facts})"); return; }
-
-        var bounds = _sphere.bounds;
+        Bounds bounds = _sphere.bounds;
         facts.BubbleRadiusMetres = bounds.extents.x;
         facts.CameraDistanceMetres = Vector3.Distance(camera.transform.position, bounds.center);
-    }
-
-    void OnEnable() => Live.Add(this);
-
-    void OnDisable() => Live.Remove(this);
-
-    /// <summary>The Sphere's material is this bubble's own copy (Renderer.material makes one): Unity does not free it with the object.</summary>
-    void OnDestroy()
-    {
-        if (_material != null)
-        {
-            ModLog.Verbose($"StyledBubble: '{name}' ({_kind}) is gone - its material copy '{_material.name}' is destroyed");
-            Destroy(_material);
-        }
-
-        if (_patternMaterial != null) Destroy(_patternMaterial);
     }
 }

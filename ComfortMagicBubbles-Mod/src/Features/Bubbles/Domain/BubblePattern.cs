@@ -4,7 +4,10 @@ using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
-/// <summary>The bubble patterns a player can choose per weapon (D-028). <see cref="GameDefault"/> keeps the game's own bubble material.</summary>
+/// <summary>
+///     The bubble patterns a player can choose per weapon (D-028). <see cref="GameDefault" /> keeps the game's own
+///     bubble material.
+/// </summary>
 public enum BubblePattern
 {
     GameDefault,
@@ -20,15 +23,20 @@ public enum BubblePattern
     Outline,
 
     /// <summary>No bubble at all: no sphere, no light, no smoke.</summary>
-    Invisible,
+    Invisible
 }
 
-/// <summary>What one pattern is made of: its name, which pattern the shader draws, its starting density and its starting colour (the player's colour rows override the colour).</summary>
+/// <summary>
+///     What one pattern is made of: its name, which pattern the shader draws, its starting density and its starting
+///     colour (the player's colour rows override the colour).
+/// </summary>
 internal readonly struct BubblePatternInfo
 {
     internal string Label { get; }
 
-    /// <summary>The shader's _Pattern value (0 Stardust, 1 Stardust Dense, 2 Clear Sky, 3 Hex, 4 Cage, 5 Comb).</summary>
+    /// <summary>
+    ///     The shader's _Pattern value (0 Stardust, 1 Stardust Dense, 2 Clear Sky, 3 Hex, 4 Cage, 5 Comb).
+    /// </summary>
     internal int ShaderId { get; }
 
     /// <summary>The shader's _Density at 100 % pattern density.</summary>
@@ -38,7 +46,13 @@ internal readonly struct BubblePatternInfo
 
     internal BubblePatternInfo(string label, int shaderId, float density, BubbleRgb colour)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatternInfo.BubblePatternInfo(label={label}, shaderId={shaderId}, density={density}, colour={colour})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"BubblePatternInfo.BubblePatternInfo(label={label}, shaderId={shaderId}, density={density}, " +
+                $"colour={colour})");
+        }
+
         Label = label;
         ShaderId = shaderId;
         Density = density;
@@ -49,50 +63,149 @@ internal readonly struct BubblePatternInfo
 /// <summary>The pattern catalogue: names for the config and the hub, and the shader values of each pattern.</summary>
 internal static class BubblePatterns
 {
-    /// <summary>The shader's _Pattern value of the clear glass that replaces the game's bubble below 100 % reflection (see BubbleLook.UsesClearGlass).</summary>
+    /// <summary>
+    ///     The shader's _Pattern value of the clear glass that replaces the game's bubble below 100 % reflection (see
+    ///     BubbleLook.UsesClearGlass).
+    /// </summary>
     internal const int GlassShaderId = 7;
 
-    static readonly Dictionary<BubblePattern, BubblePatternInfo> Table = new Dictionary<BubblePattern, BubblePatternInfo>
+    private static readonly Dictionary<BubblePattern, BubblePatternInfo> Table = new()
     {
         { BubblePattern.GameDefault, new BubblePatternInfo("Game's default", -1, 1f, BubbleRgb.White) },
         { BubblePattern.StardustBlue, new BubblePatternInfo("Stardust - blue", 0, 1f, new BubbleRgb(128, 191, 255)) },
         { BubblePattern.StardustGold, new BubblePatternInfo("Stardust - gold", 0, 0.6f, new BubbleRgb(255, 204, 128)) },
-        { BubblePattern.StardustViolet, new BubblePatternInfo("Stardust - violet", 1, 2f, new BubbleRgb(204, 153, 255)) },
+        {
+            BubblePattern.StardustViolet,
+            new BubblePatternInfo("Stardust - violet", 1, 2f, new BubbleRgb(204, 153, 255))
+        },
         { BubblePattern.ClearSky, new BubblePatternInfo("Stardust - clear sky", 2, 1f, new BubbleRgb(191, 230, 255)) },
         { BubblePattern.Hex, new BubblePatternInfo("Hex", 3, 1f, new BubbleRgb(255, 128, 230)) },
         { BubblePattern.Comb, new BubblePatternInfo("Comb", 5, 1f, new BubbleRgb(255, 166, 64)) },
         { BubblePattern.Cage, new BubblePatternInfo("Cage", 4, 1f, new BubbleRgb(102, 255, 204)) },
         { BubblePattern.Outline, new BubblePatternInfo("Outline only", 6, 1f, new BubbleRgb(191, 230, 255)) },
-        { BubblePattern.Invisible, new BubblePatternInfo("Invisible - no bubble", -1, 1f, BubbleRgb.White) },
+        { BubblePattern.Invisible, new BubblePatternInfo("Invisible - no bubble", -1, 1f, BubbleRgb.White) }
     };
 
     /// <summary>The info of a pattern (the game's default for an unknown value).</summary>
-    internal static BubblePatternInfo Info(BubblePattern pattern) =>
-        Table.TryGetValue(pattern, out var info) ? info : Table[BubblePattern.GameDefault];
+    internal static BubblePatternInfo Info(BubblePattern pattern)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubblePatterns.Info", 2d, $"BubblePatterns.Info(pattern={pattern})");
+        }
+
+        {
+            BubblePatternInfo infoResult = Table.TryGetValue(pattern, out BubblePatternInfo info)
+                ? info
+                : Table[BubblePattern.GameDefault];
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("BubblePatterns.Info:93", 2d, $"BubblePatterns.Info: returns {infoResult} (line 93)");
+            }
+
+            return infoResult;
+        }
+    }
 
     /// <summary>The pattern names in the order the hub lists them.</summary>
     internal static IList<string> Labels()
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.Labels: {Enum.GetValues(typeof(BubblePattern)).Length} pattern(s)");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BubblePatterns.Labels: {Enum.GetValues(typeof(BubblePattern)).Length} pattern(s)");
+        }
+
         var labels = new List<string>();
-        foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern))) labels.Add(Info(pattern).Label);
-        { var labelsResult = labels; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.Labels: returns {labelsResult} (line 79)"); return labelsResult; }
+        foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern)))
+        {
+            labels.Add(Info(pattern).Label);
+        }
+
+        {
+            List<string> labelsResult = labels;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"BubblePatterns.Labels: returns {labelsResult} (line 114)");
+            }
+
+            {
+                List<string> labelsValue = labelsResult;
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"BubblePatterns.Labels: returns {labelsValue} (line 117)");
+                }
+
+                return labelsValue;
+            }
+        }
     }
 
-    /// <summary>The pattern with this name (the game's default for an unknown name). Expected outcome: the pattern whose label it is.</summary>
+    /// <summary>
+    ///     The pattern with this name (the game's default for an unknown name). Expected outcome: the pattern whose
+    ///     label it is.
+    /// </summary>
     internal static BubblePattern FromLabel(string label)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel(label={label})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"BubblePatterns.FromLabel(label={label})");
+        }
+
         foreach (BubblePattern pattern in Enum.GetValues(typeof(BubblePattern)))
-            if (Info(pattern).Label == label) { var fromLabel = pattern; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabel} (line 87)"); return fromLabel; }
-        { var fromLabelResult = BubblePattern.GameDefault; if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabelResult} (line 88)"); return fromLabelResult; }
+        {
+            if (Info(pattern).Label == label)
+            {
+                BubblePattern fromLabel = pattern;
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabel} (line 139)");
+                }
+
+                {
+                    BubblePattern fromLabelValue = fromLabel;
+                    if (RuleLog.IsOn())
+                    {
+                        RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabelValue} (line 142)");
+                    }
+
+                    return fromLabelValue;
+                }
+            }
+        }
+
+        {
+            BubblePattern fromLabelResult = BubblePattern.GameDefault;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabelResult} (line 150)");
+            }
+
+            {
+                BubblePattern fromLabel2 = fromLabelResult;
+                if (RuleLog.IsOn())
+                {
+                    RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabel2} (line 153)");
+                }
+
+                return fromLabel2;
+            }
+        }
     }
 }
 
-/// <summary>The pattern choice and its three sliders of one bubble kind (percent of the pattern's own value; 100 = as authored).</summary>
+/// <summary>
+///     The pattern choice and its three sliders of one bubble kind (percent of the pattern's own value; 100 = as
+///     authored).
+/// </summary>
 internal readonly struct BubblePatternSettings
 {
-    internal const int MinStrength = 0, MaxStrength = 200, MinSpeed = 0, MaxSpeed = 400, MinDensity = 25, MaxDensity = 400, Authored = 100;
+    internal const int MinStrength = 0,
+        MaxStrength = 200,
+        MinSpeed = 0,
+        MaxSpeed = 400,
+        MinDensity = 25,
+        MaxDensity = 400,
+        Authored = 100;
 
     internal BubblePattern Pattern { get; }
     internal int StrengthPercent { get; }
@@ -101,7 +214,13 @@ internal readonly struct BubblePatternSettings
 
     internal BubblePatternSettings(BubblePattern pattern, int strengthPercent, int speedPercent, int densityPercent)
     {
-        if (RuleLog.IsOn()) RuleLog.Verbose($"BubblePatternSettings.BubblePatternSettings(pattern={pattern}, strengthPercent={strengthPercent}, speedPercent={speedPercent}, densityPercent={densityPercent})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose(
+                $"BubblePatternSettings.BubblePatternSettings(pattern={pattern}, strengthPercent={strengthPercent}, " +
+                $"speedPercent={speedPercent}, densityPercent={densityPercent})");
+        }
+
         Pattern = pattern;
         StrengthPercent = Math.Max(MinStrength, Math.Min(MaxStrength, strengthPercent));
         SpeedPercent = Math.Max(MinSpeed, Math.Min(MaxSpeed, speedPercent));
@@ -109,7 +228,7 @@ internal readonly struct BubblePatternSettings
     }
 
     /// <summary>The game's own bubble: no pattern.</summary>
-    internal static BubblePatternSettings Game => new BubblePatternSettings(BubblePattern.GameDefault, Authored, Authored, Authored);
+    internal static BubblePatternSettings Game => new(BubblePattern.GameDefault, Authored, Authored, Authored);
 
     /// <summary>True when the game's bubble material stays (no pattern chosen).</summary>
     internal bool IsGame => Pattern == BubblePattern.GameDefault;

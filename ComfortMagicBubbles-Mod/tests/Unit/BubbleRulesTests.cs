@@ -13,7 +13,7 @@ public class BubbleRulesTests
     [TestCase("  vfx_StaffShield(Clone) ", BubbleKind.StaffShield)]
     public void TryGetKind_KnownPrefabs(string prefab, BubbleKind expected)
     {
-        Assert.That(BubbleRules.TryGetKind(prefab, out var kind), Is.True);
+        Assert.That(BubbleRules.TryGetKind(prefab, out BubbleKind kind), Is.True);
         Assert.That(kind, Is.EqualTo(expected));
     }
 
@@ -49,7 +49,7 @@ public class BubbleRgbTests
     [TestCase("  #000001 ", 0, 0, 1)]
     public void TryParseHex_Valid(string text, int r, int g, int b)
     {
-        Assert.That(BubbleRgb.TryParseHex(text, out var color), Is.True);
+        Assert.That(BubbleRgb.TryParseHex(text, out BubbleRgb color), Is.True);
         Assert.That(color, Is.EqualTo(new BubbleRgb(r, g, b)));
     }
 
@@ -60,7 +60,7 @@ public class BubbleRgbTests
     [TestCase("#FF00000")]
     public void TryParseHex_Invalid_ReturnsFalseAndWhite(string text)
     {
-        Assert.That(BubbleRgb.TryParseHex(text, out var color), Is.False);
+        Assert.That(BubbleRgb.TryParseHex(text, out BubbleRgb color), Is.False);
         Assert.That(color, Is.EqualTo(BubbleRgb.White));
     }
 
@@ -83,7 +83,7 @@ public class BubbleRgbTests
     [TestCase("vfx_FrostOrbs(Clone) ")]
     public void TryGetKind_WhiteSpaceOnOneSide_IsTrimmed(string name)
     {
-        Assert.That(BubbleRules.TryGetKind(name, out var kind), Is.True);
+        Assert.That(BubbleRules.TryGetKind(name, out BubbleKind kind), Is.True);
         Assert.That(kind, Is.EqualTo(BubbleKind.FrostOrbs));
     }
 
@@ -102,9 +102,14 @@ public class BubbleRgbTests
     [Test]
     public void Rgb_EachChannelChangesTheHash()
     {
-        var hash = new BubbleRgb(10, 20, 30).GetHashCode();
+        int hash = new BubbleRgb(10, 20, 30).GetHashCode();
         Assert.That(new BubbleRgb(10, 20, 30).GetHashCode(), Is.EqualTo(hash));
-        Assert.That(new[] { new BubbleRgb(11, 20, 30).GetHashCode(), new BubbleRgb(10, 21, 30).GetHashCode(), new BubbleRgb(10, 20, 31).GetHashCode() },
+        Assert.That(
+            new[]
+            {
+                new BubbleRgb(11, 20, 30).GetHashCode(), new BubbleRgb(10, 21, 30).GetHashCode(),
+                new BubbleRgb(10, 20, 31).GetHashCode()
+            },
             Has.None.EqualTo(hash));
     }
 }

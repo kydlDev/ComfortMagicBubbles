@@ -1,9 +1,10 @@
 using ComfortMagicBubbles.Core;
+
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>
-/// One row of settings: the "Default color" checkbox and the picked colour. While <see cref="UseGameColor"/> is on (priority 1, default ON, D-008)
-/// the game's own bubble colour is kept and <see cref="Color"/> is ignored.
+///     One row of settings: the "Default color" checkbox and the picked colour. While <see cref="UseGameColor" /> is on
+///     (priority 1, default ON, D-008) the game's own bubble colour is kept and <see cref="Color" /> is ignored.
 /// </summary>
 internal readonly struct BubbleColorChoice
 {
@@ -12,11 +13,16 @@ internal readonly struct BubbleColorChoice
 
     internal BubbleColorChoice(bool useGameColor, BubbleRgb color)
     {
-        if (RuleLog.IsOn()) RuleLog.Every("BubbleColorChoice.BubbleColorChoice", 2d, $"BubbleColorChoice.BubbleColorChoice(useGameColor={useGameColor}, color={color})");
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleColorChoice.BubbleColorChoice", 2d,
+                $"BubbleColorChoice.BubbleColorChoice(useGameColor={useGameColor}, color={color})");
+        }
+
         UseGameColor = useGameColor;
         Color = color;
     }
 
     /// <summary>The initial row: game colour, picked colour white.</summary>
-    internal static BubbleColorChoice GameDefault => new BubbleColorChoice(true, BubbleRgb.White);
+    internal static BubbleColorChoice GameDefault => new(true, BubbleRgb.White);
 }

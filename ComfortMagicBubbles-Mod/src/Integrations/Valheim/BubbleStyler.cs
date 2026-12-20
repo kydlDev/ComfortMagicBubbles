@@ -1,33 +1,40 @@
-// kydl:read-only-observer - only reads creatures (name, tamed, position) to style a bubble; never moves, commands or spawns one
+// kydl:read-only-observer - only reads creatures (name, tamed, position) to style a bubble; never moves, commands or
+// spawns one
+
+using ComfortMagicBubbles.Core;
+using ComfortMagicBubbles.Features.Bubbles.Domain;
+using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
-using ComfortMagicBubbles.Features.Bubbles.Domain;
-using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
-using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Integrations.Valheim;
 
 /// <summary>
-/// Entry points of the game side. Own bubbles (spawned by this client's status effect, with the wearer known) come in through
-/// <see cref="StyleSpawned"/>; bubbles another client owns arrive as synced world objects and come in through <see cref="WatchReplicated"/>,
-/// which finds the wearer first (D-012).
+///     Entry points of the game side. Own bubbles (spawned by this client's status effect, with the wearer known) come
+///     in through <see cref="StyleSpawned" />; bubbles another client owns arrive as synced world objects and come in
+///     through <see cref="WatchReplicated" />, which finds the wearer first (D-012).
 /// </summary>
 internal static class BubbleStyler
 {
-    const float WearerSearchSeconds = 3f;
-    static readonly AccessTools.FieldRef<StatusEffect, GameObject[]> Instances =
+    private const float WearerSearchSeconds = 3f;
+
+    private static readonly AccessTools.FieldRef<StatusEffect, GameObject[]> Instances =
         AccessTools.FieldRefAccess<StatusEffect, GameObject[]>("m_startEffectInstances");
 
-    /// <summary>Styles every known bubble this status effect just spawned. Expected outcome: the number of bubbles styled.</summary>
+    private static bool Running => BubblesFeature.Instance != null && BubblesFeature.Instance.Running;
+
+    /// <summary>
+    ///     Styles every known bubble this status effect just spawned. Expected outcome: the number of bubbles styled.
+    /// </summary>
     internal static int StyleSpawned(StatusEffect effect)
     {
-        var character = effect.m_character;
-        var instances = Instances(effect);
-        var styled = 0;
+        Character character = effect.m_character;
+        GameObject[] instances = Instances(effect);
+        int styled = 0;
         if (Running && character != null && instances != null)
         {
-            foreach (var bubble in instances)
+            foreach (GameObject bubble in instances)
             {
                 if (bubble != null && Style(bubble, character))
                 {
@@ -39,50 +46,110 @@ internal static class BubbleStyler
         // Runs for every status effect that starts on this client: the line is only built while the debug log is on.
         if (ModLog.DebugOn)
         {
-            ModLog.Verbose($"BubbleStyler: start effects of '{effect.name}' on {(character != null ? character.name : "nobody")}: " +
-                $"{(instances != null ? instances.Length : 0)} instance(s), {styled} bubble(s) styled, feature running {Running}");
+            ModLog.Verbose(
+                $"BubbleStyler: start effects of '{effect.name}' " +
+                $"on {(character != null ? character.name : "nobody")}: " +
+                $"{(instances != null ? instances.Length : 0)} instance(s), {styled} bubble(s) styled, feature " +
+                $"running {Running}");
         }
 
-        { var styleSpawned = styled; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleStyler.StyleSpawned: returns {styleSpawned} (line 46)"); return styleSpawned; }
+        {
+            int styleSpawned = styled;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"BubbleStyler.StyleSpawned: returns {styleSpawned} (line 60)");
+            }
+
+            {
+                int styleSpawnedResult = styleSpawned;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("BubbleStyler.StyleSpawned:63", 2d,
+                        $"BubbleStyler.StyleSpawned: returns {styleSpawnedResult} (line 63)");
+                }
+
+                return styleSpawnedResult;
+            }
+        }
     }
 
-    /// <summary>Styles a bubble once its wearer is known. Expected outcome: true when the bubble is a known kind and was styled.</summary>
+    /// <summary>
+    ///     Styles a bubble once its wearer is known. Expected outcome: true when the bubble is a known kind and was
+    ///     styled.
+    /// </summary>
     internal static bool Style(GameObject bubble, Character wearer)
     {
-        var applied = false;
-        if (BubbleRules.TryGetKind(bubble.name, out var kind) && bubble.GetComponent<StyledBubble>() == null)
+        bool applied = false;
+        if (BubbleRules.TryGetKind(bubble.name, out BubbleKind kind) && bubble.GetComponent<StyledBubble>() == null)
         {
-            var styled = bubble.AddComponent<StyledBubble>();
-            var initialised = styled.Initialise(kind, wearer);
+            StyledBubble styled = bubble.AddComponent<StyledBubble>();
+            bool initialised = styled.Initialise(kind, wearer);
             if (!initialised)
             {
                 Object.Destroy(styled);
             }
 
             applied = initialised && styled.Apply();
-            ModLog.Verbose($"BubbleStyler: '{bubble.name}' ({kind}) worn by {(wearer != null ? wearer.name : "nobody")}: initialised {initialised}, styled {applied}");
+            ModLog.Verbose(
+                $"BubbleStyler: '{bubble.name}' ({kind}) worn by {(wearer != null ? wearer.name : "nobody")}: " +
+                $"initialised {initialised}, styled {applied}");
         }
 
-        { var styleResult = applied; if (RuleLog.IsOn()) ModLog.Every("BubbleStyler.Style:66", 2d, $"BubbleStyler.Style: returns {styleResult} (line 66)"); return styleResult; }
+        {
+            bool styleResult = applied;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("BubbleStyler.Style:93", 2d, $"BubbleStyler.Style: returns {styleResult} (line 93)");
+            }
+
+            {
+                bool styleValue = styleResult;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("BubbleStyler.Style:96", 2d, $"BubbleStyler.Style: returns {styleValue} (line 96)");
+                }
+
+                return styleValue;
+            }
+        }
     }
 
     /// <summary>
-    /// A bubble the world created from a synced object: waits (a few seconds at most) for its wearer, then styles it.
-    /// Expected outcome: true when a wearer search was started on the bubble.
+    ///     A bubble the world created from a synced object: waits (a few seconds at most) for its wearer, then styles
+    ///     it. Expected outcome: true when a wearer search was started on the bubble.
     /// </summary>
     internal static bool WatchReplicated(GameObject bubble)
     {
-        // Runs for every object the world creates: the cheap checks come first and nothing is logged for objects that are no bubble.
-        var watch = Running && bubble != null && BubbleRules.TryGetKind(bubble.name, out _)
-            && bubble.GetComponent<StyledBubble>() == null && bubble.GetComponent<ReplicatedBubbleWatcher>() == null;
+        // Runs for every object the world creates: the cheap checks come first and nothing is logged for objects that
+        // are no bubble.
+        bool watch = Running && bubble != null && BubbleRules.TryGetKind(bubble.name, out _)
+                     && bubble.GetComponent<StyledBubble>() == null &&
+                     bubble.GetComponent<ReplicatedBubbleWatcher>() == null;
         if (watch)
         {
             bubble.AddComponent<ReplicatedBubbleWatcher>().Begin(WearerSearchSeconds);
-            ModLog.Verbose($"BubbleStyler: synced bubble '{bubble.name}' at {bubble.transform.position} - looking for its wearer for up to {WearerSearchSeconds:0.#} s");
+            ModLog.Verbose(
+                $"BubbleStyler: synced bubble '{bubble.name}' at {bubble.transform.position} - looking for its " +
+                $"wearer for up to {WearerSearchSeconds:0.#} s");
         }
 
-        { var watchReplicated = watch && bubble.GetComponent<ReplicatedBubbleWatcher>() != null; if (RuleLog.IsOn()) ModLog.Verbose($"BubbleStyler.WatchReplicated: returns {watchReplicated} (line 84)"); return watchReplicated; }
-    }
+        {
+            bool watchReplicated = watch && bubble.GetComponent<ReplicatedBubbleWatcher>() != null;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Verbose($"BubbleStyler.WatchReplicated: returns {watchReplicated} (line 123)");
+            }
 
-    static bool Running => BubblesFeature.Instance != null && BubblesFeature.Instance.Running;
+            {
+                bool watchReplicatedResult = watchReplicated;
+                if (RuleLog.IsOn())
+                {
+                    ModLog.Every("BubbleStyler.WatchReplicated:126", 2d,
+                        $"BubbleStyler.WatchReplicated: returns {watchReplicatedResult} (line 126)");
+                }
+
+                return watchReplicatedResult;
+            }
+        }
+    }
 }

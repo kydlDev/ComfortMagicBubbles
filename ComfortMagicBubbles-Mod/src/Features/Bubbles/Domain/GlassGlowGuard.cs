@@ -1,14 +1,18 @@
 using System;
+using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>
-/// The rules that keep the clear glass (the game's bubble below 100 % reflection) from looking milky (user, 2026-11-30). The "rise" is how much
-/// whiter the glass looks on screen than the game's own bubble in the same scene (mean of min(R,G,B) inside the bubble, 0..1). The glass starts at
-/// its normal glow; when the rise reaches <see cref="Early"/> the glow is lowered one small step, at <see cref="Limit"/> or more it is lowered to
-/// the hard level at least, and further steps follow until the rise is back under <see cref="Target"/>. Levels only go down while the bubble
-/// stays (measured 2026-11-30 in the arena: glow 0.3 = -0.05 whiteness and 0.003 dimming, 0.2 = -0.065 and 0.030, 0.1 = -0.12 and 0.034;
-/// the colour stays within 8 to 25 of the game's red).
+///     The rules that keep the clear glass (the game's bubble below 100 % reflection) from looking milky (user,
+///     2026-11-30). The "rise" is how much whiter the glass looks on screen than the game's own bubble in the same
+///     scene (mean of min(R,G,B) inside the bubble, 0..1). The glass starts at its normal glow; when the rise reaches
+///     <see cref="Early" /> the glow is lowered one small step, at <see cref="Limit" /> or more it is lowered to the
+///     hard level at least, and further steps follow until the rise is back under <see cref="Target" />. Levels only go
+///     down while the bubble stays (measured 2026-11-30 in the arena: glow 0.3 = -0.05 whiteness and 0.003 dimming, 0.2
+///     = -0.065 and 0.030, 0.1
+///     = -0.12 and 0.034;
+///     the colour stays within 8 to 25 of the game's red).
 /// </summary>
 internal static class GlassGlowGuard
 {
@@ -30,17 +34,86 @@ internal static class GlassGlowGuard
     /// <summary>Seconds between two checks otherwise.</summary>
     internal const float SlowSeconds = 2f;
 
-    static readonly float[] Glows = { 0.4f, 0.3f, 0.2f, 0.1f };
+    private static readonly float[] Glows = { 0.4f, 0.3f, 0.2f, 0.1f };
 
-    /// <summary>The shader's _GlassGlow of a level (0 = normal). Expected outcome: 0.4 at level 0 down to 0.1 at <see cref="MaxLevel"/>.</summary>
-    internal static float GlowOf(int level) => Glows[Math.Max(0, Math.Min(MaxLevel, level))];
+    /// <summary>
+    ///     The shader's _GlassGlow of a level (0 = normal). Expected outcome: 0.4 at level 0 down to 0.1 at
+    ///     <see cref="MaxLevel" />.
+    /// </summary>
+    internal static float GlowOf(int level)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GlassGlowGuard.GlowOf", 2d, $"GlassGlowGuard.GlowOf(level={level})");
+        }
 
-    /// <summary>The level to use after a rise was measured at <paramref name="level"/>. Expected outcome: the same or a higher level, never above <see cref="MaxLevel"/>.</summary>
-    internal static int NextLevel(float rise, int level) => NextLevelFrom(rise, Math.Max(0, Math.Min(MaxLevel, level)));
+        {
+            float glowOf = Glows[Math.Max(0, Math.Min(MaxLevel, level))];
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("GlassGlowGuard.GlowOf:46", 2d, $"GlassGlowGuard.GlowOf: returns {glowOf} (line 46)");
+            }
 
-    static int NextLevelFrom(float rise, int level) =>
-        rise >= Limit ? Math.Min(MaxLevel, Math.Max(level + 1, 2)) : rise >= Early ? Math.Min(2, level + 1) : level;
+            return glowOf;
+        }
+    }
 
-    /// <summary>Seconds until the next check. Expected outcome: <see cref="FastSeconds"/> while the rise is above the target and a lower level is left, else <see cref="SlowSeconds"/>.</summary>
-    internal static float CheckSeconds(float rise, int level) => rise >= Target && level < MaxLevel ? FastSeconds : SlowSeconds;
+    /// <summary>
+    ///     The level to use after a rise was measured at <paramref name="level" />. Expected outcome: the same or a
+    ///     higher level, never above <see cref="MaxLevel" />.
+    /// </summary>
+    internal static int NextLevel(float rise, int level)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GlassGlowGuard.NextLevel", 2d, $"GlassGlowGuard.NextLevel(rise={rise}, level={level})");
+        }
+
+        {
+            int nextLevelFrom = NextLevelFrom(rise, Math.Max(0, Math.Min(MaxLevel, level)));
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("GlassGlowGuard.NextLevel:56", 2d,
+                    $"GlassGlowGuard.NextLevel: returns {nextLevelFrom} (line 56)");
+            }
+
+            return nextLevelFrom;
+        }
+    }
+
+    private static int NextLevelFrom(float rise, int level)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GlassGlowGuard.NextLevelFrom", 2d,
+                $"GlassGlowGuard.NextLevelFrom(rise={rise}, level={level})");
+        }
+
+        return rise >= Limit ? Math.Min(MaxLevel, Math.Max(level + 1, 2)) :
+            rise >= Early ? Math.Min(2, level + 1) : level;
+    }
+
+    /// <summary>
+    ///     Seconds until the next check. Expected outcome: <see cref="FastSeconds" /> while the rise is above the
+    ///     target and a lower level is left, else <see cref="SlowSeconds" />.
+    /// </summary>
+    internal static float CheckSeconds(float rise, int level)
+    {
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GlassGlowGuard.CheckSeconds", 2d,
+                $"GlassGlowGuard.CheckSeconds(rise={rise}, level={level})");
+        }
+
+        {
+            float checkSeconds = rise >= Target && level < MaxLevel ? FastSeconds : SlowSeconds;
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("GlassGlowGuard.CheckSeconds:73", 2d,
+                    $"GlassGlowGuard.CheckSeconds: returns {checkSeconds} (line 73)");
+            }
+
+            return checkSeconds;
+        }
+    }
 }
