@@ -39,7 +39,7 @@ internal static class BubblePreviewModel
                 }
 
                 {
-                    GameObject make2 = make;
+                    const GameObject make2 = make;
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose($"BubblePreviewModel.Make: returns {make2} (line 39)");
@@ -67,7 +67,7 @@ internal static class BubblePreviewModel
                 }
 
                 {
-                    GameObject make3 = makeResult;
+                    const GameObject make3 = makeResult;
                     if (RuleLog.IsOn())
                     {
                         ModLog.Verbose($"BubblePreviewModel.Make: returns {make3} (line 59)");
@@ -120,9 +120,15 @@ internal static class BubblePreviewModel
         string name;
         switch (kind)
         {
-            case BubbleKind.FrostOrbs: name = BubbleRules.FrostOrbsPrefab; break;
-            case BubbleKind.GoblinShield: name = BubbleRules.GoblinShieldPrefab; break;
-            default: name = BubbleRules.StaffShieldPrefab; break;
+            case BubbleKind.FrostOrbs:
+                name = BubbleRules.FrostOrbsPrefab;
+                break;
+            case BubbleKind.GoblinShield:
+                name = BubbleRules.GoblinShieldPrefab;
+                break;
+            default:
+                name = BubbleRules.StaffShieldPrefab;
+                break;
         }
 
         {

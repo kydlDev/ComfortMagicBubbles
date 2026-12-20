@@ -475,11 +475,19 @@ internal static partial class BubbleTestHooks
             string value;
             switch (type)
             {
-                case ShaderPropertyType.Color: value = material.GetColor(name).ToString(); break;
+                case ShaderPropertyType.Color:
+                    value = material.GetColor(name).ToString();
+                    break;
                 case ShaderPropertyType.Float:
-                case ShaderPropertyType.Range: value = material.GetFloat(name).ToString("0.###"); break;
-                case ShaderPropertyType.Vector: value = material.GetVector(name).ToString(); break;
-                default: value = material.GetTexture(name) != null ? material.GetTexture(name).name : "none"; break;
+                case ShaderPropertyType.Range:
+                    value = material.GetFloat(name).ToString("0.###");
+                    break;
+                case ShaderPropertyType.Vector:
+                    value = material.GetVector(name).ToString();
+                    break;
+                default:
+                    value = material.GetTexture(name) != null ? material.GetTexture(name).name : "none";
+                    break;
             }
 
             list.Add($"{name}:{type}={value}");

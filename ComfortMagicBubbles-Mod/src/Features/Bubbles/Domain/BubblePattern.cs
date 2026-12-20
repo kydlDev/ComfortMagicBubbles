@@ -184,7 +184,7 @@ internal static class BubblePatterns
             }
 
             {
-                BubblePattern fromLabel2 = fromLabelResult;
+                const BubblePattern fromLabel2 = fromLabelResult;
                 if (RuleLog.IsOn())
                 {
                     RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabel2} (line 153)");
