@@ -23,7 +23,7 @@ internal static class ModSettings
     private const int Number2 = 2;
 
     // [General]
-    public static ConfigEntry<bool> EnableMod;
+    internal static ConfigEntry<bool> EnableMod { get; private set; }
 
     // no MenuKey: the mod's menu is a set of tabs in the KY hub (F6, KydlCore), see
     // src/Presentation/Hub/Registration/HubTabs.cs One functionality = one [General] switch "Enable <Category>"
@@ -31,18 +31,18 @@ internal static class ModSettings
     //   public static ConfigEntry<bool> ColoursEnable; // bound in General as "Enable Colours" with the value of the
     //   old Colours Enable entry; on only when On && ColoursEnable.Value
     // [DebugLog]
-    public static ConfigEntry<bool> DebugLog;
+    internal static ConfigEntry<bool> DebugLog { get; private set; }
 
     private static string[] _savedLines;
     private static bool _tidied;
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
-    public static bool On => EnableMod == null || EnableMod.Value;
+    internal static bool On => EnableMod == null || EnableMod.Value;
 
     /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable <Feature>
     ///     (null = a mod with one feature: Enable Mod only). Read at call time, never cached, so a config change
     ///     applies at once.
-    public static bool FeatureOn(ConfigEntry<bool> ownEnable)
+    internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
         if (RuleLog.IsOn())
         {
@@ -242,7 +242,7 @@ internal static class ModSettings
     }
 
     /// Expected outcome: every player entry is bound (returns that check).
-    public static bool Bind(ConfigFile c)
+    internal static bool Bind(ConfigFile c)
     {
         _savedLines =
             ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed

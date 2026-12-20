@@ -14,7 +14,7 @@ namespace ComfortMagicBubbles.Integrations.Patching;
 [HarmonyPatch(typeof(StatusEffect), "TriggerStartEffects")]
 internal static class Patch_StatusEffect_TriggerStartEffects
 {
-    private static void Postfix(StatusEffect __instance)
+    internal static void Postfix(StatusEffect __instance)
     {
         if (RuleLog.IsOn())
         {
@@ -30,7 +30,7 @@ internal static class Patch_StatusEffect_TriggerStartEffects
 [HarmonyPatch(typeof(ZNetScene), "CreateObject")]
 internal static class Patch_ZNetScene_CreateObject
 {
-    private static void Postfix(GameObject __result)
+    internal static void Postfix(GameObject __result)
     {
         if (RuleLog.IsOn())
         {

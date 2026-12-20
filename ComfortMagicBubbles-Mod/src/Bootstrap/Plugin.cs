@@ -28,15 +28,15 @@ public class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
-    public const string ModGuid = "com.kydldev.ComfortMagicBubbles";
-    public const string ModName = "ComfortMagicBubbles";
-    public const string ModVersion = "1.0.3";
-    public const string BundleName = "comfortmagicbubbles";
+    internal const string ModGuid = "com.kydldev.ComfortMagicBubbles";
+    internal const string ModName = "ComfortMagicBubbles";
+    internal const string ModVersion = "1.0.3";
+    internal const string BundleName = "comfortmagicbubbles";
 
-    internal static Plugin Instance;
+    internal static Plugin Instance { get; private set; }
 
     /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
-    internal static AssetBundle Bundle;
+    internal static AssetBundle Bundle { get; private set; }
 
     private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
@@ -46,7 +46,7 @@ public class Plugin : BaseUnityPlugin
         Instance = this;
         ModLog.Init(Logger, ModName, () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value);
         ModLog.Info(ModName + " " + ModVersion + " loaded (dll built " +
-                    File.GetLastWriteTime(Assembly.GetExecutingAssembly().Location).ToString("yyyy-MM-dd HH:mm:ss") +
+                    File.GetLastWriteTime(typeof(Plugin).Assembly.Location).ToString("yyyy-MM-dd HH:mm:ss") +
                     ")");
         RuleLog.Sink = ModLog.Verbose; // the pure code logs through ModLog (PROJECT_RULES 8, KydlCore D-103)
         RuleLog.DebugOn = () => ModSettings.DebugLog != null && ModSettings.DebugLog.Value;
@@ -63,7 +63,7 @@ public class Plugin : BaseUnityPlugin
         Bundle = LoadBundle();
         // Harmony patches live in src/Integrations/Harmony (MIGRATION_DECISIONS A5); each one asks the FeatureRegistry
         // whether its feature runs
-        new Harmony(ModGuid).PatchAll(Assembly.GetExecutingAssembly());
+        new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly);
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(); // features + the mod's KY hub page (F6), started per their Enable switches
@@ -123,7 +123,7 @@ public class Plugin : BaseUnityPlugin
     //    new mod.
     private static AssetBundle LoadBundle()
     {
-        var asm = Assembly.GetExecutingAssembly();
+        var asm = typeof(Plugin).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != BundleName && !res.EndsWith("." + BundleName))

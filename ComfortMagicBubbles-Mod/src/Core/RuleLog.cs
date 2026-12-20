@@ -18,7 +18,7 @@ public static class RuleLog
     private const double Number1000 = 1000d;
 
     /// <summary>Seconds between two status lines of one key (the throttle of every per-call debug line).</summary>
-    public const double StatusSeconds = 2d;
+    internal const double StatusSeconds = 2d;
 
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();

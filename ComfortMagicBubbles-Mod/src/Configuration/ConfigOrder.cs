@@ -12,9 +12,9 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal static class ConfigOrder
 {
-    public const int FirstOrder = 1000, LastOrder = -1000;
+    internal const int FirstOrder = 1000, LastOrder = -1000;
 
-    public static ConfigDescription First(string description)
+    internal static ConfigDescription First(string description)
     {
         if (RuleLog.IsOn())
         {
@@ -41,7 +41,7 @@ internal static class ConfigOrder
         }
     }
 
-    public static ConfigDescription Last(string description)
+    internal static ConfigDescription Last(string description)
     {
         if (RuleLog.IsOn())
         {
