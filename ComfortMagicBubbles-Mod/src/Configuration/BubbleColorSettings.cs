@@ -73,7 +73,7 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.Resolve", 2d,
+            ModLog.Every("BubbleColorSettings.Resolve", RuleLog.StatusSeconds,
                 $"BubbleColorSettings.Resolve(kind={kind}, target={target}, playerName={playerName})");
         }
 
@@ -100,7 +100,7 @@ internal sealed class BubbleColorSettings
             bool ensurePlayer = added && _players.ContainsKey(PlayerKey(kind, playerName));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleColorSettings.EnsurePlayer:68", 2d,
+                ModLog.Every("BubbleColorSettings.EnsurePlayer:68", RuleLog.StatusSeconds,
                     $"BubbleColorSettings.EnsurePlayer: returns {ensurePlayer} (line 95)");
             }
 
@@ -108,7 +108,7 @@ internal sealed class BubbleColorSettings
                 bool ensurePlayerResult = ensurePlayer;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleColorSettings.EnsurePlayer:98", 2d,
+                    ModLog.Every("BubbleColorSettings.EnsurePlayer:98", RuleLog.StatusSeconds,
                         $"BubbleColorSettings.EnsurePlayer: returns {ensurePlayerResult} (line 98)");
                 }
 
@@ -152,7 +152,7 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.TargetsOf", 2d, $"BubbleColorSettings.TargetsOf(kind={kind})");
+            ModLog.Every("BubbleColorSettings.TargetsOf", RuleLog.StatusSeconds, $"BubbleColorSettings.TargetsOf(kind={kind})");
         }
 
         // The Goblin Shaman shield is cast by a creature: one row, no Yourself / Other players / Tamed animals (user,
@@ -173,7 +173,7 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.PlayerKey", 2d,
+            ModLog.Every("BubbleColorSettings.PlayerKey", RuleLog.StatusSeconds,
                 $"BubbleColorSettings.PlayerKey(kind={kind}, playerName={playerName})");
         }
 
@@ -181,7 +181,7 @@ internal sealed class BubbleColorSettings
             string playerKey = $"{kind}|{playerName}";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleColorSettings.PlayerKey:157", 2d,
+                ModLog.Every("BubbleColorSettings.PlayerKey:157", RuleLog.StatusSeconds,
                     $"BubbleColorSettings.PlayerKey: returns {playerKey} (line 157)");
             }
 
@@ -193,14 +193,14 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.KindLabel", 2d, $"BubbleColorSettings.KindLabel(kind={kind})");
+            ModLog.Every("BubbleColorSettings.KindLabel", RuleLog.StatusSeconds, $"BubbleColorSettings.KindLabel(kind={kind})");
         }
 
         {
             string kindLabel = BubbleLabels.Kind(kind);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleColorSettings.KindLabel:163", 2d,
+                ModLog.Every("BubbleColorSettings.KindLabel:163", RuleLog.StatusSeconds,
                     $"BubbleColorSettings.KindLabel: returns {kindLabel} (line 163)");
             }
 
@@ -212,14 +212,14 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.TargetLabel", 2d, $"BubbleColorSettings.TargetLabel(target={target})");
+            ModLog.Every("BubbleColorSettings.TargetLabel", RuleLog.StatusSeconds, $"BubbleColorSettings.TargetLabel(target={target})");
         }
 
         {
             string targetLabel = BubbleLabels.Target(target);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleColorSettings.TargetLabel:169", 2d,
+                ModLog.Every("BubbleColorSettings.TargetLabel:169", RuleLog.StatusSeconds,
                     $"BubbleColorSettings.TargetLabel: returns {targetLabel} (line 169)");
             }
 
@@ -232,7 +232,7 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.SafeName", 2d, $"BubbleColorSettings.SafeName(name={name})");
+            ModLog.Every("BubbleColorSettings.SafeName", RuleLog.StatusSeconds, $"BubbleColorSettings.SafeName(name={name})");
         }
 
         char[] chars = name.ToCharArray();
@@ -248,7 +248,7 @@ internal sealed class BubbleColorSettings
             string safeName = new(chars);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleColorSettings.SafeName:112", 2d,
+                ModLog.Every("BubbleColorSettings.SafeName:112", RuleLog.StatusSeconds,
                     $"BubbleColorSettings.SafeName: returns {safeName} (line 194)");
             }
 
@@ -256,7 +256,7 @@ internal sealed class BubbleColorSettings
                 string safeNameResult = safeName;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleColorSettings.SafeName:197", 2d,
+                    ModLog.Every("BubbleColorSettings.SafeName:197", RuleLog.StatusSeconds,
                         $"BubbleColorSettings.SafeName: returns {safeNameResult} (line 197)");
                 }
 
@@ -269,7 +269,7 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.BindFixedRow", 2d,
+            ModLog.Every("BubbleColorSettings.BindFixedRow", RuleLog.StatusSeconds,
                 $"BubbleColorSettings.BindFixedRow(kind={kind}, target={target})");
         }
 
@@ -285,7 +285,7 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.BindPlayerRow", 2d,
+            ModLog.Every("BubbleColorSettings.BindPlayerRow", RuleLog.StatusSeconds,
                 $"BubbleColorSettings.BindPlayerRow(kind={kind}, playerName={playerName}, seed={seed})");
         }
 
@@ -304,7 +304,7 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.RestoreSavedPlayers", 2d,
+            ModLog.Every("BubbleColorSettings.RestoreSavedPlayers", RuleLog.StatusSeconds,
                 $"BubbleColorSettings.RestoreSavedPlayers: reading the saved player sections of the config " +
                 $"file, {Kinds.Length} bubble kind(s)");
         }
@@ -338,7 +338,7 @@ internal sealed class BubbleColorSettings
                 List<string> savedSections = sections;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleColorSettings.SavedSections:156", 2d,
+                    ModLog.Every("BubbleColorSettings.SavedSections:156", RuleLog.StatusSeconds,
                         $"BubbleColorSettings.SavedSections: returns {savedSections} (line 275)");
                 }
 
@@ -346,7 +346,7 @@ internal sealed class BubbleColorSettings
                     List<string> savedSectionsValue = savedSections;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BubbleColorSettings.SavedSections:278", 2d,
+                        ModLog.Every("BubbleColorSettings.SavedSections:278", RuleLog.StatusSeconds,
                             $"BubbleColorSettings.SavedSections: returns {savedSectionsValue} (line 278)");
                     }
 
@@ -386,7 +386,7 @@ internal sealed class BubbleColorSettings
             List<string> savedSectionsResult = sections;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleColorSettings.SavedSections:175", 2d,
+                ModLog.Every("BubbleColorSettings.SavedSections:175", RuleLog.StatusSeconds,
                     $"BubbleColorSettings.SavedSections: returns {savedSectionsResult} (line 314)");
             }
 
@@ -394,7 +394,7 @@ internal sealed class BubbleColorSettings
                 List<string> savedSections2 = savedSectionsResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleColorSettings.SavedSections:317", 2d,
+                    ModLog.Every("BubbleColorSettings.SavedSections:317", RuleLog.StatusSeconds,
                         $"BubbleColorSettings.SavedSections: returns {savedSections2} (line 317)");
                 }
 
@@ -412,14 +412,14 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.Watch", 2d, $"BubbleColorSettings.Watch(row={row}, reread={reread})");
+            ModLog.Every("BubbleColorSettings.Watch", RuleLog.StatusSeconds, $"BubbleColorSettings.Watch(row={row}, reread={reread})");
         }
 
         void Handler(object sender, EventArgs e)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleColorSettings.Handler", 2d, $"BubbleColorSettings.Handler(sender={sender}, e={e})");
+                ModLog.Every("BubbleColorSettings.Handler", RuleLog.StatusSeconds, $"BubbleColorSettings.Handler(sender={sender}, e={e})");
             }
 
             reread();

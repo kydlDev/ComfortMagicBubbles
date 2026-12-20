@@ -18,7 +18,7 @@ internal static class ConfigOrder
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ConfigOrder.First", 2d, $"ConfigOrder.First(description={description})");
+            ModLog.Every("ConfigOrder.First", RuleLog.StatusSeconds, $"ConfigOrder.First(description={description})");
         }
 
         {
@@ -26,14 +26,14 @@ internal static class ConfigOrder
                 new ConfigurationManagerAttributes { Order = FirstOrder });
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ConfigOrder.First:27", 2d, $"ConfigOrder.First: returns {first} (line 27)");
+                ModLog.Every("ConfigOrder.First:27", RuleLog.StatusSeconds, $"ConfigOrder.First: returns {first} (line 27)");
             }
 
             {
                 ConfigDescription firstResult = first;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ConfigOrder.First:30", 2d, $"ConfigOrder.First: returns {firstResult} (line 30)");
+                    ModLog.Every("ConfigOrder.First:30", RuleLog.StatusSeconds, $"ConfigOrder.First: returns {firstResult} (line 30)");
                 }
 
                 return firstResult;

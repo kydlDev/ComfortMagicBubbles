@@ -15,6 +15,9 @@ namespace ComfortMagicBubbles.Core;
 /// </summary>
 public static class RuleLog
 {
+    /// <summary>Seconds between two status lines of one key (the throttle of every per-call debug line).</summary>
+    public const double StatusSeconds = 2d;
+
     private static readonly Dictionary<string, long> LastWritten = new();
     private static readonly Stopwatch Clock = Stopwatch.StartNew();
 

@@ -17,7 +17,7 @@ internal readonly struct BubbleColorChoice
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleColorChoice.BubbleColorChoice", 2d,
+            RuleLog.Every("BubbleColorChoice.BubbleColorChoice", RuleLog.StatusSeconds,
                 $"BubbleColorChoice.BubbleColorChoice(useGameColor={useGameColor}, color={color})");
         }
 

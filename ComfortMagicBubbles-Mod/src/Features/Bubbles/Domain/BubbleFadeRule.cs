@@ -23,7 +23,7 @@ internal readonly struct BubbleFadeRule
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFadeRule.BubbleFadeRule", 2d,
+            RuleLog.Every("BubbleFadeRule.BubbleFadeRule", RuleLog.StatusSeconds,
                 $"BubbleFadeRule.BubbleFadeRule(on={on}, fadeToPercent={fadeToPercent})");
         }
 
@@ -44,14 +44,14 @@ internal readonly struct BubbleFadeRule
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFadeRule.When", 2d, $"BubbleFadeRule.When(applies={applies})");
+            RuleLog.Every("BubbleFadeRule.When", RuleLog.StatusSeconds, $"BubbleFadeRule.When(applies={applies})");
         }
 
         {
             float when = On && applies ? FadeTo : BubbleFade.Full;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleFadeRule.When:44", 2d, $"BubbleFadeRule.When: returns {when} (line 44)");
+                RuleLog.Every("BubbleFadeRule.When:44", RuleLog.StatusSeconds, $"BubbleFadeRule.When: returns {when} (line 44)");
             }
 
             return when;

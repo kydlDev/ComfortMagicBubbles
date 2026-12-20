@@ -42,7 +42,7 @@ internal sealed class FadeNumberEntry
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FadeNumberEntry.Of", 2d,
+            ModLog.Every("FadeNumberEntry.Of", RuleLog.StatusSeconds,
                 $"FadeNumberEntry.Of(label={label}, entry={entry}, min={min}, max={max})");
         }
 
@@ -53,7 +53,7 @@ internal sealed class FadeNumberEntry
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FadeNumberEntry.Of", 2d,
+            ModLog.Every("FadeNumberEntry.Of", RuleLog.StatusSeconds,
                 $"FadeNumberEntry.Of(label={label}, entry={entry}, min={min}, max={max})");
         }
 
@@ -72,7 +72,7 @@ internal sealed class FadeRuleEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("FadeRuleEntries.FadeRuleEntries", 2d,
+            ModLog.Every("FadeRuleEntries.FadeRuleEntries", RuleLog.StatusSeconds,
                 $"FadeRuleEntries.FadeRuleEntries(title={title}, note={note}, on={on}, fadeTo={fadeTo})");
         }
 

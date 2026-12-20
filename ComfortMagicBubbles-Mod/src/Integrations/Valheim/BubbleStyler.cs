@@ -66,7 +66,7 @@ internal static class BubbleStyler
                 int styleSpawnedResult = styleSpawned;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleStyler.StyleSpawned:63", 2d,
+                    ModLog.Every("BubbleStyler.StyleSpawned:63", RuleLog.StatusSeconds,
                         $"BubbleStyler.StyleSpawned: returns {styleSpawnedResult} (line 63)");
                 }
 
@@ -101,14 +101,14 @@ internal static class BubbleStyler
             bool styleResult = applied;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleStyler.Style:93", 2d, $"BubbleStyler.Style: returns {styleResult} (line 93)");
+                ModLog.Every("BubbleStyler.Style:93", RuleLog.StatusSeconds, $"BubbleStyler.Style: returns {styleResult} (line 93)");
             }
 
             {
                 bool styleValue = styleResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleStyler.Style:96", 2d, $"BubbleStyler.Style: returns {styleValue} (line 96)");
+                    ModLog.Every("BubbleStyler.Style:96", RuleLog.StatusSeconds, $"BubbleStyler.Style: returns {styleValue} (line 96)");
                 }
 
                 return styleValue;
@@ -146,7 +146,7 @@ internal static class BubbleStyler
                 bool watchReplicatedResult = watchReplicated;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleStyler.WatchReplicated:126", 2d,
+                    ModLog.Every("BubbleStyler.WatchReplicated:126", RuleLog.StatusSeconds,
                         $"BubbleStyler.WatchReplicated: returns {watchReplicatedResult} (line 126)");
                 }
 

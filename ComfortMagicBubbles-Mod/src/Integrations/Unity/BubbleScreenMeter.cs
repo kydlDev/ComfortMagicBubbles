@@ -25,7 +25,7 @@ internal static class BubbleScreenMeter
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleScreenMeter.Measure", 2d,
+            ModLog.Every("BubbleScreenMeter.Measure", RuleLog.StatusSeconds,
                 $"BubbleScreenMeter.Measure(sphere={sphere.name}, width={width})");
         }
 
@@ -42,7 +42,7 @@ internal static class BubbleScreenMeter
             why = "the bubble is behind the camera";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleScreenMeter.Measure:22", 2d,
+                ModLog.Every("BubbleScreenMeter.Measure:22", RuleLog.StatusSeconds,
                     $"BubbleScreenMeter.Measure: returns false ({why}, depth {centre.z})");
             }
 
@@ -97,7 +97,7 @@ internal static class BubbleScreenMeter
             why = $"only {pixels} pixel(s) of the bubble on screen (radius {radius:0.0} px)";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleScreenMeter.Measure:59", 2d, $"BubbleScreenMeter.Measure: returns false ({why})");
+                ModLog.Every("BubbleScreenMeter.Measure:59", RuleLog.StatusSeconds, $"BubbleScreenMeter.Measure: returns false ({why})");
             }
 
             return false;
@@ -107,7 +107,7 @@ internal static class BubbleScreenMeter
         mean = new Color((float)(sr / pixels), (float)(sg / pixels), (float)(sb / pixels));
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleScreenMeter.Measure:62", 2d,
+            ModLog.Every("BubbleScreenMeter.Measure:62", RuleLog.StatusSeconds,
                 $"BubbleScreenMeter.Measure: returns true, whiteness {whiteness:0.000} over {pixels} pixel(s), " +
                 $"mean {mean}");
         }

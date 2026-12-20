@@ -25,7 +25,7 @@ internal static class BubbleSections
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleSections.Kind", 2d, $"BubbleSections.Kind(kind={kind})");
+            RuleLog.Every("BubbleSections.Kind", RuleLog.StatusSeconds, $"BubbleSections.Kind(kind={kind})");
         }
 
         switch (kind)
@@ -34,14 +34,14 @@ internal static class BubbleSections
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.Kind:23", 2d,
+                    RuleLog.Every("BubbleSections.Kind:23", RuleLog.StatusSeconds,
                         $"BubbleSections.Kind: returns \"Staff of Protection\" (line 36) - inputs (kind={kind})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BubbleSections.Kind:39", 2d,
+                        RuleLog.Every("BubbleSections.Kind:39", RuleLog.StatusSeconds,
                             $"BubbleSections.Kind: returns \"Staff of Protection\" (line 39) - inputs (kind={kind})");
                     }
 
@@ -52,14 +52,14 @@ internal static class BubbleSections
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.Kind:24", 2d,
+                    RuleLog.Every("BubbleSections.Kind:24", RuleLog.StatusSeconds,
                         $"BubbleSections.Kind: returns \"Northern Vengeance\" (line 46) - inputs (kind={kind})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BubbleSections.Kind:49", 2d,
+                        RuleLog.Every("BubbleSections.Kind:49", RuleLog.StatusSeconds,
                             $"BubbleSections.Kind: returns \"Northern Vengeance\" (line 49) - inputs (kind={kind})");
                     }
 
@@ -70,14 +70,14 @@ internal static class BubbleSections
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.Kind:25", 2d,
+                    RuleLog.Every("BubbleSections.Kind:25", RuleLog.StatusSeconds,
                         $"BubbleSections.Kind: returns \"Goblin Shaman shield\" (line 56) - inputs (kind={kind})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BubbleSections.Kind:59", 2d,
+                        RuleLog.Every("BubbleSections.Kind:59", RuleLog.StatusSeconds,
                             $"BubbleSections.Kind: returns \"Goblin Shaman shield\" (line 59) - inputs (kind={kind})");
                     }
 
@@ -92,7 +92,7 @@ internal static class BubbleSections
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleSections.OldKind", 2d, $"BubbleSections.OldKind(kind={kind})");
+            RuleLog.Every("BubbleSections.OldKind", RuleLog.StatusSeconds, $"BubbleSections.OldKind(kind={kind})");
         }
 
         switch (kind)
@@ -101,14 +101,14 @@ internal static class BubbleSections
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.OldKind:35", 2d,
+                    RuleLog.Every("BubbleSections.OldKind:35", RuleLog.StatusSeconds,
                         $"BubbleSections.OldKind: returns \"Staff of Shield\" (line 79) - inputs (kind={kind})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BubbleSections.OldKind:82", 2d,
+                        RuleLog.Every("BubbleSections.OldKind:82", RuleLog.StatusSeconds,
                             $"BubbleSections.OldKind: returns \"Staff of Shield\" (line 82) - inputs (kind={kind})");
                     }
 
@@ -119,14 +119,14 @@ internal static class BubbleSections
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.OldKind:36", 2d,
+                    RuleLog.Every("BubbleSections.OldKind:36", RuleLog.StatusSeconds,
                         $"BubbleSections.OldKind: returns \"Staff of Frost Orbs\" (line 89) - inputs (kind={kind})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BubbleSections.OldKind:92", 2d,
+                        RuleLog.Every("BubbleSections.OldKind:92", RuleLog.StatusSeconds,
                             $"BubbleSections.OldKind: returns \"Staff of Frost Orbs\" (line 92) - inputs " +
                             $"(kind={kind})");
                     }
@@ -138,14 +138,14 @@ internal static class BubbleSections
             {
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.OldKind:37", 2d,
+                    RuleLog.Every("BubbleSections.OldKind:37", RuleLog.StatusSeconds,
                         $"BubbleSections.OldKind: returns \"Goblin Shaman shield\" (line 99) - inputs (kind={kind})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BubbleSections.OldKind:102", 2d,
+                        RuleLog.Every("BubbleSections.OldKind:102", RuleLog.StatusSeconds,
                             $"BubbleSections.OldKind: returns \"Goblin Shaman shield\" (line 102) - inputs " +
                             $"(kind={kind})");
                     }
@@ -220,7 +220,7 @@ internal static class BubbleSections
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleSections.Migrate", 2d, $"BubbleSections.Migrate(section={section})");
+            RuleLog.Every("BubbleSections.Migrate", RuleLog.StatusSeconds, $"BubbleSections.Migrate(section={section})");
         }
 
         if (string.IsNullOrEmpty(section))
@@ -228,7 +228,7 @@ internal static class BubbleSections
             string migrate = section;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleSections.Migrate:151", 2d,
+                RuleLog.Every("BubbleSections.Migrate:151", RuleLog.StatusSeconds,
                     $"BubbleSections.Migrate: returns {migrate} (line 151)");
             }
 
@@ -236,7 +236,7 @@ internal static class BubbleSections
                 string migrate2 = migrate;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.Migrate:154", 2d,
+                    RuleLog.Every("BubbleSections.Migrate:154", RuleLog.StatusSeconds,
                         $"BubbleSections.Migrate: returns {migrate2} (line 154)");
                 }
 
@@ -257,7 +257,7 @@ internal static class BubbleSections
                 string migrateResult = Kind(kind) + Separator + (rest == OldAppearance ? Appearance : rest);
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.Migrate:69", 2d,
+                    RuleLog.Every("BubbleSections.Migrate:69", RuleLog.StatusSeconds,
                         $"BubbleSections.Migrate: returns {migrateResult} (line 171)");
                 }
 
@@ -265,7 +265,7 @@ internal static class BubbleSections
                     string migrate3 = migrateResult;
                     if (RuleLog.IsOn())
                     {
-                        RuleLog.Every("BubbleSections.Migrate:174", 2d,
+                        RuleLog.Every("BubbleSections.Migrate:174", RuleLog.StatusSeconds,
                             $"BubbleSections.Migrate: returns {migrate3} (line 174)");
                     }
 
@@ -278,7 +278,7 @@ internal static class BubbleSections
             string migrateValue = section;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleSections.Migrate:72", 2d,
+                RuleLog.Every("BubbleSections.Migrate:72", RuleLog.StatusSeconds,
                     $"BubbleSections.Migrate: returns {migrateValue} (line 183)");
             }
 
@@ -286,7 +286,7 @@ internal static class BubbleSections
                 string migrate4 = migrateValue;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleSections.Migrate:186", 2d,
+                    RuleLog.Every("BubbleSections.Migrate:186", RuleLog.StatusSeconds,
                         $"BubbleSections.Migrate: returns {migrate4} (line 186)");
                 }
 

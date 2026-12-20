@@ -45,21 +45,21 @@ internal static class BubbleSituation
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleSituation.IsAiming", 2d, $"BubbleSituation.IsAiming(player={player})");
+            ModLog.Every("BubbleSituation.IsAiming", RuleLog.StatusSeconds, $"BubbleSituation.IsAiming(player={player})");
         }
 
         if (player.IsDrawingBow())
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.IsAiming:36", 2d,
+                ModLog.Every("BubbleSituation.IsAiming:36", RuleLog.StatusSeconds,
                     $"BubbleSituation.IsAiming: returns true (line 54) - inputs (player={player})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSituation.IsAiming:57", 2d,
+                    ModLog.Every("BubbleSituation.IsAiming:57", RuleLog.StatusSeconds,
                         $"BubbleSituation.IsAiming: returns true (line 57) - inputs (player={player})");
                 }
 
@@ -71,14 +71,14 @@ internal static class BubbleSituation
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.IsAiming:37", 2d,
+                ModLog.Every("BubbleSituation.IsAiming:37", RuleLog.StatusSeconds,
                     $"BubbleSituation.IsAiming: returns false (line 65) - inputs (player={player})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSituation.IsAiming:68", 2d,
+                    ModLog.Every("BubbleSituation.IsAiming:68", RuleLog.StatusSeconds,
                         $"BubbleSituation.IsAiming: returns false (line 68) - inputs (player={player})");
                 }
 
@@ -91,14 +91,14 @@ internal static class BubbleSituation
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.IsAiming:39", 2d,
+                ModLog.Every("BubbleSituation.IsAiming:39", RuleLog.StatusSeconds,
                     $"BubbleSituation.IsAiming: returns false (line 77) - inputs (player={player})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSituation.IsAiming:80", 2d,
+                    ModLog.Every("BubbleSituation.IsAiming:80", RuleLog.StatusSeconds,
                         $"BubbleSituation.IsAiming: returns false (line 80) - inputs (player={player})");
                 }
 
@@ -117,7 +117,7 @@ internal static class BubbleSituation
             bool isAiming = Time.time - _lastStaffAttack < StaffGraceSeconds;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.IsAiming:44", 2d,
+                ModLog.Every("BubbleSituation.IsAiming:44", RuleLog.StatusSeconds,
                     $"BubbleSituation.IsAiming: returns {isAiming} (line 95)");
             }
 
@@ -125,7 +125,7 @@ internal static class BubbleSituation
                 bool isAimingResult = isAiming;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSituation.IsAiming:98", 2d,
+                    ModLog.Every("BubbleSituation.IsAiming:98", RuleLog.StatusSeconds,
                         $"BubbleSituation.IsAiming: returns {isAimingResult} (line 98)");
                 }
 
@@ -142,7 +142,7 @@ internal static class BubbleSituation
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleSituation.FactsFor", 2d,
+            ModLog.Every("BubbleSituation.FactsFor", RuleLog.StatusSeconds,
                 $"BubbleSituation.FactsFor(wearer={wearer}, settings={settings})");
         }
 
@@ -164,7 +164,7 @@ internal static class BubbleSituation
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleSituation.Describe", 2d,
+            ModLog.Every("BubbleSituation.Describe", RuleLog.StatusSeconds,
                 $"BubbleSituation.Describe: has player {_hasPlayer}, radius {_radius:0.#}");
         }
 
@@ -181,14 +181,14 @@ internal static class BubbleSituation
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.Refresh:78", 2d,
+                ModLog.Every("BubbleSituation.Refresh:78", RuleLog.StatusSeconds,
                     $"BubbleSituation.Refresh: returns (line 145) - inputs (settings={settings})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSituation.Refresh:148", 2d,
+                    ModLog.Every("BubbleSituation.Refresh:148", RuleLog.StatusSeconds,
                         $"BubbleSituation.Refresh: returns (line 148) - inputs (settings={settings})");
                 }
 
@@ -245,7 +245,7 @@ internal static class BubbleSituation
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleSituation.MountOf", 2d, $"BubbleSituation.MountOf(player={player})");
+            ModLog.Every("BubbleSituation.MountOf", RuleLog.StatusSeconds, $"BubbleSituation.MountOf(player={player})");
         }
 
         IDoodadController controller = player.GetDoodadController();
@@ -253,14 +253,14 @@ internal static class BubbleSituation
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.MountOf:123", 2d,
+                ModLog.Every("BubbleSituation.MountOf:123", RuleLog.StatusSeconds,
                     $"BubbleSituation.MountOf: returns null (line 209) - inputs (player={player})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSituation.MountOf:212", 2d,
+                    ModLog.Every("BubbleSituation.MountOf:212", RuleLog.StatusSeconds,
                         $"BubbleSituation.MountOf: returns null (line 212) - inputs (player={player})");
                 }
 
@@ -273,7 +273,7 @@ internal static class BubbleSituation
             Character mountOf = saddle.GetCharacter();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.MountOf:124", 2d,
+                ModLog.Every("BubbleSituation.MountOf:124", RuleLog.StatusSeconds,
                     $"BubbleSituation.MountOf: returns {mountOf} (line 221)");
             }
 
@@ -281,7 +281,7 @@ internal static class BubbleSituation
                 Character mountOfValue = mountOf;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSituation.MountOf:224", 2d,
+                    ModLog.Every("BubbleSituation.MountOf:224", RuleLog.StatusSeconds,
                         $"BubbleSituation.MountOf: returns {mountOfValue} (line 224)");
                 }
 
@@ -295,7 +295,7 @@ internal static class BubbleSituation
             Character mountOfResult = mount != player ? mount : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.MountOf:127", 2d,
+                ModLog.Every("BubbleSituation.MountOf:127", RuleLog.StatusSeconds,
                     $"BubbleSituation.MountOf: returns {mountOfResult} (line 234)");
             }
 
@@ -303,7 +303,7 @@ internal static class BubbleSituation
                 Character mountOf2 = mountOfResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSituation.MountOf:237", 2d,
+                    ModLog.Every("BubbleSituation.MountOf:237", RuleLog.StatusSeconds,
                         $"BubbleSituation.MountOf: returns {mountOf2} (line 237)");
                 }
 
@@ -317,7 +317,7 @@ internal static class BubbleSituation
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleSituation.SituationText", 2d, $"BubbleSituation.SituationText(flags={flags})");
+            ModLog.Every("BubbleSituation.SituationText", RuleLog.StatusSeconds, $"BubbleSituation.SituationText(flags={flags})");
         }
 
         return
@@ -332,7 +332,7 @@ internal static class BubbleSituation
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleSituation.Counts", 2d, $"BubbleSituation.Counts(wearer={wearer})");
+            ModLog.Every("BubbleSituation.Counts", RuleLog.StatusSeconds, $"BubbleSituation.Counts(wearer={wearer})");
         }
 
         return _hasPlayer && wearer != null && (wearer is Player || wearer.IsTamed()) &&

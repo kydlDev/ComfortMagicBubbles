@@ -23,7 +23,7 @@ internal static class BubbleRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRules.TryGetKind", 2d, $"BubbleRules.TryGetKind(prefabName={prefabName})");
+            RuleLog.Every("BubbleRules.TryGetKind", RuleLog.StatusSeconds, $"BubbleRules.TryGetKind(prefabName={prefabName})");
         }
 
         // Asked for every object the world creates: no string is built here (the first version trimmed and cut
@@ -46,7 +46,7 @@ internal static class BubbleRules
             bool tryGetKind = frostOrbs || goblinShield || Is(name, StaffShieldPrefab);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRules.TryGetKind:29", 2d,
+                RuleLog.Every("BubbleRules.TryGetKind:29", RuleLog.StatusSeconds,
                     $"BubbleRules.TryGetKind: returns {tryGetKind} (line 48)");
             }
 
@@ -54,7 +54,7 @@ internal static class BubbleRules
                 bool tryGetKindResult = tryGetKind;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleRules.TryGetKind:51", 2d,
+                    RuleLog.Every("BubbleRules.TryGetKind:51", RuleLog.StatusSeconds,
                         $"BubbleRules.TryGetKind: returns {tryGetKindResult} (line 51)");
                 }
 
@@ -70,7 +70,7 @@ internal static class BubbleRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRules.Is", 2d, $"BubbleRules.Is(name={name}, prefab={prefab})");
+            RuleLog.Every("BubbleRules.Is", RuleLog.StatusSeconds, $"BubbleRules.Is(name={name}, prefab={prefab})");
         }
 
         bool plain = name != null && name.Length == prefab.Length;
@@ -81,14 +81,14 @@ internal static class BubbleRules
             bool result = (plain || clone) && string.CompareOrdinal(name, 0, prefab, 0, prefab.Length) == 0;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRules.Is:73", 2d, $"BubbleRules.Is: returns {result} (line 73)");
+                RuleLog.Every("BubbleRules.Is:73", RuleLog.StatusSeconds, $"BubbleRules.Is: returns {result} (line 73)");
             }
 
             {
                 bool isResult = result;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleRules.Is:76", 2d, $"BubbleRules.Is: returns {isResult} (line 76)");
+                    RuleLog.Every("BubbleRules.Is:76", RuleLog.StatusSeconds, $"BubbleRules.Is: returns {isResult} (line 76)");
                 }
 
                 return isResult;
@@ -100,7 +100,7 @@ internal static class BubbleRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRules.NeedsTrim", 2d, $"BubbleRules.NeedsTrim(name={name})");
+            RuleLog.Every("BubbleRules.NeedsTrim", RuleLog.StatusSeconds, $"BubbleRules.NeedsTrim(name={name})");
         }
 
         {
@@ -108,7 +108,7 @@ internal static class BubbleRules
                              (char.IsWhiteSpace(name[0]) || char.IsWhiteSpace(name[name.Length - 1]));
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRules.NeedsTrim:83", 2d, $"BubbleRules.NeedsTrim: returns {needsTrim} (line 83)");
+                RuleLog.Every("BubbleRules.NeedsTrim:83", RuleLog.StatusSeconds, $"BubbleRules.NeedsTrim: returns {needsTrim} (line 83)");
             }
 
             return needsTrim;
@@ -125,14 +125,14 @@ internal static class BubbleRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRules.RowOf", 2d, $"BubbleRules.RowOf(kind={kind}, target={target})");
+            RuleLog.Every("BubbleRules.RowOf", RuleLog.StatusSeconds, $"BubbleRules.RowOf(kind={kind}, target={target})");
         }
 
         {
             BubbleTarget rowOf = HasOneRow(kind) ? BubbleTarget.Creature : target;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRules.RowOf:95", 2d, $"BubbleRules.RowOf: returns {rowOf} (line 95)");
+                RuleLog.Every("BubbleRules.RowOf:95", RuleLog.StatusSeconds, $"BubbleRules.RowOf: returns {rowOf} (line 95)");
             }
 
             return rowOf;
@@ -144,14 +144,14 @@ internal static class BubbleRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRules.HasOneRow", 2d, $"BubbleRules.HasOneRow(kind={kind})");
+            RuleLog.Every("BubbleRules.HasOneRow", RuleLog.StatusSeconds, $"BubbleRules.HasOneRow(kind={kind})");
         }
 
         {
             bool hasOneRow = kind == BubbleKind.GoblinShield;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRules.HasOneRow:102", 2d,
+                RuleLog.Every("BubbleRules.HasOneRow:102", RuleLog.StatusSeconds,
                     $"BubbleRules.HasOneRow: returns {hasOneRow} (line 102)");
             }
 
@@ -167,7 +167,7 @@ internal static class BubbleRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRules.Classify", 2d,
+            RuleLog.Every("BubbleRules.Classify", RuleLog.StatusSeconds,
                 $"BubbleRules.Classify(isPlayer={isPlayer}, isLocalPlayer={isLocalPlayer}, isTamed={isTamed})");
         }
 
@@ -176,14 +176,14 @@ internal static class BubbleRules
             BubbleTarget classify = isLocalPlayer ? BubbleTarget.Self : BubbleTarget.OtherPlayer;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRules.Classify:122", 2d, $"BubbleRules.Classify: returns {classify} (line 122)");
+                RuleLog.Every("BubbleRules.Classify:122", RuleLog.StatusSeconds, $"BubbleRules.Classify: returns {classify} (line 122)");
             }
 
             {
                 BubbleTarget classifyValue = classify;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleRules.Classify:125", 2d,
+                    RuleLog.Every("BubbleRules.Classify:125", RuleLog.StatusSeconds,
                         $"BubbleRules.Classify: returns {classifyValue} (line 125)");
                 }
 
@@ -195,7 +195,7 @@ internal static class BubbleRules
             BubbleTarget classifyResult = isTamed ? BubbleTarget.Tame : BubbleTarget.Creature;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRules.Classify:60", 2d,
+                RuleLog.Every("BubbleRules.Classify:60", RuleLog.StatusSeconds,
                     $"BubbleRules.Classify: returns {classifyResult} (line 133)");
             }
 
@@ -203,7 +203,7 @@ internal static class BubbleRules
                 BubbleTarget classify2 = classifyResult;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleRules.Classify:136", 2d,
+                    RuleLog.Every("BubbleRules.Classify:136", RuleLog.StatusSeconds,
                         $"BubbleRules.Classify: returns {classify2} (line 136)");
                 }
 

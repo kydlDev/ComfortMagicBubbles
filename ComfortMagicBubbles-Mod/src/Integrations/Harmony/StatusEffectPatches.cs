@@ -18,7 +18,7 @@ internal static class Patch_StatusEffect_TriggerStartEffects
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_StatusEffect_TriggerStartEffects.Postfix", 2d,
+            ModLog.Every("Patch_StatusEffect_TriggerStartEffects.Postfix", RuleLog.StatusSeconds,
                 $"Patch_StatusEffect_TriggerStartEffects.Postfix(__instance={__instance})");
         }
 
@@ -34,7 +34,7 @@ internal static class Patch_ZNetScene_CreateObject
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Patch_ZNetScene_CreateObject.Postfix", 2d,
+            ModLog.Every("Patch_ZNetScene_CreateObject.Postfix", RuleLog.StatusSeconds,
                 $"Patch_ZNetScene_CreateObject.Postfix(__result={__result})");
         }
 

@@ -35,7 +35,7 @@ internal sealed class BubbleRowEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleRowEntries.BubbleRowEntries", 2d,
+            ModLog.Every("BubbleRowEntries.BubbleRowEntries", RuleLog.StatusSeconds,
                 $"BubbleRowEntries.BubbleRowEntries(config={config}, section={section}, what={what}, seed={seed})");
         }
 
@@ -89,7 +89,7 @@ internal sealed class BubbleRowEntries
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleRowEntries.SyncHexFromChannels", 2d,
+            ModLog.Every("BubbleRowEntries.SyncHexFromChannels", RuleLog.StatusSeconds,
                 $"BubbleRowEntries.SyncHexFromChannels: syncing={_syncing}");
         }
 
@@ -98,14 +98,14 @@ internal sealed class BubbleRowEntries
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleRowEntries.SyncHexFromChannels:59", 2d,
+                    ModLog.Every("BubbleRowEntries.SyncHexFromChannels:59", RuleLog.StatusSeconds,
                         $"BubbleRowEntries.SyncHexFromChannels: returns false (line 100) - already syncing={_syncing}");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BubbleRowEntries.SyncHexFromChannels:103", 2d,
+                        ModLog.Every("BubbleRowEntries.SyncHexFromChannels:103", RuleLog.StatusSeconds,
                             $"BubbleRowEntries.SyncHexFromChannels: returns false (line 103) - syncing={_syncing}");
                     }
 
@@ -131,7 +131,7 @@ internal sealed class BubbleRowEntries
             bool syncHexFromChannels = HexEntry.Value == Hex;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleRowEntries.SyncHexFromChannels:75", 2d,
+                ModLog.Every("BubbleRowEntries.SyncHexFromChannels:75", RuleLog.StatusSeconds,
                     $"BubbleRowEntries.SyncHexFromChannels: returns {syncHexFromChannels} (line 125)");
             }
 
@@ -139,7 +139,7 @@ internal sealed class BubbleRowEntries
                 bool syncHexFromChannelsResult = syncHexFromChannels;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleRowEntries.SyncHexFromChannels:128", 2d,
+                    ModLog.Every("BubbleRowEntries.SyncHexFromChannels:128", RuleLog.StatusSeconds,
                         $"BubbleRowEntries.SyncHexFromChannels: returns {syncHexFromChannelsResult} (line 128)");
                 }
 
@@ -159,14 +159,14 @@ internal sealed class BubbleRowEntries
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleRowEntries.SyncChannelsFromHex:83", 2d,
+                    ModLog.Every("BubbleRowEntries.SyncChannelsFromHex:83", RuleLog.StatusSeconds,
                         $"BubbleRowEntries.SyncChannelsFromHex: returns false (line 144) - already syncing={_syncing}");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BubbleRowEntries.SyncChannelsFromHex:147", 2d,
+                        ModLog.Every("BubbleRowEntries.SyncChannelsFromHex:147", RuleLog.StatusSeconds,
                             $"BubbleRowEntries.SyncChannelsFromHex: returns false (line 147) - syncing={_syncing}");
                     }
 
@@ -194,7 +194,7 @@ internal sealed class BubbleRowEntries
                 bool syncChannelsFromHex = ok;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleRowEntries.SyncChannelsFromHex:166", 2d,
+                    ModLog.Every("BubbleRowEntries.SyncChannelsFromHex:166", RuleLog.StatusSeconds,
                         $"BubbleRowEntries.SyncChannelsFromHex: returns {syncChannelsFromHex} (line 166)");
                 }
 
@@ -242,7 +242,7 @@ internal sealed class BubbleRowEntries
             var read = new BubbleColorChoice(UseGame.Value, new BubbleRgb(Red.Value, Green.Value, Blue.Value));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleRowEntries.Read:198", 2d, $"BubbleRowEntries.Read: returns {read} (line 198)");
+                ModLog.Every("BubbleRowEntries.Read:198", RuleLog.StatusSeconds, $"BubbleRowEntries.Read: returns {read} (line 198)");
             }
 
             return read;

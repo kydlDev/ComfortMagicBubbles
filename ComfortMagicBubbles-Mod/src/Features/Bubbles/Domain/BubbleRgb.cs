@@ -23,7 +23,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRgb.BubbleRgb", 2d, $"BubbleRgb.BubbleRgb(r={r}, g={g}, b={b})");
+            RuleLog.Every("BubbleRgb.BubbleRgb", RuleLog.StatusSeconds, $"BubbleRgb.BubbleRgb(r={r}, g={g}, b={b})");
         }
 
         R = Clamp(r);
@@ -39,7 +39,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRgb.TryParseHex", 2d, $"BubbleRgb.TryParseHex(text={text})");
+            RuleLog.Every("BubbleRgb.TryParseHex", RuleLog.StatusSeconds, $"BubbleRgb.TryParseHex(text={text})");
         }
 
         color = White;
@@ -59,7 +59,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             bool tryParseHex = parsed;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRgb.TryParseHex:41", 2d,
+                RuleLog.Every("BubbleRgb.TryParseHex:41", RuleLog.StatusSeconds,
                     $"BubbleRgb.TryParseHex: returns {tryParseHex} (line 61)");
             }
 
@@ -67,7 +67,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
                 bool tryParseHexResult = tryParseHex;
                 if (RuleLog.IsOn())
                 {
-                    RuleLog.Every("BubbleRgb.TryParseHex:64", 2d,
+                    RuleLog.Every("BubbleRgb.TryParseHex:64", RuleLog.StatusSeconds,
                         $"BubbleRgb.TryParseHex: returns {tryParseHexResult} (line 64)");
                 }
 
@@ -83,7 +83,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             string toHex = $"#{R:X2}{G:X2}{B:X2}";
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRgb.ToHex:72", 2d, $"BubbleRgb.ToHex: returns {toHex} (line 72)");
+                RuleLog.Every("BubbleRgb.ToHex:72", RuleLog.StatusSeconds, $"BubbleRgb.ToHex: returns {toHex} (line 72)");
             }
 
             return toHex;
@@ -94,14 +94,14 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRgb.Equals", 2d, $"BubbleRgb.Equals(other={other})");
+            RuleLog.Every("BubbleRgb.Equals", RuleLog.StatusSeconds, $"BubbleRgb.Equals(other={other})");
         }
 
         {
             bool equals = R == other.R && G == other.G && B == other.B;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRgb.Equals:78", 2d, $"BubbleRgb.Equals: returns {equals} (line 78)");
+                RuleLog.Every("BubbleRgb.Equals:78", RuleLog.StatusSeconds, $"BubbleRgb.Equals: returns {equals} (line 78)");
             }
 
             return equals;
@@ -112,14 +112,14 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRgb.Equals", 2d, $"BubbleRgb.Equals(obj={obj})");
+            RuleLog.Every("BubbleRgb.Equals", RuleLog.StatusSeconds, $"BubbleRgb.Equals(obj={obj})");
         }
 
         {
             bool equals = obj is BubbleRgb other && Equals(other);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRgb.Equals:84", 2d, $"BubbleRgb.Equals: returns {equals} (line 84)");
+                RuleLog.Every("BubbleRgb.Equals:84", RuleLog.StatusSeconds, $"BubbleRgb.Equals: returns {equals} (line 84)");
             }
 
             return equals;
@@ -145,7 +145,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             string toHex = ToHex();
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRgb.ToString:96", 2d, $"BubbleRgb.ToString: returns {toHex} (line 96)");
+                RuleLog.Every("BubbleRgb.ToString:96", RuleLog.StatusSeconds, $"BubbleRgb.ToString: returns {toHex} (line 96)");
             }
 
             return toHex;
@@ -157,14 +157,14 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleRgb.Clamp", 2d, $"BubbleRgb.Clamp(value={value})");
+            RuleLog.Every("BubbleRgb.Clamp", RuleLog.StatusSeconds, $"BubbleRgb.Clamp(value={value})");
         }
 
         {
             int clamp = value < Min ? Min : value > Max ? Max : value;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleRgb.Clamp:103", 2d, $"BubbleRgb.Clamp: returns {clamp} (line 103)");
+                RuleLog.Every("BubbleRgb.Clamp:103", RuleLog.StatusSeconds, $"BubbleRgb.Clamp: returns {clamp} (line 103)");
             }
 
             return clamp;

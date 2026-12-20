@@ -79,7 +79,7 @@ public class Plugin : BaseUnityPlugin
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("Plugin.Update", 2d,
+            ModLog.Every("Plugin.Update", RuleLog.StatusSeconds,
                 $"Plugin.Update: tick - cfgWatcher={_cfgWatcher != null}, installer={_installer != null}");
         }
 

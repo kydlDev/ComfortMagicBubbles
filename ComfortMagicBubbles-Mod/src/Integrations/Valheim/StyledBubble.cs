@@ -121,7 +121,7 @@ internal sealed class StyledBubble : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Update:260", 2d,
+                ModLog.Every("StyledBubble.Update:260", RuleLog.StatusSeconds,
                     $"StyledBubble.Update: returns (line 121) - when _material == null || _wearer == null || feature " +
                     $"== null || !feature.Running: _material={_material}, _wearer={Wearer}, feature={feature}");
             }
@@ -129,7 +129,7 @@ internal sealed class StyledBubble : MonoBehaviour
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Update:125", 2d,
+                    ModLog.Every("StyledBubble.Update:125", RuleLog.StatusSeconds,
                         $"StyledBubble.Update: returns (line 125) - _material={_material}, _wearer={Wearer}");
                 }
 
@@ -236,7 +236,7 @@ internal sealed class StyledBubble : MonoBehaviour
             bool initialise = meshRenderer != null && _material != null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Initialise:96", 2d,
+                ModLog.Every("StyledBubble.Initialise:96", RuleLog.StatusSeconds,
                     $"StyledBubble.Initialise: returns {initialise} (line 220)");
             }
 
@@ -244,7 +244,7 @@ internal sealed class StyledBubble : MonoBehaviour
                 bool initialiseResult = initialise;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Initialise:223", 2d,
+                    ModLog.Every("StyledBubble.Initialise:223", RuleLog.StatusSeconds,
                         $"StyledBubble.Initialise: returns {initialiseResult} (line 223)");
                 }
 
@@ -303,14 +303,14 @@ internal sealed class StyledBubble : MonoBehaviour
             bool applyResult = ready && Paint();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Apply:269", 2d, $"StyledBubble.Apply: returns {applyResult} (line 269)");
+                ModLog.Every("StyledBubble.Apply:269", RuleLog.StatusSeconds, $"StyledBubble.Apply: returns {applyResult} (line 269)");
             }
 
             {
                 bool applyValue = applyResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Apply:272", 2d, $"StyledBubble.Apply: returns {applyValue} (line 272)");
+                    ModLog.Every("StyledBubble.Apply:272", RuleLog.StatusSeconds, $"StyledBubble.Apply: returns {applyValue} (line 272)");
                 }
 
                 return applyValue;
@@ -391,14 +391,14 @@ internal sealed class StyledBubble : MonoBehaviour
             bool paint = Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Paint:349", 2d, $"StyledBubble.Paint: returns {paint} (line 349)");
+                ModLog.Every("StyledBubble.Paint:349", RuleLog.StatusSeconds, $"StyledBubble.Paint: returns {paint} (line 349)");
             }
 
             {
                 bool paintValue = paint;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Paint:352", 2d, $"StyledBubble.Paint: returns {paintValue} (line 352)");
+                    ModLog.Every("StyledBubble.Paint:352", RuleLog.StatusSeconds, $"StyledBubble.Paint: returns {paintValue} (line 352)");
                 }
 
                 return paintValue;
@@ -410,14 +410,14 @@ internal sealed class StyledBubble : MonoBehaviour
                                Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Paint:360", 2d, $"StyledBubble.Paint: returns {paintResult} (line 360)");
+                ModLog.Every("StyledBubble.Paint:360", RuleLog.StatusSeconds, $"StyledBubble.Paint: returns {paintResult} (line 360)");
             }
 
             {
                 bool paint2 = paintResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Paint:363", 2d, $"StyledBubble.Paint: returns {paint2} (line 363)");
+                    ModLog.Every("StyledBubble.Paint:363", RuleLog.StatusSeconds, $"StyledBubble.Paint: returns {paint2} (line 363)");
                 }
 
                 return paint2;
@@ -433,7 +433,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.Render", 2d,
+            ModLog.Every("StyledBubble.Render", RuleLog.StatusSeconds,
                 $"StyledBubble.Render: wearer={(Wearer != null ? Wearer.name : "none")}, sphere={_sphere != null}");
         }
 
@@ -480,14 +480,14 @@ internal sealed class StyledBubble : MonoBehaviour
             BubbleLook render = shown;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Render:422", 2d, $"StyledBubble.Render: returns {render} (line 422)");
+                ModLog.Every("StyledBubble.Render:422", RuleLog.StatusSeconds, $"StyledBubble.Render: returns {render} (line 422)");
             }
 
             {
                 BubbleLook renderResult = render;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Render:425", 2d,
+                    ModLog.Every("StyledBubble.Render:425", RuleLog.StatusSeconds,
                         $"StyledBubble.Render: returns {renderResult} (line 425)");
                 }
 
@@ -504,7 +504,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.WriteGameLook", 2d, $"StyledBubble.WriteGameLook(shown={shown})");
+            ModLog.Every("StyledBubble.WriteGameLook", RuleLog.StatusSeconds, $"StyledBubble.WriteGameLook(shown={shown})");
         }
 
         Write(ColorId, _gameColor, shown);
@@ -552,7 +552,7 @@ internal sealed class StyledBubble : MonoBehaviour
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.WatchGlass:482", 2d,
+                    ModLog.Every("StyledBubble.WatchGlass:482", RuleLog.StatusSeconds,
                         $"StyledBubble.WatchGlass: returns (line 482) - applicable={applicable}");
                 }
 
@@ -574,7 +574,7 @@ internal sealed class StyledBubble : MonoBehaviour
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.WatchGlass:496", 2d,
+                    ModLog.Every("StyledBubble.WatchGlass:496", RuleLog.StatusSeconds,
                         $"StyledBubble.WatchGlass: returns (line 496) - whyGlass={whyGlass}");
                 }
 
@@ -608,7 +608,7 @@ internal sealed class StyledBubble : MonoBehaviour
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.WatchGlass:522", 2d,
+                    ModLog.Every("StyledBubble.WatchGlass:522", RuleLog.StatusSeconds,
                         $"StyledBubble.WatchGlass: returns (line 522) - whyGame={whyGame}");
                 }
 
@@ -631,7 +631,7 @@ internal sealed class StyledBubble : MonoBehaviour
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.WatchGlass:537", 2d,
+                    ModLog.Every("StyledBubble.WatchGlass:537", RuleLog.StatusSeconds,
                         $"StyledBubble.WatchGlass: returns (line 537) - level={level}");
                 }
 
@@ -656,7 +656,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.WritePattern", 2d, $"StyledBubble.WritePattern(shown={shown})");
+            ModLog.Every("StyledBubble.WritePattern", RuleLog.StatusSeconds, $"StyledBubble.WritePattern(shown={shown})");
         }
 
         if (_patternMaterial == null)
@@ -694,14 +694,14 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.PatternOpacity", 2d, $"StyledBubble.PatternOpacity(shown={shown})");
+            ModLog.Every("StyledBubble.PatternOpacity", RuleLog.StatusSeconds, $"StyledBubble.PatternOpacity(shown={shown})");
         }
 
         {
             float patternOpacity = shown.ScaleAlpha(shown.UsesClearGlass ? _gameColor.a : 1f);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.PatternOpacity:594", 2d,
+                ModLog.Every("StyledBubble.PatternOpacity:594", RuleLog.StatusSeconds,
                     $"StyledBubble.PatternOpacity: returns {patternOpacity} (line 594)");
             }
 
@@ -714,7 +714,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.ShowMaterial", 2d, $"StyledBubble.ShowMaterial(material={material})");
+            ModLog.Every("StyledBubble.ShowMaterial", RuleLog.StatusSeconds, $"StyledBubble.ShowMaterial(material={material})");
         }
 
         if (_sphere != null && _sphere.sharedMaterial != material)
@@ -727,7 +727,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.Target", 2d,
+            ModLog.Every("StyledBubble.Target", RuleLog.StatusSeconds,
                 $"StyledBubble.Target: wearer={(Wearer != null ? Wearer.name : "none")}");
         }
 
@@ -738,14 +738,14 @@ internal sealed class StyledBubble : MonoBehaviour
                 player != null && player == Player.m_localPlayer, Wearer.IsTamed());
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Target:626", 2d, $"StyledBubble.Target: returns {classify} (line 626)");
+                ModLog.Every("StyledBubble.Target:626", RuleLog.StatusSeconds, $"StyledBubble.Target: returns {classify} (line 626)");
             }
 
             {
                 BubbleTarget targetResult = classify;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Target:629", 2d,
+                    ModLog.Every("StyledBubble.Target:629", RuleLog.StatusSeconds,
                         $"StyledBubble.Target: returns {targetResult} (line 629)");
                 }
 
@@ -758,7 +758,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.Write", 2d,
+            ModLog.Every("StyledBubble.Write", RuleLog.StatusSeconds,
                 $"StyledBubble.Write(propertyId={propertyId}, gameValue={gameValue}, shown={shown})");
         }
 
@@ -766,7 +766,7 @@ internal sealed class StyledBubble : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Write:247", 2d,
+                ModLog.Every("StyledBubble.Write:247", RuleLog.StatusSeconds,
                     $"StyledBubble.Write: returns (line 646) - inputs (propertyId={propertyId}, " +
                     $"gameValue={gameValue}, shown={shown})");
             }
@@ -774,7 +774,7 @@ internal sealed class StyledBubble : MonoBehaviour
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Write:650", 2d,
+                    ModLog.Every("StyledBubble.Write:650", RuleLog.StatusSeconds,
                         $"StyledBubble.Write: returns (line 650) - inputs (propertyId={propertyId}, " +
                         $"gameValue={gameValue}, shown={shown})");
                 }
@@ -797,7 +797,7 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.MeasureCamera", 2d, $"StyledBubble.MeasureCamera(facts={facts})");
+            ModLog.Every("StyledBubble.MeasureCamera", RuleLog.StatusSeconds, $"StyledBubble.MeasureCamera(facts={facts})");
         }
 
         Camera camera = Camera.main;
@@ -805,14 +805,14 @@ internal sealed class StyledBubble : MonoBehaviour
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.MeasureCamera:299", 2d,
+                ModLog.Every("StyledBubble.MeasureCamera:299", RuleLog.StatusSeconds,
                     $"StyledBubble.MeasureCamera: returns (line 676) - inputs (facts={facts})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.MeasureCamera:679", 2d,
+                    ModLog.Every("StyledBubble.MeasureCamera:679", RuleLog.StatusSeconds,
                         $"StyledBubble.MeasureCamera: returns (line 679) - inputs (facts={facts})");
                 }
 

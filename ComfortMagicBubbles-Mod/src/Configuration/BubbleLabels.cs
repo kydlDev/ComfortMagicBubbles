@@ -13,21 +13,21 @@ internal static class BubbleLabels
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleLabels.Kind", 2d, $"BubbleLabels.Kind(kind={kind})");
+            ModLog.Every("BubbleLabels.Kind", RuleLog.StatusSeconds, $"BubbleLabels.Kind(kind={kind})");
         }
 
         {
             string kindResult = BubbleSections.Kind(kind);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleLabels.Kind:21", 2d, $"BubbleLabels.Kind: returns {kindResult} (line 21)");
+                ModLog.Every("BubbleLabels.Kind:21", RuleLog.StatusSeconds, $"BubbleLabels.Kind: returns {kindResult} (line 21)");
             }
 
             {
                 string kindValue = kindResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLabels.Kind:24", 2d, $"BubbleLabels.Kind: returns {kindValue} (line 24)");
+                    ModLog.Every("BubbleLabels.Kind:24", RuleLog.StatusSeconds, $"BubbleLabels.Kind: returns {kindValue} (line 24)");
                 }
 
                 return kindValue;
@@ -39,7 +39,7 @@ internal static class BubbleLabels
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleLabels.Target", 2d, $"BubbleLabels.Target(target={target})");
+            ModLog.Every("BubbleLabels.Target", RuleLog.StatusSeconds, $"BubbleLabels.Target(target={target})");
         }
 
         switch (target)
@@ -48,14 +48,14 @@ internal static class BubbleLabels
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLabels.Target:21", 2d,
+                    ModLog.Every("BubbleLabels.Target:21", RuleLog.StatusSeconds,
                         $"BubbleLabels.Target: returns \"Yourself\" (line 42) - inputs (target={target})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BubbleLabels.Target:45", 2d,
+                        ModLog.Every("BubbleLabels.Target:45", RuleLog.StatusSeconds,
                             $"BubbleLabels.Target: returns \"Yourself\" (line 45) - inputs (target={target})");
                     }
 
@@ -66,14 +66,14 @@ internal static class BubbleLabels
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLabels.Target:22", 2d,
+                    ModLog.Every("BubbleLabels.Target:22", RuleLog.StatusSeconds,
                         $"BubbleLabels.Target: returns \"Other players\" (line 52) - inputs (target={target})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BubbleLabels.Target:55", 2d,
+                        ModLog.Every("BubbleLabels.Target:55", RuleLog.StatusSeconds,
                             $"BubbleLabels.Target: returns \"Other players\" (line 55) - inputs (target={target})");
                     }
 
@@ -84,14 +84,14 @@ internal static class BubbleLabels
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLabels.Target:23", 2d,
+                    ModLog.Every("BubbleLabels.Target:23", RuleLog.StatusSeconds,
                         $"BubbleLabels.Target: returns \"Tamed animals\" (line 62) - inputs (target={target})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BubbleLabels.Target:65", 2d,
+                        ModLog.Every("BubbleLabels.Target:65", RuleLog.StatusSeconds,
                             $"BubbleLabels.Target: returns \"Tamed animals\" (line 65) - inputs (target={target})");
                     }
 
@@ -102,14 +102,14 @@ internal static class BubbleLabels
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLabels.Target:24", 2d,
+                    ModLog.Every("BubbleLabels.Target:24", RuleLog.StatusSeconds,
                         $"BubbleLabels.Target: returns \"Other creatures\" (line 72) - inputs (target={target})");
                 }
 
                 {
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("BubbleLabels.Target:75", 2d,
+                        ModLog.Every("BubbleLabels.Target:75", RuleLog.StatusSeconds,
                             $"BubbleLabels.Target: returns \"Other creatures\" (line 75) - inputs (target={target})");
                     }
 

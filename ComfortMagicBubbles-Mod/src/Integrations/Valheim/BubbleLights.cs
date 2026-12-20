@@ -55,7 +55,7 @@ internal sealed class BubbleLights
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleLights.BaseIntensity", 2d, $"BubbleLights.BaseIntensity(light={light})");
+            ModLog.Every("BubbleLights.BaseIntensity", RuleLog.StatusSeconds, $"BubbleLights.BaseIntensity(light={light})");
         }
 
         LightFlicker flicker = light != null ? light.GetComponent<LightFlicker>() : null;
@@ -63,7 +63,7 @@ internal sealed class BubbleLights
             float baseIntensity = flicker != null ? FlickerBase(flicker) : light != null ? light.intensity : 0f;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleLights.BaseIntensity:52", 2d,
+                ModLog.Every("BubbleLights.BaseIntensity:52", RuleLog.StatusSeconds,
                     $"BubbleLights.BaseIntensity: returns {baseIntensity} (line 65)");
             }
 
@@ -71,7 +71,7 @@ internal sealed class BubbleLights
                 float baseIntensityResult = baseIntensity;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLights.BaseIntensity:68", 2d,
+                    ModLog.Every("BubbleLights.BaseIntensity:68", RuleLog.StatusSeconds,
                         $"BubbleLights.BaseIntensity: returns {baseIntensityResult} (line 68)");
                 }
 
@@ -88,7 +88,7 @@ internal sealed class BubbleLights
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleLights.Apply", 2d,
+            ModLog.Every("BubbleLights.Apply", RuleLog.StatusSeconds,
                 $"BubbleLights.Apply(recolour={recolour}, colour={colour}, look={look})");
         }
 
@@ -107,14 +107,14 @@ internal sealed class BubbleLights
             int apply = written;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleLights.Apply:99", 2d, $"BubbleLights.Apply: returns {apply} (line 99)");
+                ModLog.Every("BubbleLights.Apply:99", RuleLog.StatusSeconds, $"BubbleLights.Apply: returns {apply} (line 99)");
             }
 
             {
                 int applyResult = apply;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLights.Apply:102", 2d, $"BubbleLights.Apply: returns {applyResult} (line 102)");
+                    ModLog.Every("BubbleLights.Apply:102", RuleLog.StatusSeconds, $"BubbleLights.Apply: returns {applyResult} (line 102)");
                 }
 
                 return applyResult;
@@ -126,7 +126,7 @@ internal sealed class BubbleLights
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleLights.SetBrightness", 2d,
+            ModLog.Every("BubbleLights.SetBrightness", RuleLog.StatusSeconds,
                 $"BubbleLights.SetBrightness(index={index}, brightness={brightness})");
         }
 

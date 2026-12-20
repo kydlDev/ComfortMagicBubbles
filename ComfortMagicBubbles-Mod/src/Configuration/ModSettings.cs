@@ -64,7 +64,7 @@ internal static class ModSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ModSettings.Old", 2d, $"ModSettings.Old(c={c})");
+            ModLog.Every("ModSettings.Old", RuleLog.StatusSeconds, $"ModSettings.Old(c={c})");
         }
 
         // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
@@ -82,14 +82,14 @@ internal static class ModSettings
                     bool oldResult = b;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ModSettings.Old:71", 2d, $"ModSettings.Old: returns {oldResult} (line 71)");
+                        ModLog.Every("ModSettings.Old:71", RuleLog.StatusSeconds, $"ModSettings.Old: returns {oldResult} (line 71)");
                     }
 
                     {
                         bool oldValue = oldResult;
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ModSettings.Old:74", 2d, $"ModSettings.Old: returns {oldValue} (line 74)");
+                            ModLog.Every("ModSettings.Old:74", RuleLog.StatusSeconds, $"ModSettings.Old: returns {oldValue} (line 74)");
                         }
 
                         return oldValue;
@@ -101,13 +101,13 @@ internal static class ModSettings
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ModSettings.Old:82", 2d, $"ModSettings.Old: returns true (line 82) - inputs (c={c})");
+                ModLog.Every("ModSettings.Old:82", RuleLog.StatusSeconds, $"ModSettings.Old: returns true (line 82) - inputs (c={c})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ModSettings.Old:85", 2d, $"ModSettings.Old: returns true (line 85) - inputs (c={c})");
+                    ModLog.Every("ModSettings.Old:85", RuleLog.StatusSeconds, $"ModSettings.Old: returns true (line 85) - inputs (c={c})");
                 }
 
                 return true;

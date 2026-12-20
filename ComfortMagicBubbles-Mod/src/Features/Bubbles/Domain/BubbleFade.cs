@@ -26,7 +26,7 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFade.BubbleFade", 2d, $"BubbleFade.BubbleFade(opacity={opacity}, light={light})");
+            RuleLog.Every("BubbleFade.BubbleFade", RuleLog.StatusSeconds, $"BubbleFade.BubbleFade(opacity={opacity}, light={light})");
         }
 
         _opacityLoss = Full - Clamp(opacity);
@@ -43,7 +43,7 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFade.Equals", 2d, $"BubbleFade.Equals(other={other})");
+            RuleLog.Every("BubbleFade.Equals", RuleLog.StatusSeconds, $"BubbleFade.Equals(other={other})");
         }
 
         {
@@ -51,7 +51,7 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
                              _lightLoss.CompareTo(other._lightLoss) == 0;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleFade.Equals:43", 2d, $"BubbleFade.Equals: returns {compareTo} (line 43)");
+                RuleLog.Every("BubbleFade.Equals:43", RuleLog.StatusSeconds, $"BubbleFade.Equals: returns {compareTo} (line 43)");
             }
 
             return compareTo;
@@ -62,14 +62,14 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFade.Equals", 2d, $"BubbleFade.Equals(obj={obj})");
+            RuleLog.Every("BubbleFade.Equals", RuleLog.StatusSeconds, $"BubbleFade.Equals(obj={obj})");
         }
 
         {
             bool equals = obj is BubbleFade other && Equals(other);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleFade.Equals:49", 2d, $"BubbleFade.Equals: returns {equals} (line 49)");
+                RuleLog.Every("BubbleFade.Equals:49", RuleLog.StatusSeconds, $"BubbleFade.Equals: returns {equals} (line 49)");
             }
 
             return equals;
@@ -96,7 +96,7 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
             string invariant = FormattableString.Invariant($"opacity x{Opacity:0.00}, light x{Light:0.00}");
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleFade.ToString:62", 2d, $"BubbleFade.ToString: returns {invariant} (line 62)");
+                RuleLog.Every("BubbleFade.ToString:62", RuleLog.StatusSeconds, $"BubbleFade.ToString: returns {invariant} (line 62)");
             }
 
             return invariant;
@@ -108,14 +108,14 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFade.Clamp", 2d, $"BubbleFade.Clamp(factor={factor})");
+            RuleLog.Every("BubbleFade.Clamp", RuleLog.StatusSeconds, $"BubbleFade.Clamp(factor={factor})");
         }
 
         {
             float clamp = factor < Gone ? Gone : factor > Full ? Full : factor;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleFade.Clamp:69", 2d, $"BubbleFade.Clamp: returns {clamp} (line 69)");
+                RuleLog.Every("BubbleFade.Clamp:69", RuleLog.StatusSeconds, $"BubbleFade.Clamp: returns {clamp} (line 69)");
             }
 
             return clamp;

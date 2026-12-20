@@ -93,7 +93,7 @@ internal static class BubblePatterns
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubblePatterns.Info", 2d, $"BubblePatterns.Info(pattern={pattern})");
+            RuleLog.Every("BubblePatterns.Info", RuleLog.StatusSeconds, $"BubblePatterns.Info(pattern={pattern})");
         }
 
         {
@@ -102,7 +102,7 @@ internal static class BubblePatterns
                 : Table[BubblePattern.GameDefault];
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubblePatterns.Info:93", 2d, $"BubblePatterns.Info: returns {infoResult} (line 93)");
+                RuleLog.Every("BubblePatterns.Info:93", RuleLog.StatusSeconds, $"BubblePatterns.Info: returns {infoResult} (line 93)");
             }
 
             return infoResult;

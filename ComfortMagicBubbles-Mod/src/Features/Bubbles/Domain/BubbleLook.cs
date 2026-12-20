@@ -61,14 +61,14 @@ internal readonly struct BubbleLook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleLook.WithFade", 2d, $"BubbleLook.WithFade(fade={fade})");
+            RuleLog.Every("BubbleLook.WithFade", RuleLog.StatusSeconds, $"BubbleLook.WithFade(fade={fade})");
         }
 
         {
             var withFade = new BubbleLook(OpacityPercent, DistortionFree, ReflectionPercent, fade, Pattern);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleLook.WithFade:61", 2d, $"BubbleLook.WithFade: returns {withFade} (line 61)");
+                RuleLog.Every("BubbleLook.WithFade:61", RuleLog.StatusSeconds, $"BubbleLook.WithFade: returns {withFade} (line 61)");
             }
 
             return withFade;
@@ -82,7 +82,7 @@ internal readonly struct BubbleLook
             var hidden = new BubbleLook(MinOpacity, DistortionFree, ReflectionPercent, Fade, Pattern);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleLook.Hidden:68", 2d, $"BubbleLook.Hidden: returns {hidden} (line 68)");
+                RuleLog.Every("BubbleLook.Hidden:68", RuleLog.StatusSeconds, $"BubbleLook.Hidden: returns {hidden} (line 68)");
             }
 
             return hidden;
@@ -97,14 +97,14 @@ internal readonly struct BubbleLook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleLook.ScaleAlpha", 2d, $"BubbleLook.ScaleAlpha(originalAlpha={originalAlpha})");
+            RuleLog.Every("BubbleLook.ScaleAlpha", RuleLog.StatusSeconds, $"BubbleLook.ScaleAlpha(originalAlpha={originalAlpha})");
         }
 
         {
             float scaleAlpha = originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleLook.ScaleAlpha:78", 2d, $"BubbleLook.ScaleAlpha: returns {scaleAlpha} (line 78)");
+                RuleLog.Every("BubbleLook.ScaleAlpha:78", RuleLog.StatusSeconds, $"BubbleLook.ScaleAlpha: returns {scaleAlpha} (line 78)");
             }
 
             return scaleAlpha;
@@ -135,14 +135,14 @@ internal readonly struct BubbleLook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleLook.ScaleIntensity", 2d, $"BubbleLook.ScaleIntensity(gameIntensity={gameIntensity})");
+            RuleLog.Every("BubbleLook.ScaleIntensity", RuleLog.StatusSeconds, $"BubbleLook.ScaleIntensity(gameIntensity={gameIntensity})");
         }
 
         {
             float scaleIntensity = gameIntensity * OpacityPercent / MaxOpacity * Fade.Opacity * Fade.Light;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleLook.ScaleIntensity:104", 2d,
+                RuleLog.Every("BubbleLook.ScaleIntensity:104", RuleLog.StatusSeconds,
                     $"BubbleLook.ScaleIntensity: returns {scaleIntensity} (line 104)");
             }
 

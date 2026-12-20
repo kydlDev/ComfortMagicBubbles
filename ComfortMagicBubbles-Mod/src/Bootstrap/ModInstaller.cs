@@ -75,7 +75,7 @@ internal sealed class ModInstaller
             bool refreshResult = r.IsSuccess;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ModInstaller.Refresh:64", 2d, $"ModInstaller.Refresh: returns {refreshResult} (line 64)");
+                ModLog.Every("ModInstaller.Refresh:64", RuleLog.StatusSeconds, $"ModInstaller.Refresh: returns {refreshResult} (line 64)");
             }
 
             return refreshResult;

@@ -83,7 +83,7 @@ internal sealed class BubbleFadeConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleFadeConfig.Bind", 2d, $"BubbleFadeConfig.Bind(config={config})");
+            ModLog.Every("BubbleFadeConfig.Bind", RuleLog.StatusSeconds, $"BubbleFadeConfig.Bind(config={config})");
         }
 
         if (EnableEntry == null)
@@ -193,14 +193,14 @@ internal sealed class BubbleFadeConfig
             bool bind = EnableEntry != null && _nightFadeTo != null && Current.Enabled == EnableEntry.Value;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleFadeConfig.Bind:194", 2d, $"BubbleFadeConfig.Bind: returns {bind} (line 194)");
+                ModLog.Every("BubbleFadeConfig.Bind:194", RuleLog.StatusSeconds, $"BubbleFadeConfig.Bind: returns {bind} (line 194)");
             }
 
             {
                 bool bindResult = bind;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleFadeConfig.Bind:197", 2d,
+                    ModLog.Every("BubbleFadeConfig.Bind:197", RuleLog.StatusSeconds,
                         $"BubbleFadeConfig.Bind: returns {bindResult} (line 197)");
                 }
 
@@ -213,7 +213,7 @@ internal sealed class BubbleFadeConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleFadeConfig.Watch", 2d, $"BubbleFadeConfig.Watch(entry={entry})");
+            ModLog.Every("BubbleFadeConfig.Watch", RuleLog.StatusSeconds, $"BubbleFadeConfig.Watch(entry={entry})");
         }
 
         entry.SettingChanged += Rebuild;
@@ -221,14 +221,14 @@ internal sealed class BubbleFadeConfig
             ConfigEntry<T> watch = entry;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleFadeConfig.Watch:213", 2d, $"BubbleFadeConfig.Watch: returns {watch} (line 213)");
+                ModLog.Every("BubbleFadeConfig.Watch:213", RuleLog.StatusSeconds, $"BubbleFadeConfig.Watch: returns {watch} (line 213)");
             }
 
             {
                 ConfigEntry<T> watchResult = watch;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleFadeConfig.Watch:216", 2d,
+                    ModLog.Every("BubbleFadeConfig.Watch:216", RuleLog.StatusSeconds,
                         $"BubbleFadeConfig.Watch: returns {watchResult} (line 216)");
                 }
 
@@ -267,14 +267,14 @@ internal sealed class BubbleFadeConfig
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleFadeConfig.Describe", 2d, $"BubbleFadeConfig.Describe(rule={rule})");
+            ModLog.Every("BubbleFadeConfig.Describe", RuleLog.StatusSeconds, $"BubbleFadeConfig.Describe(rule={rule})");
         }
 
         {
             string describe = $"{(rule.On ? "on" : "off")} -> {rule.FadeToPercent} %";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleFadeConfig.Describe:249", 2d,
+                ModLog.Every("BubbleFadeConfig.Describe:249", RuleLog.StatusSeconds,
                     $"BubbleFadeConfig.Describe: returns {describe} (line 249)");
             }
 

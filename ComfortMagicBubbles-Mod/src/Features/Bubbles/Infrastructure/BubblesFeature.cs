@@ -129,14 +129,14 @@ internal sealed class BubblesFeature : IFeature
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubblesFeature.LookOf", 2d, $"BubblesFeature.LookOf(kind={kind})");
+            ModLog.Every("BubblesFeature.LookOf", RuleLog.StatusSeconds, $"BubblesFeature.LookOf(kind={kind})");
         }
 
         {
             BubbleLook lookOf = Looks.Get(kind);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubblesFeature.LookOf:106", 2d, $"BubblesFeature.LookOf: returns {lookOf} (line 106)");
+                ModLog.Every("BubblesFeature.LookOf:106", RuleLog.StatusSeconds, $"BubblesFeature.LookOf: returns {lookOf} (line 106)");
             }
 
             return lookOf;
@@ -213,7 +213,7 @@ internal sealed class BubblesFeature : IFeature
             BubbleColorChoice choose = choice;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubblesFeature.Choose:166", 2d, $"BubblesFeature.Choose: returns {choose} (line 166)");
+                ModLog.Every("BubblesFeature.Choose:166", RuleLog.StatusSeconds, $"BubblesFeature.Choose: returns {choose} (line 166)");
             }
 
             return choose;

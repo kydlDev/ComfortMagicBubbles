@@ -232,7 +232,7 @@ internal sealed class BubbleLookSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleLookSettings.Get", 2d, $"BubbleLookSettings.Get(kind={kind})");
+            ModLog.Every("BubbleLookSettings.Get", RuleLog.StatusSeconds, $"BubbleLookSettings.Get(kind={kind})");
         }
 
         return _opacity.TryGetValue(kind, out ConfigEntry<int> opacity)

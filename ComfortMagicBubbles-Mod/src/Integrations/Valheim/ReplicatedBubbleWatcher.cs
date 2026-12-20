@@ -46,7 +46,7 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReplicatedBubbleWatcher.Begin", 2d, $"ReplicatedBubbleWatcher.Begin(seconds={seconds})");
+            ModLog.Every("ReplicatedBubbleWatcher.Begin", RuleLog.StatusSeconds, $"ReplicatedBubbleWatcher.Begin(seconds={seconds})");
         }
 
         _giveUpAt = Time.time + seconds;
@@ -56,7 +56,7 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter", 2d,
+            ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter", RuleLog.StatusSeconds,
                 $"ReplicatedBubbleWatcher.NearestCharacter(position={position})");
         }
 
@@ -78,7 +78,7 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
             Character nearestCharacter = best;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:49", 2d,
+                ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:49", RuleLog.StatusSeconds,
                     $"ReplicatedBubbleWatcher.NearestCharacter: returns {nearestCharacter} (line 76)");
             }
 
@@ -86,7 +86,7 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
                 Character nearestCharacterResult = nearestCharacter;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:79", 2d,
+                    ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:79", RuleLog.StatusSeconds,
                         $"ReplicatedBubbleWatcher.NearestCharacter: returns {nearestCharacterResult} (line 79)");
                 }
 

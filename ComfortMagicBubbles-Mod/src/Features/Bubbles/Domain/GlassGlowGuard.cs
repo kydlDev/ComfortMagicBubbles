@@ -46,14 +46,14 @@ internal static class GlassGlowGuard
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("GlassGlowGuard.GlowOf", 2d, $"GlassGlowGuard.GlowOf(level={level})");
+            RuleLog.Every("GlassGlowGuard.GlowOf", RuleLog.StatusSeconds, $"GlassGlowGuard.GlowOf(level={level})");
         }
 
         {
             float glowOf = Glows[Math.Max(0, Math.Min(MaxLevel, level))];
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("GlassGlowGuard.GlowOf:46", 2d, $"GlassGlowGuard.GlowOf: returns {glowOf} (line 46)");
+                RuleLog.Every("GlassGlowGuard.GlowOf:46", RuleLog.StatusSeconds, $"GlassGlowGuard.GlowOf: returns {glowOf} (line 46)");
             }
 
             return glowOf;
@@ -68,14 +68,14 @@ internal static class GlassGlowGuard
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("GlassGlowGuard.NextLevel", 2d, $"GlassGlowGuard.NextLevel(rise={rise}, level={level})");
+            RuleLog.Every("GlassGlowGuard.NextLevel", RuleLog.StatusSeconds, $"GlassGlowGuard.NextLevel(rise={rise}, level={level})");
         }
 
         {
             int nextLevelFrom = NextLevelFrom(rise, Math.Max(0, Math.Min(MaxLevel, level)));
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("GlassGlowGuard.NextLevel:56", 2d,
+                RuleLog.Every("GlassGlowGuard.NextLevel:56", RuleLog.StatusSeconds,
                     $"GlassGlowGuard.NextLevel: returns {nextLevelFrom} (line 56)");
             }
 
@@ -87,7 +87,7 @@ internal static class GlassGlowGuard
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("GlassGlowGuard.NextLevelFrom", 2d,
+            RuleLog.Every("GlassGlowGuard.NextLevelFrom", RuleLog.StatusSeconds,
                 $"GlassGlowGuard.NextLevelFrom(rise={rise}, level={level})");
         }
 
@@ -103,7 +103,7 @@ internal static class GlassGlowGuard
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("GlassGlowGuard.CheckSeconds", 2d,
+            RuleLog.Every("GlassGlowGuard.CheckSeconds", RuleLog.StatusSeconds,
                 $"GlassGlowGuard.CheckSeconds(rise={rise}, level={level})");
         }
 
@@ -111,7 +111,7 @@ internal static class GlassGlowGuard
             float checkSeconds = rise >= Target && level < MaxLevel ? FastSeconds : SlowSeconds;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("GlassGlowGuard.CheckSeconds:73", 2d,
+                RuleLog.Every("GlassGlowGuard.CheckSeconds:73", RuleLog.StatusSeconds,
                     $"GlassGlowGuard.CheckSeconds: returns {checkSeconds} (line 73)");
             }
 
