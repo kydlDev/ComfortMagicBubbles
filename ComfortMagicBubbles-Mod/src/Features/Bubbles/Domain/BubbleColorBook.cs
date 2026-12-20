@@ -1,3 +1,5 @@
+// BubbleColorBook.cs - The colour settings of ONE bubble kind: a row each for yourself, all tames, other ...
+
 using System;
 using System.Collections.Generic;
 using ComfortMagicBubbles.Core;

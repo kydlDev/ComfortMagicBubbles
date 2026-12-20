@@ -1,3 +1,5 @@
+// CreatureBubbleTestHooks.cs - DrakesTestLab hooks for bubbles on creatures (tamed animals, the Goblin Shaman's ...
+
 using System;
 using System.Collections.Generic;
 using HarmonyLib;

@@ -1,3 +1,5 @@
+// Plugin.cs - ComfortMagicBubbles: client-side colour, opacity and distortion settings for the magic ...
+
 using System.IO;
 using System.Reflection;
 using BepInEx;

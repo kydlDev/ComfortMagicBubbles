@@ -1,3 +1,5 @@
+// BubbleRules.cs - Facts from the game in, bubble identity out - the decisions the Harmony patch must not ...
+
 using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;

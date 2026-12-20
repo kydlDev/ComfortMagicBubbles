@@ -1,3 +1,5 @@
+// BubbleColorBookTests.cs - Bubble Color Book Tests
+
 using System;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 

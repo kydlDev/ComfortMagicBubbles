@@ -1,3 +1,5 @@
+// BubbleRgb.cs - A colour as three ints 0..255 (user rule: colours are R / G / B 0..255). Out-of-range ...
+
 using System;
 using System.Globalization;
 using ComfortMagicBubbles.Core;

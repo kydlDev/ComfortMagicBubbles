@@ -1,3 +1,5 @@
+// DetailsView.cs - Detail blocks (DetailGroup / DetailRow) in the shared look (from WhipItUp's ...
+
 using System.Collections.Generic;
 using KydlCore.Ui;
 using UnityEngine.UIElements;

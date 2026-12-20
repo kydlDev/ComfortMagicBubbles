@@ -1,3 +1,5 @@
+// BubbleFadeRule.cs - One auto-fade rule as the player set it: switched on or off, and how far it dims ...
+
 using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;

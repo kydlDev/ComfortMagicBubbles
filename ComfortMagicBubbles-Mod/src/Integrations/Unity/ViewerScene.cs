@@ -1,3 +1,5 @@
+// ViewerScene.cs - Game side of a ModelViewportView (from WhipItUp's WeaponViewerScene, shared through ...
+
 using System;
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Ui;

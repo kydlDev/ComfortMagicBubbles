@@ -1,3 +1,5 @@
+// BubblePattern.cs - The bubble patterns a player can choose per weapon (D-028).  keeps the game's own
+
 using System;
 using System.Collections.Generic;
 using ComfortMagicBubbles.Core;

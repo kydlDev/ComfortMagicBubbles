@@ -1,3 +1,5 @@
+// BubbleLookSettings.cs - The main settings (D-011): one "Appearance" section per bubble kind (weapon), the same ...
+
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;

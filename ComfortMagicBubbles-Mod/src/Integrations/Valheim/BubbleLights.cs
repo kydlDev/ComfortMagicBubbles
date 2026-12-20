@@ -1,3 +1,5 @@
+// BubbleLights.cs - The lights of one bubble (D-016): they take the bubble's colour and dim with the ...
+
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using HarmonyLib;

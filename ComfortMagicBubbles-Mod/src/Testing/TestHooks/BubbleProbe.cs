@@ -1,3 +1,5 @@
+// BubbleProbe.cs - Reads a bubble the way a test needs it: finds the Sphere of the bubble a status effect ...
+
 using ComfortMagicBubbles.Integrations.Valheim;
 using HarmonyLib;
 using UnityEngine;

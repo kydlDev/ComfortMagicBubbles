@@ -1,3 +1,5 @@
+// ConfigurationManagerAttributes.cs - Read by the F1 Configuration Manager (BepInEx.ConfigurationManager and its forks) ...
+
 namespace ComfortMagicBubbles.Configuration;
 
 /// <summary>

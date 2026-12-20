@@ -1,3 +1,5 @@
+// BubbleSituation.cs - Reads from the game what the auto-fade rules need (D-019 / D-020) and hands it over as ...
+
 // kydl:read-only-observer - only reads the player and the bubble wearers (position, tamed, interior / shelter) for the
 // auto-fade rules; never moves, commands or spawns one
 

@@ -1,3 +1,5 @@
+// ColourPageModel.cs - WHAT the Colour panel of a staff's tab shows: built from the config entries every time ...
+
 using System.Collections.Generic;
 using ComfortMagicBubbles.Configuration;
 using ComfortMagicBubbles.Core;

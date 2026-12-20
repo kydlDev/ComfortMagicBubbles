@@ -1,3 +1,5 @@
+// BubbleColorChoice.cs - One row of settings: the "Default color" checkbox and the picked colour. While  is on
+
 using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;

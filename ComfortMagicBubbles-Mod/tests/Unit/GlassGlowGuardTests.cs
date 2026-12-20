@@ -1,3 +1,5 @@
+// GlassGlowGuardTests.cs - Glass Glow Guard Tests
+
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 
 namespace ComfortMagicBubbles.UnitTests;

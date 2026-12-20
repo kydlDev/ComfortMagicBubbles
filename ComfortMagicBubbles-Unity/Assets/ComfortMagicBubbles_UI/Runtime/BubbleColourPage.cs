@@ -1,3 +1,5 @@
+// BubbleColourPage.cs - One colour row of a bubble kind: who it is for, "Default color" (game colour, priority ...
+
 using System;
 using System.Collections.Generic;
 

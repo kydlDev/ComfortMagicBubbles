@@ -1,3 +1,5 @@
+// BubbleStyler.cs - Entry points of the game side. Own bubbles (spawned by this client's status effect, ...
+
 // kydl:read-only-observer - only reads creatures (name, tamed, position) to style a bubble; never moves, commands or
 // spawns one
 

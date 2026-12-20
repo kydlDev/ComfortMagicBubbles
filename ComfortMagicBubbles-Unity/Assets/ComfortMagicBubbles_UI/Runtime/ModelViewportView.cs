@@ -1,3 +1,5 @@
+// ModelViewportView.cs - A fixed-size viewport with one model in 3D (IModelScene renders it into a texture; ...
+
 using System;
 using System.Globalization;
 using KydlCore.Ui;

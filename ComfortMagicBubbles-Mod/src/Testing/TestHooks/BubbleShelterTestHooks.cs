@@ -1,3 +1,5 @@
+// BubbleShelterTestHooks.cs - DrakesTestLab hooks for the Interior rule's "sheltered under a roof" case (user, ...
+
 using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// StyledBubble.cs - One bubble the mod looks after. Remembers the game's own values once, then (re)applies ...
+
 // kydl:read-only-observer - only reads creatures (name, tamed, position) to style a bubble; never moves, commands or
 // spawns one
 
@@ -20,6 +22,8 @@ namespace ComfortMagicBubbles.Integrations.Valheim;
 /// </summary>
 internal sealed class StyledBubble : MonoBehaviour
 {
+    private const float Number100 = 100f;
+
     internal const string SphereName = "Sphere";
     private const string StatusKey = "bubble-auto-fade";
     private const double StatusSeconds = 5d;
@@ -672,7 +676,7 @@ internal sealed class StyledBubble : MonoBehaviour
         _patternMaterial.SetFloat(PatternId, glass ? BubblePatterns.GlassShaderId : info.ShaderId);
         _patternMaterial.SetColor(ColorId, colour);
         _patternMaterial.SetFloat(OpacityId, PatternOpacity(shown));
-        _patternMaterial.SetFloat(StrengthId, settings.StrengthPercent / 100f);
+        _patternMaterial.SetFloat(StrengthId, settings.StrengthPercent / Number100);
         _patternMaterial.SetFloat(SpeedId, settings.SpeedPercent / 100f);
         _patternMaterial.SetFloat(DensityId, info.Density * settings.DensityPercent / 100f);
         _patternMaterial.SetFloat(ReflectionId, PatternReflection * shown.ReflectionPercent / BubbleLook.MaxReflection);

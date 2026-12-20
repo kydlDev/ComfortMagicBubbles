@@ -1,3 +1,5 @@
+// FadeRuleEntries.cs - A number setting of an auto-fade rule (crowd size, radius, camera start distance) as ...
+
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;

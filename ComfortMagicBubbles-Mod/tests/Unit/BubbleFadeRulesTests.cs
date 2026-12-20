@@ -1,3 +1,5 @@
+// BubbleFadeRulesTests.cs - The auto-fade rules of D-019 (user, 2026-11-13), one fixture: every rule alone, rules ...
+
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 
 namespace ComfortMagicBubbles.UnitTests;

@@ -1,3 +1,5 @@
+// ColourPanelView.cs - WHAT the Colour panel shows at the end of a staff's tab in the KY hub (user, ...
+
 using KydlCore.Ui;
 using UnityEngine;
 using UnityEngine.UIElements;

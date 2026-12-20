@@ -1,3 +1,5 @@
+// BubblePreviewModel.cs - The bubble of the hub's 3D preview (T-012, user 2026-11-27: people should see the ...
+
 using System;
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;

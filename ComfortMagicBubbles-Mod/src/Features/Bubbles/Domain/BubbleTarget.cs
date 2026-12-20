@@ -1,3 +1,5 @@
+// BubbleTarget.cs - Who wears a bubble, as the local player sees it (D-007). Only  has per-player rows
+
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>

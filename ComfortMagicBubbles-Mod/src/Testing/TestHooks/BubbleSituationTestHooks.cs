@@ -1,3 +1,5 @@
+// BubbleSituationTestHooks.cs - DrakesTestLab hooks that put the local player into a situation the auto-fade rules ...
+
 using ComfortMagicBubbles.Integrations.Harmony;
 using HarmonyLib;
 using KydlCore.Common;

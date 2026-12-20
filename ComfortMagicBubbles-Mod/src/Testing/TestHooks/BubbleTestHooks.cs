@@ -1,3 +1,5 @@
+// BubbleTestHooks.cs - DrakesTestLab hooks for the bubble colour suite. They call the game's REAL paths ...
+
 using System;
 using System.Collections.Generic;
 using System.Globalization;

@@ -1,3 +1,5 @@
+// BubbleFadeTests.cs - The fade value itself (D-019): clamping, the "unset means not dimmed" default and equality
+
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 
 namespace ComfortMagicBubbles.UnitTests;

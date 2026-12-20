@@ -1,3 +1,5 @@
+// ModSettings.cs - All settings in one place (user rule, every mod):
+
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;

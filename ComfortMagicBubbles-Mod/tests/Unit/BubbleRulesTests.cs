@@ -1,3 +1,5 @@
+// BubbleRulesTests.cs - Bubble Rules Tests
+
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 
 namespace ComfortMagicBubbles.Tests.Unit;

@@ -1,3 +1,5 @@
+// BubbleRowEntries.cs - The config entries of one colour row: "Default color" (game colour, priority 1), the ...
+
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;

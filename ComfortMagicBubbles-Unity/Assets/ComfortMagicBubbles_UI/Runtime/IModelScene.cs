@@ -1,3 +1,5 @@
+// IModelScene.cs - What a ModelViewportView talks to: something that puts one model in front of a camera ...
+
 using System;
 using UnityEngine;
 

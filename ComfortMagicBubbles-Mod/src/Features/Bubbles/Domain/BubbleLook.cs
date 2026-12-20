@@ -1,3 +1,5 @@
+// BubbleLook.cs - The main look settings of one bubble kind (D-011): global per weapon, never per ...
+
 using System;
 using ComfortMagicBubbles.Core;
 

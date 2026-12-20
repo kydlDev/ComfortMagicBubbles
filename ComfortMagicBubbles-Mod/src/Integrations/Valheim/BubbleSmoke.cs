@@ -1,3 +1,5 @@
+// BubbleSmoke.cs - The smoke particles of one bubble (D-016; only the Goblin Shaman shield shows any): ...
+
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using KydlCore.Common;

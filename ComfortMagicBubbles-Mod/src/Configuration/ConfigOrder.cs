@@ -1,3 +1,5 @@
+// ConfigOrder.cs - Descriptions that carry the F1 order tag.  = top of its category,  =
+
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Core;
 using KydlCore.Common;

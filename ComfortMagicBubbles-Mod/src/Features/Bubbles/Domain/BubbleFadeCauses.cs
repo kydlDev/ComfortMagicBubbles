@@ -1,3 +1,5 @@
+// BubbleFadeCauses.cs - Which auto-fade rules apply to one bubble right now (D-019). The log reports changes ...
+
 using System;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;

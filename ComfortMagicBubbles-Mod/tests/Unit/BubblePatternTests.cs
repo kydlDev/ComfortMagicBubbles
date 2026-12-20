@@ -1,3 +1,5 @@
+// BubblePatternTests.cs - Bubble Pattern Tests
+
 using System;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 

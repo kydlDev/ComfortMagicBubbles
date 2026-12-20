@@ -1,3 +1,5 @@
+// BubbleHubTestHooks.cs - The hub-page hooks (rows, colours, opacity, auto-fade rules, scrolling) of the test ...
+
 using System;
 using ComfortMagicBubbles.Configuration;
 using ComfortMagicBubbles.Core;

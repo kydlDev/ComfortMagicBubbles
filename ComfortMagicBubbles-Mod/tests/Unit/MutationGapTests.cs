@@ -1,3 +1,5 @@
+// MutationGapTests.cs - Pins down the cases Stryker Advanced found open (2026-11-16): an impossible camera ...
+
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 
 namespace ComfortMagicBubbles.UnitTests;

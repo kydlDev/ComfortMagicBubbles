@@ -1,3 +1,5 @@
+// BubbleScreenMeter.cs - Looks at a bubble ON SCREEN: renders the game camera into a small texture and measures ...
+
 using ComfortMagicBubbles.Core;
 using KydlCore.Common;
 using UnityEngine;
@@ -11,6 +13,8 @@ namespace ComfortMagicBubbles.Integrations.Unity;
 /// </summary>
 internal static class BubbleScreenMeter
 {
+    private const float Number255 = 255f;
+
     /// <summary>
     ///     Renders the camera into a texture of <paramref name="width" /> pixels and averages min(R, G, B)
     ///     ("whiteness", 0..1) and the colour inside the bubble's circle (90 % of its radius: the rim is left out).
@@ -80,8 +84,8 @@ internal static class BubbleScreenMeter
                 }
 
                 Color32 c = colours[y * w + x];
-                sum += Mathf.Min(c.r, Mathf.Min(c.g, c.b)) / 255f;
-                sr += c.r / 255f;
+                sum += Mathf.Min(c.r, Mathf.Min(c.g, c.b)) / Number255;
+                sr += c.r / Number255;
                 sg += c.g / 255f;
                 sb += c.b / 255f;
                 pixels++;

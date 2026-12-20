@@ -1,3 +1,5 @@
+// HubTabs.cs - What this mod puts into the KY hub of KydlCore (F6) - the mod DECLARES its page here, ...
+
 using System;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Bootstrap;

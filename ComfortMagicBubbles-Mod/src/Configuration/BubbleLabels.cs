@@ -1,3 +1,5 @@
+// BubbleLabels.cs - The names the player sees in the config file and the hub for bubble kinds and targets
+
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using KydlCore.Common;

@@ -1,3 +1,5 @@
+// ModInstaller.cs - The composition root (spec "Bootstrap"): builds the shared services (), the
+
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Infrastructure;

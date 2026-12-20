@@ -1,3 +1,5 @@
+// BubbleSectionsTests.cs - The names of the bubble kinds and the move of the config values saved by version 1.0.0 ...
+
 using System;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 

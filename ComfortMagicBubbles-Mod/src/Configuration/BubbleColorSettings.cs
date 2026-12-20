@@ -1,3 +1,5 @@
+// BubbleColorSettings.cs - The player's colour settings (D-007, D-008, D-009): one section per bubble kind and ...
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,6 +18,8 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal sealed class BubbleColorSettings
 {
+    private const int Number2 = 2;
+
     private const string PlayerPrefix = " - Player: ";
 
     private static readonly BubbleKind[] Kinds =
@@ -355,7 +359,7 @@ internal sealed class BubbleColorSettings
                 string text = line.Trim();
                 // a header written by version 1.0.0 carries the old kind name: the player's row is restored under
                 // today's name
-                if (text.Length > 2 && text[0] == '[' && text[text.Length - 1] == ']')
+                if (text.Length > Number2 && text[0] == '[' && text[text.Length - 1] == ']')
                 {
                     sections.Add(BubbleSections.Migrate(text.Substring(1, text.Length - 2)));
                 }

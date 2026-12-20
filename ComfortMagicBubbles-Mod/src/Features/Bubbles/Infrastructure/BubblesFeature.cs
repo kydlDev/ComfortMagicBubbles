@@ -1,3 +1,5 @@
+// BubblesFeature.cs - The bubble colour feature (D-004..D-009): owns the colour settings and answers "which ...
+
 using System;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Configuration;

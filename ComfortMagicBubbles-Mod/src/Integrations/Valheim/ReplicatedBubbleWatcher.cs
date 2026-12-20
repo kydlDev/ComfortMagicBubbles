@@ -1,3 +1,5 @@
+// ReplicatedBubbleWatcher.cs - A synced bubble carries no link to who wears it, so the wearer is the character ...
+
 // kydl:read-only-observer - only reads creatures (name, tamed, position) to style a bubble; never moves, commands or
 // spawns one
 

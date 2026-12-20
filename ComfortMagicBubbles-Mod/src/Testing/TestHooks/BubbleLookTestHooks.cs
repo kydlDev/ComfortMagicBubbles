@@ -1,3 +1,5 @@
+// BubbleLookTestHooks.cs - DrakesTestLab hooks that look at the bubble ON SCREEN (user, 2026-11-13: "add a test ...
+
 using System.Globalization;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Integrations.Unity;

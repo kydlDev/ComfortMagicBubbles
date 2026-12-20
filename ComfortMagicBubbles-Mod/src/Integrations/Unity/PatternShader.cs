@@ -1,3 +1,5 @@
+// PatternShader.cs - The pattern shader (D-028): taken from the mod's AssetBundle, which the plugin loads ...
+
 using ComfortMagicBubbles.Bootstrap;
 using ComfortMagicBubbles.Core;
 using KydlCore.Common;

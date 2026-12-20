@@ -1,3 +1,5 @@
+// BubbleFadeSettings.cs - The auto-fade settings as plain values (D-019), read from the config by the game side ...
+
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>

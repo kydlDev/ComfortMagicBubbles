@@ -1,3 +1,5 @@
+// BubbleFadeConfig.cs - The player's auto-fade settings (D-019 / D-020): the switch [General] Enable Auto-Fade ...
+
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;

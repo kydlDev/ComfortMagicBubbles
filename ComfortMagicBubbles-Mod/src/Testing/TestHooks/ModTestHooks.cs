@@ -1,3 +1,5 @@
+// ModTestHooks.cs - DrakesTestLab hooks (spec 8.7) for the suite in ...
+
 using ComfortMagicBubbles.Bootstrap;
 using ComfortMagicBubbles.Presentation.Hub.Registration;
 using KydlCore.Common;

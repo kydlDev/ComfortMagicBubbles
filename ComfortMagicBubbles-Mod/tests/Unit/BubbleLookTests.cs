@@ -1,3 +1,5 @@
+// BubbleLookTests.cs - Bubble Look Tests
+
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 
 namespace ComfortMagicBubbles.UnitTests;

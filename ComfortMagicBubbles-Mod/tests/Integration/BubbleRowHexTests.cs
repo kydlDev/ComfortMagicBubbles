@@ -1,3 +1,5 @@
+// BubbleRowHexTests.cs - The Hex entry of a colour row stays in sync with Red / Green / Blue in both directions ...
+
 using System;
 using System.IO;
 using System.Reflection;
