@@ -1,5 +1,6 @@
 // Plugin.cs - ComfortMagicBubbles: client-side colour, opacity and distortion settings for the magic ...
 
+using System;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -24,7 +25,7 @@ namespace ComfortMagicBubbles.Bootstrap;
 // mod needs a newer KydlCore.
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, ClientOnly - MIGRATION_PLAN part 0).
-public class Plugin : BaseUnityPlugin
+public class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -98,13 +99,17 @@ public class Plugin : BaseUnityPlugin
             _installer = null;
         }
 
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Dispose();
-            _cfgWatcher = null;
-        }
-
+        Dispose();
         ModLog.Verbose($"Plugin: destroyed - installer={_installer != null}, cfgWatcher={_cfgWatcher != null}");
+    }
+
+    /// <summary>Releases the config watcher (the plugin is destroyed).</summary>
+    public void Dispose()
+    {
+        bool had = _cfgWatcher != null;
+        _cfgWatcher?.Dispose();
+        _cfgWatcher = null;
+        ModLog.Verbose($"Plugin: watcher released (had one {had})");
     }
 
     private void OnSettingChanged(object sender, SettingChangedEventArgs e)
@@ -124,76 +129,98 @@ public class Plugin : BaseUnityPlugin
     private static AssetBundle LoadBundle()
     {
         Assembly asm = typeof(Plugin).Assembly;
+        AssetBundle bundle = LoadEmbedded(asm);
+        if (bundle == null)
+        {
+            bundle = LoadBesideDll(asm);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Plugin.LoadBundle: returns {bundle}");
+        }
+
+        return bundle;
+    }
+
+    /// The bundle embedded in the DLL; null when there is none or it could not be loaded.
+    private static AssetBundle LoadEmbedded(Assembly asm)
+    {
+        AssetBundle bundle = null;
         foreach (string res in asm.GetManifestResourceNames())
         {
-            if (res != BundleName && !res.EndsWith("." + BundleName))
+            if (bundle == null && (res == BundleName || res.EndsWith("." + BundleName)))
             {
-                continue;
-            }
-
-            using (Stream stream = asm.GetManifestResourceStream(res))
-            {
-                using (var ms = new MemoryStream())
-                {
-                    if (stream != null)
-                    {
-                        stream.CopyTo(ms);
-                    }
-
-                    var b = AssetBundle.LoadFromMemory(ms.ToArray());
-                    if (b != null)
-                    {
-                        ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                                       b.GetAllAssetNames().Length + " asset(s))");
-                        {
-                            AssetBundle loadBundle = b;
-                            if (RuleLog.IsOn())
-                            {
-                                ModLog.Verbose($"Plugin.LoadBundle: returns {loadBundle} (line 146)");
-                            }
-
-                            return loadBundle;
-                        }
-                    }
-
-                    ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
-                }
+                bundle = ReadEmbedded(asm, res);
             }
         }
 
-        string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
-        if (!File.Exists(path))
+        if (RuleLog.IsOn())
         {
-            ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
-                           ") - fine until the mod has assets");
+            ModLog.Verbose($"Plugin.LoadEmbedded: returns {bundle}");
+        }
+
+        return bundle;
+    }
+
+    /// One embedded resource read fully into memory and loaded as a bundle.
+    private static AssetBundle ReadEmbedded(Assembly asm, string res)
+    {
+        AssetBundle bundle;
+        using (Stream stream = asm.GetManifestResourceStream(res))
+        {
+            using (var ms = new MemoryStream())
             {
-                if (RuleLog.IsOn())
+                if (stream != null)
                 {
-                    ModLog.Verbose("Plugin.LoadBundle: returns null (line 159) - path=" + path);
+                    stream.CopyTo(ms);
                 }
 
-                return null;
+                bundle = AssetBundle.LoadFromMemory(ms.ToArray());
             }
         }
 
-        var fromFile = AssetBundle.LoadFromFile(path);
-        if (fromFile == null)
+        if (bundle != null)
         {
-            ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
+            ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
+                           bundle.GetAllAssetNames().Length + " asset(s))");
         }
         else
         {
-            ModLog.Verbose("Plugin: bundle loaded from " + path);
+            ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
         }
 
+        return bundle;
+    }
+
+    /// The bundle file next to the DLL; null when there is none (normal for a mod without assets).
+    private static AssetBundle LoadBesideDll(Assembly asm)
+    {
+        string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
+        AssetBundle bundle = null;
+        if (File.Exists(path))
         {
-            AssetBundle loadBundleResult = fromFile;
-            if (RuleLog.IsOn())
+            bundle = AssetBundle.LoadFromFile(path);
+            if (bundle == null)
             {
-                ModLog.Verbose($"Plugin.LoadBundle: returns {loadBundleResult} (line 172)");
+                ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
             }
-
-            return loadBundleResult;
+            else
+            {
+                ModLog.Verbose("Plugin: bundle loaded from " + path);
+            }
         }
+        else
+        {
+            ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
+                           ") - fine until the mod has assets");
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"Plugin.LoadBesideDll: returns {bundle}");
+        }
+
+        return bundle;
     }
 }

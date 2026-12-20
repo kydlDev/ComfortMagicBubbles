@@ -87,7 +87,7 @@ internal sealed class BubblesFeature : IFeature
             ModLog.Verbose(
                 $"BubblesFeature: all settings bound, {dropped} old entry(ies) dropped from the config file");
             _config.SettingChanged += OnSettingChanged;
-            Colors.Changed += Restyle;
+            Colors.Changed += OnColoursChanged;
         }
 
         StyledBubble.RestyleAll();
@@ -109,7 +109,7 @@ internal sealed class BubblesFeature : IFeature
         Running = false;
         bool gone = HubTabs.RemoveColourPanels();
         _config.SettingChanged -= OnSettingChanged;
-        Colors.Changed -= Restyle;
+        Colors.Changed -= OnColoursChanged;
         StyledBubble.RestyleAll();
         ModLog.State("bubbles feature", "started", "stopped",
             $"game bubbles are left as they are, hub colour panels removed {gone}");
@@ -173,6 +173,16 @@ internal sealed class BubblesFeature : IFeature
             $"BubblesFeature: appearance setting " +
             $"[{e.ChangedSetting.Definition.Section}] {e.ChangedSetting.Definition.Key} changed - restyling the " +
             $"bubbles on screen");
+        Restyle();
+    }
+
+    private void OnColoursChanged(object sender, EventArgs e)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BubblesFeature.OnColoursChanged(sender={sender})");
+        }
+
         Restyle();
     }
 

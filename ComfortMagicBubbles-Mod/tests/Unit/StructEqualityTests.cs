@@ -73,8 +73,15 @@ public class StructEqualityTests
     {
         var facts = new BubbleFadeFacts
         {
-            BubbledCharactersNearby = 2, InCrowdArea = true, Indoors = true, CameraDistanceMetres = 1f,
-            BubbleRadiusMetres = 2f, Mounted = true, Aiming = true, Building = true, Night = true
+            BubbledCharactersNearby = 2,
+            InCrowdArea = true,
+            Indoors = true,
+            CameraDistanceMetres = 1f,
+            BubbleRadiusMetres = 2f,
+            Mounted = true,
+            Aiming = true,
+            Building = true,
+            Night = true
         };
         BubbleFadeFacts night = facts;
         night.Night = false;

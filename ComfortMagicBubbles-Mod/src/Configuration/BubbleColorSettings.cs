@@ -412,7 +412,7 @@ internal sealed class BubbleColorSettings
     /// <summary>
     ///     Raised after a colour row changed AND the colour book took the new value (so a restyle sees the new colour).
     /// </summary>
-    internal event Action Changed;
+    internal event EventHandler Changed;
 
     private void Watch(BubbleRowEntries row, Action reread)
     {
@@ -431,7 +431,7 @@ internal sealed class BubbleColorSettings
             }
 
             reread();
-            Changed?.Invoke();
+            Changed?.Invoke(this, EventArgs.Empty);
         }
 
         row.UseGame.SettingChanged += Handler;
