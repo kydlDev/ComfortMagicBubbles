@@ -83,13 +83,12 @@ internal sealed class ViewerOrbit
 
         float k = _settings.PanSpeed /
                   (frameHeightPx * Math.Max(0.01f, Zoom)); // view heights (at zoom 1) per dragged pixel
-        float rx, ry, rz, ux, uy, uz;
-        ViewerMath.CameraAxes(Yaw, Pitch, out rx, out ry, out rz, out ux, out uy, out uz);
+        CameraBasis axes = ViewerMath.CameraAxes(Yaw, Pitch);
         // the model moves with the mouse, so the point the camera looks at moves the other way: left / up on screen ->
         // opposite of right / up
-        float x = PanX + (-rx * dx + ux * dy) * k;
-        float y = PanY + (-ry * dx + uy * dy) * k;
-        float z = PanZ + (-rz * dx + uz * dy) * k;
+        float x = PanX + (-axes.Rx * dx + axes.Ux * dy) * k;
+        float y = PanY + (-axes.Ry * dx + axes.Uy * dy) * k;
+        float z = PanZ + (-axes.Rz * dx + axes.Uz * dy) * k;
         bool limited = ViewerMath.ClampLength(ref x, ref y, ref z, _settings.PanLimit);
         bool changed =
             Math.Abs(x - PanX) > Tiny || Math.Abs(y - PanY) > Tiny ||

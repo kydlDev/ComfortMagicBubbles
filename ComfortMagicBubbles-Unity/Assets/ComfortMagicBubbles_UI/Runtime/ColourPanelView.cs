@@ -21,6 +21,7 @@ internal static class ColourPanelView
     private const int Number6 = 6;
     private const int Number22 = 22;
     private const int Number28 = 28;
+    private const int HexLength = 7;
 
     internal static VisualElement Build(BubbleKindPage kind)
     {
@@ -56,113 +57,137 @@ internal static class ColourPanelView
     /// </summary>
     private static VisualElement Row(BubbleRowPage row)
     {
-        var box = new VisualElement();
-        box.style.flexShrink = 0;
-        string saved = row.Hex, pending = row.Hex;
-        bool useGame = row.UseGame;
+        return new RowView(row).Build();
+    }
 
-        // The saved colour, always visible on the row (user, 2026-11-13); dimmed while "Default color" is on (the
-        // colour is then not used).
-        var swatch = new VisualElement();
-        swatch.style.width = Number28;
-        swatch.style.height = Number22;
-        swatch.style.flexShrink = 0;
-        swatch.style.marginLeft = Number6;
-        UiKit.Radius(swatch, Number4);
-        UiKit.Borders(swatch, 1, UiKit.Border);
+    /// The state and the controls of one colour row.
+    private sealed class RowView
+    {
+        private readonly VisualElement _panel = new();
+        private readonly BubbleRowPage _row;
+        private readonly VisualElement _swatch = new();
+        private readonly VisualElement _toggleSlot = new();
+        private TextField _hexField;
+        private UiColorPicker _picker;
+        private string _saved, _pending;
+        private bool _useGame, _open;
 
-        void ShowSwatch()
+        internal RowView(BubbleRowPage row)
         {
-            if (ColorUtility.TryParseHtmlString(saved, out Color c))
-            {
-                swatch.style.backgroundColor = c;
-            }
-
-            swatch.style.opacity = useGame ? Number0p35 : 1f;
-            swatch.tooltip = saved + (useGame ? " (not used while 'Default color' is on)" : "");
+            _row = row;
+            _saved = row.Hex;
+            _pending = row.Hex;
+            _useGame = row.UseGame;
         }
 
-        var toggleSlot = new VisualElement();
-        toggleSlot.style.flexShrink = 0;
-
-        void ShowToggle(bool on)
+        internal VisualElement Build()
         {
-            toggleSlot.Clear();
-            toggleSlot.Add(UiControls.Toggle(UiText.English("comfortmagicbubbles_colour_default"), on, v =>
+            var box = new VisualElement();
+            box.style.flexShrink = 0;
+
+            // The saved colour, always visible on the row (user, 2026-11-13); dimmed while "Default color" is on (the
+            // colour is then not used).
+            _swatch.style.width = Number28;
+            _swatch.style.height = Number22;
+            _swatch.style.flexShrink = 0;
+            _swatch.style.marginLeft = Number6;
+            UiKit.Radius(_swatch, Number4);
+            UiKit.Borders(_swatch, 1, UiKit.Border);
+            _toggleSlot.style.flexShrink = 0;
+            ShowToggle(_useGame);
+            ShowSwatch();
+
+            _picker = new UiColorPicker(_saved, hex => _pending = hex, false);
+            _hexField = _picker.Root.Q<TextField>();
+            _panel.style.flexShrink = 0;
+            _panel.style.display = DisplayStyle.None;
+            _panel.Add(_picker.Root);
+
+            Button apply = UiControls.Button(UiText.English("comfortmagicbubbles_colour_apply"), Apply, true);
+            _panel.Add(UiControls.Line(apply,
+                UiControls.Note(UiText.English("comfortmagicbubbles_colour_apply_note"))));
+            Button edit = UiControls.Button(UiText.English("comfortmagicbubbles_colour_pick"), () => SetOpen(!_open));
+
+            // Fixed names so TestLab drives this row like a player (click / type by object name): CmbPick_<Row>,
+            // CmbHex_<Row>, CmbApply_<Row>.
+            string id = _row.Label.Replace(" ", "");
+            edit.name = "CmbPick_" + id;
+            apply.name = "CmbApply_" + id;
+            if (_hexField != null)
             {
-                useGame = v;
-                row.OnUseGame(v);
+                _hexField.name = "CmbHex_" + id;
+            }
+
+            box.Add(UiControls.Row(_row.Label, UiControls.Line(_toggleSlot, edit, _swatch)));
+            box.Add(_panel);
+            return box;
+        }
+
+        private void ShowSwatch()
+        {
+            if (ColorUtility.TryParseHtmlString(_saved, out Color c))
+            {
+                _swatch.style.backgroundColor = c;
+            }
+
+            _swatch.style.opacity = _useGame ? Number0p35 : 1f;
+            _swatch.tooltip = _saved + (_useGame ? " (not used while 'Default color' is on)" : "");
+        }
+
+        private void ShowToggle(bool on)
+        {
+            _toggleSlot.Clear();
+            _toggleSlot.Add(UiControls.Toggle(UiText.English("comfortmagicbubbles_colour_default"), on, v =>
+            {
+                _useGame = v;
+                _row.OnUseGame(v);
                 ShowSwatch();
             }));
         }
 
-        ShowToggle(useGame);
-        ShowSwatch();
-
-        var picker = new UiColorPicker(saved, hex => pending = hex, false);
-        TextField hexField = picker.Root.Q<TextField>();
-        var panel = new VisualElement();
-        panel.style.flexShrink = 0;
-        panel.style.display = DisplayStyle.None;
-        panel.Add(picker.Root);
-        bool open = false;
-
-        void SetOpen(bool value)
+        private void SetOpen(bool value)
         {
-            open = value;
-            if (open && ColorUtility.TryParseHtmlString(saved, out Color c))
+            _open = value;
+            if (_open && ColorUtility.TryParseHtmlString(_saved, out Color c))
             {
-                picker.Set(c);
-                pending = saved;
+                _picker.Set(c);
+                _pending = _saved;
             }
 
-            panel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            _panel.style.display = _open ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
-        Button apply = UiControls.Button(UiText.English("comfortmagicbubbles_colour_apply"), () =>
+        /// The picker keeps its hex box equal to the colour shown (sliders and swatches write it too), so the box is
+        /// the truth: text put into it without a change event (TestLab's `type`, a paste) is applied as well. Anything
+        /// that is not #RRGGBB keeps `pending`.
+        private void TakeTypedHex()
         {
-            // The picker keeps its hex box equal to the colour shown (sliders and swatches write it too), so the box is
-            // the truth: text put into it without a change event (TestLab's `type`, a paste) is applied as well.
-            // Anything that is not #RRGGBB keeps `pending`.
-            string typed = hexField != null ? hexField.value?.Trim() : null;
+            string typed = _hexField != null ? _hexField.value?.Trim() : null;
             if (!string.IsNullOrEmpty(typed))
             {
                 string withHash = typed.StartsWith("#") ? typed : "#" + typed;
-                if (withHash.Length == 7 && ColorUtility.TryParseHtmlString(withHash, out _))
+                if (withHash.Length == HexLength && ColorUtility.TryParseHtmlString(withHash, out _))
                 {
-                    pending = withHash.ToUpperInvariant();
+                    _pending = withHash.ToUpperInvariant();
                 }
             }
+        }
 
-            row.OnHex(pending);
-            saved = pending;
-            if (useGame)
+        /// Saves the picked colour and turns "Default color" off for the row, then closes the picker.
+        private void Apply()
+        {
+            TakeTypedHex();
+            _row.OnHex(_pending);
+            _saved = _pending;
+            if (_useGame)
             {
-                useGame = false;
-                row.OnUseGame(false);
+                _useGame = false;
+                _row.OnUseGame(false);
                 ShowToggle(false);
             }
 
             ShowSwatch();
             SetOpen(false);
-        }, true);
-        panel.Add(UiControls.Line(apply,
-            UiControls.Note(UiText.English("comfortmagicbubbles_colour_apply_note"))));
-
-        Button edit = UiControls.Button(UiText.English("comfortmagicbubbles_colour_pick"), () => SetOpen(!open));
-
-        // Fixed names so TestLab drives this row like a player (click / type by object name): CmbPick_<Row>,
-        // CmbHex_<Row>, CmbApply_<Row>.
-        string id = row.Label.Replace(" ", "");
-        edit.name = "CmbPick_" + id;
-        apply.name = "CmbApply_" + id;
-        if (hexField != null)
-        {
-            hexField.name = "CmbHex_" + id;
         }
-
-        box.Add(UiControls.Row(row.Label, UiControls.Line(toggleSlot, edit, swatch)));
-        box.Add(panel);
-        return box;
     }
 }

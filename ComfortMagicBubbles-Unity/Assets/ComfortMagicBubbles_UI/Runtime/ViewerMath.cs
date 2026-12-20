@@ -34,28 +34,12 @@ internal static class ViewerMath
     internal static float FitDistance(float halfWidth, float halfHeight, float radius, float verticalFovDeg,
         float aspect, float margin)
     {
-        if (!(verticalFovDeg > 1f && verticalFovDeg < Number179))
-        {
-            verticalFovDeg = Number30;
-        }
-
-        if (!(aspect > Number0p01) || float.IsInfinity(aspect))
-        {
-            aspect = 1f;
-        }
-
-        if (!(margin >= 0f) || float.IsInfinity(margin))
-        {
-            margin = 0f;
-        }
-
-        if (!(radius > 0f) || float.IsInfinity(radius))
-        {
-            radius = Number0p5;
-        }
-
-        halfWidth = halfWidth > 0f && !float.IsInfinity(halfWidth) ? halfWidth : radius;
-        halfHeight = halfHeight > 0f && !float.IsInfinity(halfHeight) ? halfHeight : radius;
+        verticalFovDeg = verticalFovDeg > 1f && verticalFovDeg < Number179 ? verticalFovDeg : Number30;
+        aspect = Finite(aspect, Number0p01, 1f);
+        margin = margin >= 0f && !float.IsInfinity(margin) ? margin : 0f;
+        radius = Finite(radius, 0f, Number0p5);
+        halfWidth = Finite(halfWidth, 0f, radius);
+        halfHeight = Finite(halfHeight, 0f, radius);
         double tanV = Math.Tan(verticalFovDeg * 0.5 * Rad);
         double tanH = tanV * aspect;
         double grow = 1.0 + margin;
@@ -63,6 +47,12 @@ internal static class ViewerMath
         double byHeight = halfHeight * grow / tanV;
         double least = radius * MinDistanceRadii;
         return (float)Math.Max(least, Math.Max(byWidth, byHeight));
+    }
+
+    /// The value when it is a finite number above `floor`; else the fallback (NaN and infinity fall back).
+    private static float Finite(float value, float floor, float fallback)
+    {
+        return value > floor && !float.IsInfinity(value) ? value : fallback;
     }
 
     /// Pitch kept within -limit..limit (limit itself 0..89).
@@ -143,17 +133,11 @@ internal static class ViewerMath
     /// The camera's right and up axes (unit vectors in world space) for a yaw / pitch, as Orbit places the camera: the
     /// camera looks at the model, so right stays level and up tilts with the pitch. Yaw 0, pitch 0 = right (1, 0, 0),
     /// up (0, 1, 0).
-    internal static void CameraAxes(float yawDeg, float pitchDeg, out float rx, out float ry, out float rz,
-        out float ux, out float uy, out float uz)
+    internal static CameraBasis CameraAxes(float yawDeg, float pitchDeg)
     {
         double yaw = yawDeg * Rad, pitch = pitchDeg * Rad;
         double sy = Math.Sin(yaw), cy = Math.Cos(yaw), sp = Math.Sin(pitch), cp = Math.Cos(pitch);
-        rx = (float)cy;
-        ry = 0f;
-        rz = (float)-sy;
-        ux = (float)(sp * sy);
-        uy = (float)cp;
-        uz = (float)(sp * cy);
+        return new CameraBasis((float)cy, 0f, (float)-sy, (float)(sp * sy), (float)cp, (float)(sp * cy));
     }
 
     /// A vector scaled down so its length is at most `limit` (the direction is kept). Returns whether it had to be
@@ -181,4 +165,25 @@ internal static class ViewerMath
         z = (float)(z * k);
         return true;
     }
+}
+
+/// <summary>The camera's right (r) and up (u) axes as unit vectors in world space.</summary>
+internal readonly struct CameraBasis
+{
+    internal CameraBasis(float rx, float ry, float rz, float ux, float uy, float uz)
+    {
+        Rx = rx;
+        Ry = ry;
+        Rz = rz;
+        Ux = ux;
+        Uy = uy;
+        Uz = uz;
+    }
+
+    internal float Rx { get; }
+    internal float Ry { get; }
+    internal float Rz { get; }
+    internal float Ux { get; }
+    internal float Uy { get; }
+    internal float Uz { get; }
 }

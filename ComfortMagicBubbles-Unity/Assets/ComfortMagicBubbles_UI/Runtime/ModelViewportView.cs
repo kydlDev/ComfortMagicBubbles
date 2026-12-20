@@ -63,6 +63,7 @@ internal static class ModelViewportView
     private sealed class Viewport
     {
         private const float Number8 = 8f;
+        private const float MinPixelScale = 0.25f;
         private const int Number16 = 16;
         private const int Number250 = 250;
         private const int Number4 = 4;
@@ -274,7 +275,7 @@ internal static class ModelViewportView
             }
 
             float height = s.targetTexture != null ? s.targetTexture.height : Screen.height;
-            return Mathf.Clamp(height / s.referenceResolution.y, 0.25f, Number8);
+            return Mathf.Clamp(height / s.referenceResolution.y, MinPixelScale, Number8);
         }
 
         private void Changed(bool changed, string entry)

@@ -25,6 +25,9 @@ internal sealed class ModelViewerRig : IModelScene
     private const int Number4 = 4;
     private const float QuarterTurnDegrees = 90f;
     private const float Number45 = 45f;
+    private const float KeyLightX = 25f, KeyLightY = 30f, FillLightX = -10f;
+    private const float AmbientBlue = 0.9f;
+    private const float MinZoom = 0.01f, NearMargin = 1.2f;
     private const float Number200 = 200f;
     private const float Number0p02 = 0.02f;
     private const int Number31 = 31;
@@ -92,9 +95,9 @@ internal sealed class ModelViewerRig : IModelScene
         _camera.renderingPath =
             RenderingPath.Forward; // light culling masks + MSAA only work in forward (the game may run deferred)
 
-        AddLight(camGo.transform, "KeyLight", new Vector3(25f, 30f, 0f),
+        AddLight(camGo.transform, "KeyLight", new Vector3(KeyLightX, KeyLightY, 0f),
             _settings.KeyLight); // from up-left behind the camera
-        AddLight(camGo.transform, "FillLight", new Vector3(-10f, -Number45, 0f),
+        AddLight(camGo.transform, "FillLight", new Vector3(FillLightX, -Number45, 0f),
             _settings.FillLight); // softer from the right
         Log("ModelViewerRig: made at " + V(Park) + ", layer " + _layer + ", fov " + FieldOfView + " deg, background " +
             background + ", " + _settings);
@@ -124,72 +127,8 @@ internal sealed class ModelViewerRig : IModelScene
             return false;
         }
 
-        GameObject model = null;
-        Log("ModelViewerRig: making the model '" + modelId + "'");
-        try
-        {
-            model = _makeModel != null ? _makeModel(modelId) : null;
-        }
-        catch (Exception e)
-        {
-            Log("ModelViewerRig: making the model '" + modelId + "' failed: " + e.GetType().FullName + ": " +
-                e.Message);
-        }
-
-        if (model == null)
-        {
-            Log("ModelViewerRig: no model for '" + modelId + "' (model maker gave null)");
-            return false;
-        }
-
-        _model = model;
-        _pivot.transform.localRotation = Quaternion.identity;
-        _model.transform.SetParent(_pivot.transform, false);
-        _model.transform.localPosition = Vector3.zero;
-        _model.transform.localRotation = Quaternion.identity;
-        int renderers = Prepare(_model);
-        if (renderers == 0)
-        {
-            Log("ModelViewerRig: model '" + modelId + "' has no renderers - nothing to see");
-            return false;
-        }
-
-        Bounds raw = WorldBounds(_model);
-        Vector3 local = raw.size;
-        // the longest side across the view (world X): Y-long models turn -90 deg around Z (top to the right), Z-long
-        // ones 90 deg around Y
-        Quaternion lay = Quaternion.identity;
-        string axis = "X";
-        if (local.y >= local.x && local.y >= local.z)
-        {
-            lay = Quaternion.Euler(0f, 0f, -QuarterTurnDegrees);
-            axis = "Y";
-        }
-        else if (local.z >= local.x && local.z >= local.y)
-        {
-            lay = Quaternion.Euler(0f, QuarterTurnDegrees, 0f);
-            axis = "Z";
-        }
-        else
-        {
-            // x is the longest axis: the default stays
-        }
-
-        _model.transform.localRotation = lay;
-        Bounds laid = WorldBounds(_model);
-        _model.transform.position -=
-            laid.center - _pivot.transform.position; // the model's centre on the pivot (the orbit's centre)
-        Bounds placed = WorldBounds(_model);
-        _halfWidth = placed.extents.x;
-        _halfHeight =
-            Mathf.Max(placed.extents.y, placed.extents.z); // y or z can face the camera after turning: keep the bigger
-        _radius = placed.extents.magnitude;
-        Log("ModelViewerRig: showing '" + modelId + "': " + renderers + " renderer(s), size " + V(raw.size) +
-            " m, longest axis " + axis
-            + " laid across, centre offset " + V(placed.center - _pivot.transform.position) + " m, half width " +
-            F(_halfWidth) + " / height " + F(_halfHeight)
-            + " / radius " + F(_radius) + " m");
-        return true;
+        GameObject model = MakeModel(modelId);
+        return model != null && Place(model, modelId);
     }
 
     public bool Resize(int widthPx, int heightPx)
@@ -232,7 +171,7 @@ internal sealed class ModelViewerRig : IModelScene
 
         float aspect = (float)_texture.width / _texture.height;
         float fit = ViewerMath.FitDistance(_halfWidth, _halfHeight, _radius, FieldOfView, aspect, _settings.Margin);
-        float distance = fit / Mathf.Max(0.01f, zoom);
+        float distance = fit / Mathf.Max(MinZoom, zoom);
         // pan is in view heights at zoom 1: one of them = the height the camera sees at the model's centre when it
         // stands `fit` metres away
         float viewHeight = 2f * fit * Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad);
@@ -245,7 +184,7 @@ internal sealed class ModelViewerRig : IModelScene
         _camera.transform.position = target + new Vector3(x, y, z);
         _camera.transform.LookAt(target, Vector3.up);
         // the nearest model point is at least this far from the camera; the near plane stays just in front of it
-        _camera.nearClipPlane = Mathf.Clamp(distance - pan.magnitude - _radius * 1.2f, 0.01f, Number0p5);
+        _camera.nearClipPlane = Mathf.Clamp(distance - pan.magnitude - _radius * NearMargin, MinZoom, Number0p5);
         RenderLit();
         _renders++;
         float now = Time.realtimeSinceStartup;
@@ -287,6 +226,86 @@ internal sealed class ModelViewerRig : IModelScene
         _model = null;
         _camera = null;
         Log("ModelViewerRig: disposed after " + _renders + " render(s)");
+    }
+
+    /// The model maker's model for an id; null when there is no maker, it gave none or it threw.
+    private GameObject MakeModel(string modelId)
+    {
+        GameObject model = null;
+        Log("ModelViewerRig: making the model '" + modelId + "'");
+        try
+        {
+            model = _makeModel != null ? _makeModel(modelId) : null;
+        }
+        catch (Exception e)
+        {
+            Log("ModelViewerRig: making the model '" + modelId + "' failed: " + e.GetType().FullName + ": " +
+                e.Message);
+        }
+
+        if (model == null)
+        {
+            Log("ModelViewerRig: no model for '" + modelId + "' (model maker gave null)");
+        }
+
+        return model;
+    }
+
+    /// Puts the model on the pivot, laid with its longest side across the view; false when it has nothing to render.
+    private bool Place(GameObject model, string modelId)
+    {
+        _model = model;
+        _pivot.transform.localRotation = Quaternion.identity;
+        _model.transform.SetParent(_pivot.transform, false);
+        _model.transform.localPosition = Vector3.zero;
+        _model.transform.localRotation = Quaternion.identity;
+        int renderers = Prepare(_model);
+        if (renderers == 0)
+        {
+            Log("ModelViewerRig: model '" + modelId + "' has no renderers - nothing to see");
+            return false;
+        }
+
+        Bounds raw = WorldBounds(_model);
+        _model.transform.localRotation = LayAcross(raw.size, out string axis);
+        Bounds laid = WorldBounds(_model);
+        _model.transform.position -=
+            laid.center - _pivot.transform.position; // the model's centre on the pivot (the orbit's centre)
+        Bounds placed = WorldBounds(_model);
+        _halfWidth = placed.extents.x;
+        _halfHeight =
+            Mathf.Max(placed.extents.y, placed.extents.z); // y or z can face the camera after turning: keep the bigger
+        _radius = placed.extents.magnitude;
+        Log("ModelViewerRig: showing '" + modelId + "': " + renderers + " renderer(s), size " + V(raw.size) +
+            " m, longest axis " + axis
+            + " laid across, centre offset " + V(placed.center - _pivot.transform.position) + " m, half width " +
+            F(_halfWidth) + " / height " + F(_halfHeight)
+            + " / radius " + F(_radius) + " m");
+        return true;
+    }
+
+    /// The turn that puts the longest side across the view (world X): Y-long models turn -90 deg around Z (top to the
+    /// right), Z-long ones 90 deg around Y, X-long ones stay.
+    private static Quaternion LayAcross(Vector3 size, out string axis)
+    {
+        axis = "X";
+        Quaternion lay = Quaternion.identity;
+        if (size.y >= size.x && size.y >= size.z)
+        {
+            lay = Quaternion.Euler(0f, 0f, -QuarterTurnDegrees);
+            axis = "Y";
+        }
+        else if (size.z >= size.x && size.z >= size.y)
+        {
+            lay = Quaternion.Euler(0f, QuarterTurnDegrees, 0f);
+            axis = "Z";
+        }
+        else
+        {
+            // x is the longest axis: the default stays
+        }
+
+        return lay;
     }
 
     private void AddLight(Transform parent, string name, Vector3 euler, float intensity)
@@ -369,47 +388,18 @@ internal sealed class ModelViewerRig : IModelScene
         try
         {
             // intensities read every render: ViewerSettings can change while the view is open (Tunables in game)
-            if (_lights.Count > 0 && _lights[0] != null)
-            {
-                _lights[0].intensity = _settings.KeyLight;
-            }
-
-            if (_lights.Count > 1 && _lights[1] != null)
-            {
-                _lights[1].intensity = _settings.FillLight;
-            }
-
-            for (int i = 0; i < _lights.Count; i++)
-            {
-                if (_lights[i] != null)
-                {
-                    _lights[i].enabled = true;
-                }
-            }
-
+            SetLights(true);
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight =
                 new Color(_settings.Ambient, _settings.Ambient * Number0p95,
-                    _settings.Ambient * 0.9f); // slightly warm grey
+                    _settings.Ambient * AmbientBlue); // slightly warm grey
             RenderSettings.ambientIntensity = 1f;
             RenderSettings.fog = false;
             _camera.Render();
         }
         finally
         {
-            int stillOn = 0;
-            for (int i = 0; i < _lights.Count; i++)
-            {
-                if (_lights[i] != null)
-                {
-                    _lights[i].enabled = false;
-                    if (_lights[i].enabled)
-                    {
-                        stillOn++;
-                    }
-                }
-            }
-
+            int stillOn = SwitchLightsOff();
             float now = Time.realtimeSinceStartup;
             if (now - _lastLightLog >= Number2)
             {
@@ -424,6 +414,44 @@ internal sealed class ModelViewerRig : IModelScene
             RenderSettings.ambientIntensity = intensity;
             RenderSettings.fog = fog;
         }
+    }
+
+    /// The key and fill light take the settings' intensities; every light is switched on or off.
+    private void SetLights(bool on)
+    {
+        if (_lights.Count > 0 && _lights[0] != null)
+        {
+            _lights[0].intensity = _settings.KeyLight;
+        }
+
+        if (_lights.Count > 1 && _lights[1] != null)
+        {
+            _lights[1].intensity = _settings.FillLight;
+        }
+
+        foreach (Light light in _lights)
+        {
+            if (light != null)
+            {
+                light.enabled = on;
+            }
+        }
+    }
+
+    /// Every light off; the number of lights that are still on afterwards (expect 0).
+    private int SwitchLightsOff()
+    {
+        int stillOn = 0;
+        foreach (Light light in _lights)
+        {
+            if (light != null)
+            {
+                light.enabled = false;
+                stillOn += light.enabled ? 1 : 0;
+            }
+        }
+
+        return stillOn;
     }
 
     private static string F(float v)

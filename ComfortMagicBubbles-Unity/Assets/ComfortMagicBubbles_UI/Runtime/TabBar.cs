@@ -16,6 +16,7 @@ namespace ComfortMagicBubbles.Ui;
 internal sealed class TabBar
 {
     private const int Number3 = 3;
+    private const int TabPadding = 22;
     private const int Number8 = 8;
     private const int Number4 = 4;
 
@@ -46,7 +47,7 @@ internal sealed class TabBar
             b.style.marginRight = Number4;
             b.style.marginTop = 0;
             b.style.marginBottom = 0;
-            UiKit.Pad(b, Number8, 22);
+            UiKit.Pad(b, Number8, TabPadding);
             b.style.borderTopWidth = 0;
             b.style.borderLeftWidth = 0;
             b.style.borderRightWidth = 0;
