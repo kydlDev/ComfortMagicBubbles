@@ -112,8 +112,11 @@ internal static class BubbleFadeRules
     private static BubbleFadeCauses PlayerCauses(BubbleFadeSettings settings, BubbleFadeFacts facts)
     {
         BubbleFadeCauses causes = Flag(settings.Mounted.On && facts.Mounted, BubbleFadeCauses.Mounted);
+        // Stryker disable once Assignment : each cause is its own flag bit, so | and ^ give the same
         causes |= Flag(settings.Aiming.On && facts.Aiming, BubbleFadeCauses.Aiming);
+        // Stryker disable once Assignment : each cause is its own flag bit, so | and ^ give the same
         causes |= Flag(settings.Building.On && facts.Building, BubbleFadeCauses.Building);
+        // Stryker disable once Assignment : each cause is its own flag bit, so | and ^ give the same
         causes |= Flag(settings.Night.On && facts.Night, BubbleFadeCauses.Night);
         if (RuleLog.IsOn())
         {

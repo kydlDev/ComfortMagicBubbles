@@ -75,6 +75,7 @@ internal struct BubbleFadeFacts : IEquatable<BubbleFadeFacts>
     }
 
     /// <summary>A hash that is the same for the same values.</summary>
+    // Stryker disable all : hash mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
         unchecked
@@ -97,4 +98,5 @@ internal struct BubbleFadeFacts : IEquatable<BubbleFadeFacts>
             return hash;
         }
     }
+    // Stryker restore all
 }

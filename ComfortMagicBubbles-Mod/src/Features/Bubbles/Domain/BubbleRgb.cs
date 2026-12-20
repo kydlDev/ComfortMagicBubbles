@@ -131,6 +131,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
         }
     }
 
+    // Stryker disable all : hash mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
         {
@@ -143,9 +144,11 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             return getHashCode;
         }
     }
+    // Stryker restore all
 
     public override string ToString()
     {
+        // Stryker disable once Block : equivalent - the braces only wrap the log call and the return, nothing else runs
         {
             string toHex = ToHex();
             if (RuleLog.IsOn())

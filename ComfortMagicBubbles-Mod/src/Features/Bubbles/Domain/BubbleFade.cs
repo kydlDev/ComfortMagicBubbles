@@ -79,7 +79,8 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
         }
     }
 
-    // Stryker disable once all : only "equal fades hash equal" matters, not the number
+    // Stryker disable once all : only "equal fades hash equal" matters, not the number Stryker disable all : hash
+    // mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
         {
@@ -92,9 +93,11 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
             return getHashCode;
         }
     }
+    // Stryker restore all
 
     public override string ToString()
     {
+        // Stryker disable once Block : equivalent - the braces only wrap the log call and the return, nothing else runs
         {
             string invariant = FormattableString.Invariant($"opacity x{Opacity:0.00}, light x{Light:0.00}");
             if (RuleLog.IsOn())

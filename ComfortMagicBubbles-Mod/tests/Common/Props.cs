@@ -2,6 +2,7 @@
 
 using System;
 using FsCheck;
+using FsConfiguration = FsCheck.Configuration;
 
 namespace ComfortMagicBubbles.Tests;
 
@@ -19,9 +20,8 @@ internal static class Props
 
     public static void Check(Property property, int runs = DefaultRuns)
     {
-        Configuration
-            config = Configuration
-                .QuickThrowOnFailure; // qualified: a mod namespace called Configuration would shadow it
+        // aliased: a mod namespace called Configuration would shadow FsCheck's
+        FsConfiguration config = FsConfiguration.QuickThrowOnFailure;
         config.MaxNbOfTest = runs;
         config.QuietOnSuccess = true;
         property.Check(config);

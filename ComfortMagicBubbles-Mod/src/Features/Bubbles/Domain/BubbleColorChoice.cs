@@ -58,6 +58,7 @@ internal readonly struct BubbleColorChoice : IEquatable<BubbleColorChoice>
     }
 
     /// <summary>A hash that is the same for the same values.</summary>
+    // Stryker disable all : hash mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
         unchecked
@@ -73,4 +74,5 @@ internal readonly struct BubbleColorChoice : IEquatable<BubbleColorChoice>
             return hash;
         }
     }
+    // Stryker restore all
 }

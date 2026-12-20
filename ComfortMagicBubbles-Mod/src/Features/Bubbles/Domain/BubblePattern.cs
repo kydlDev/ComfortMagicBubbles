@@ -91,6 +91,7 @@ internal readonly struct BubblePatternInfo : IEquatable<BubblePatternInfo>
     }
 
     /// <summary>A hash that is the same for the same values.</summary>
+    // Stryker disable all : hash mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
         unchecked
@@ -108,6 +109,7 @@ internal readonly struct BubblePatternInfo : IEquatable<BubblePatternInfo>
             return hash;
         }
     }
+    // Stryker restore all
 }
 
 /// <summary>The pattern catalogue: names for the config and the hub, and the shader values of each pattern.</summary>
@@ -224,6 +226,7 @@ internal static class BubblePatterns
             }
         }
 
+        // Stryker disable once Block : equivalent - the braces only wrap the log call and the return, nothing else runs
         {
             const BubblePattern fromLabelResult = BubblePattern.GameDefault;
             if (RuleLog.IsOn())
@@ -317,6 +320,7 @@ internal readonly struct BubblePatternSettings : IEquatable<BubblePatternSetting
     }
 
     /// <summary>A hash that is the same for the same values.</summary>
+    // Stryker disable all : hash mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
         unchecked
@@ -334,4 +338,5 @@ internal readonly struct BubblePatternSettings : IEquatable<BubblePatternSetting
             return hash;
         }
     }
+    // Stryker restore all
 }

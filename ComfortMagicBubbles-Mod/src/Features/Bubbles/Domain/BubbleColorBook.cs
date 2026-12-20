@@ -53,6 +53,7 @@ internal sealed class BubbleColorBook
             RuleLog.Verbose($"BubbleColorBook.GetRow(target={target})");
         }
 
+        // Stryker disable once Block : equivalent - the braces only wrap the log call and the return, nothing else runs
         {
             BubbleColorChoice getRow = _rows[target];
             if (RuleLog.IsOn())

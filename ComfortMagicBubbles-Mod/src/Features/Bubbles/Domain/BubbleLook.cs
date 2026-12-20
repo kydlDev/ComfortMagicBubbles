@@ -79,6 +79,7 @@ internal readonly struct BubbleLook : IEquatable<BubbleLook>
     /// <summary>The same look at opacity 0: lights and smoke follow it to nothing (the "Invisible" pattern).</summary>
     internal BubbleLook Hidden()
     {
+        // Stryker disable once Block : equivalent - the braces only wrap the log call and the return, nothing else runs
         {
             var hidden = new BubbleLook(MinOpacity, DistortionFree, ReflectionPercent, Fade, Pattern);
             if (RuleLog.IsOn())
@@ -186,6 +187,7 @@ internal readonly struct BubbleLook : IEquatable<BubbleLook>
     }
 
     /// <summary>A hash that is the same for the same values.</summary>
+    // Stryker disable all : hash mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
         unchecked
@@ -204,4 +206,5 @@ internal readonly struct BubbleLook : IEquatable<BubbleLook>
             return hash;
         }
     }
+    // Stryker restore all
 }

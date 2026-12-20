@@ -249,6 +249,8 @@ internal static class BubbleSections
             if (section.StartsWith(prefix, StringComparison.Ordinal))
             {
                 string rest = section.Substring(prefix.Length);
+                // Stryker disable once Statement : equivalent - only one prefix can match, the loop would end without a
+                // second hit
                 migrated = Kind(kind) + Separator + (rest == OldAppearance ? Appearance : rest);
                 break;
             }
