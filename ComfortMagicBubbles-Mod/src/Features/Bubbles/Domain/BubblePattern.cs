@@ -32,7 +32,7 @@ public enum BubblePattern
 ///     What one pattern is made of: its name, which pattern the shader draws, its starting density and its starting
 ///     colour (the player's colour rows override the colour).
 /// </summary>
-internal readonly struct BubblePatternInfo
+internal readonly struct BubblePatternInfo : IEquatable<BubblePatternInfo>
 {
     internal string Label { get; }
 
@@ -59,6 +59,54 @@ internal readonly struct BubblePatternInfo
         ShaderId = shaderId;
         Density = density;
         Colour = colour;
+    }
+
+    private const int HashFactor = 31;
+
+    /// <summary>The same values (every part is compared).</summary>
+    public bool Equals(BubblePatternInfo other)
+    {
+        bool equal = Label == other.Label && ShaderId == other.ShaderId && Density.Equals(other.Density) &&
+                     Colour.Equals(other.Colour);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubblePatternInfo.Equals", RuleLog.StatusSeconds,
+                $"BubblePatternInfo.Equals(other={other}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>The same values as another object of this type.</summary>
+    public override bool Equals(object obj)
+    {
+        bool equal = obj is BubblePatternInfo other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubblePatternInfo.Equals", RuleLog.StatusSeconds,
+                $"BubblePatternInfo.Equals(obj={obj}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>A hash that is the same for the same values.</summary>
+    public override int GetHashCode()
+    {
+        unchecked
+        {
+            int hash = Label.GetHashCode();
+            hash = (hash * HashFactor) ^ ShaderId.GetHashCode();
+            hash = (hash * HashFactor) ^ Density.GetHashCode();
+            hash = (hash * HashFactor) ^ Colour.GetHashCode();
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("BubblePatternInfo.GetHashCode", RuleLog.StatusSeconds,
+                    $"BubblePatternInfo.GetHashCode: returns {hash}");
+            }
+
+            return hash;
+        }
     }
 }
 
@@ -200,7 +248,7 @@ internal static class BubblePatterns
 ///     The pattern choice and its three sliders of one bubble kind (percent of the pattern's own value; 100 = as
 ///     authored).
 /// </summary>
-internal readonly struct BubblePatternSettings
+internal readonly struct BubblePatternSettings : IEquatable<BubblePatternSettings>
 {
     internal const int MinStrength = 0,
         MaxStrength = 200,
@@ -238,4 +286,52 @@ internal readonly struct BubblePatternSettings
 
     /// <summary>True when the bubble is hidden completely (sphere, light and smoke).</summary>
     internal bool IsInvisible => Pattern == BubblePattern.Invisible;
+
+    private const int HashFactor = 31;
+
+    /// <summary>The same values (every part is compared).</summary>
+    public bool Equals(BubblePatternSettings other)
+    {
+        bool equal = Pattern == other.Pattern && StrengthPercent == other.StrengthPercent &&
+                     SpeedPercent == other.SpeedPercent && DensityPercent == other.DensityPercent;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubblePatternSettings.Equals", RuleLog.StatusSeconds,
+                $"BubblePatternSettings.Equals(other={other}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>The same values as another object of this type.</summary>
+    public override bool Equals(object obj)
+    {
+        bool equal = obj is BubblePatternSettings other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubblePatternSettings.Equals", RuleLog.StatusSeconds,
+                $"BubblePatternSettings.Equals(obj={obj}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>A hash that is the same for the same values.</summary>
+    public override int GetHashCode()
+    {
+        unchecked
+        {
+            int hash = Pattern.GetHashCode();
+            hash = (hash * HashFactor) ^ StrengthPercent.GetHashCode();
+            hash = (hash * HashFactor) ^ SpeedPercent.GetHashCode();
+            hash = (hash * HashFactor) ^ DensityPercent.GetHashCode();
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("BubblePatternSettings.GetHashCode", RuleLog.StatusSeconds,
+                    $"BubblePatternSettings.GetHashCode: returns {hash}");
+            }
+
+            return hash;
+        }
+    }
 }

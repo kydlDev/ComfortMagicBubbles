@@ -11,7 +11,7 @@ namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 ///     reflection is a percentage of the game's own reflection (the shader's Glossiness, 100 = unchanged, 0 = no light
 ///     points; Metallic stays the game's, 2026-11-13).
 /// </summary>
-internal readonly struct BubbleLook
+internal readonly struct BubbleLook : IEquatable<BubbleLook>
 {
     internal const int MinOpacity = 0, MaxOpacity = 100;
     internal const int MinReflection = 0, MaxReflection = 100;
@@ -152,6 +152,56 @@ internal readonly struct BubbleLook
             }
 
             return scaleIntensity;
+        }
+    }
+
+    private const int HashFactor = 31;
+
+    /// <summary>The same values (every part is compared).</summary>
+    public bool Equals(BubbleLook other)
+    {
+        bool part1 = OpacityPercent == other.OpacityPercent && DistortionFree == other.DistortionFree &&
+                     ReflectionPercent == other.ReflectionPercent;
+        bool part2 = Fade.Equals(other.Fade) && Pattern.Equals(other.Pattern);
+        bool equal = part1 && part2;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleLook.Equals", RuleLog.StatusSeconds,
+                $"BubbleLook.Equals(other={other}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>The same values as another object of this type.</summary>
+    public override bool Equals(object obj)
+    {
+        bool equal = obj is BubbleLook other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleLook.Equals", RuleLog.StatusSeconds, $"BubbleLook.Equals(obj={obj}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>A hash that is the same for the same values.</summary>
+    public override int GetHashCode()
+    {
+        unchecked
+        {
+            int hash = OpacityPercent.GetHashCode();
+            hash = (hash * HashFactor) ^ DistortionFree.GetHashCode();
+            hash = (hash * HashFactor) ^ ReflectionPercent.GetHashCode();
+            hash = (hash * HashFactor) ^ Fade.GetHashCode();
+            hash = (hash * HashFactor) ^ Pattern.GetHashCode();
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("BubbleLook.GetHashCode", RuleLog.StatusSeconds,
+                    $"BubbleLook.GetHashCode: returns {hash}");
+            }
+
+            return hash;
         }
     }
 }

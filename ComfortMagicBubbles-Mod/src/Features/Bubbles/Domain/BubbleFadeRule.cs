@@ -9,7 +9,7 @@ namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 ///     One auto-fade rule as the player set it: switched on or off, and how far it dims ("fade to" in percent of the
 ///     configured look).
 /// </summary>
-internal readonly struct BubbleFadeRule
+internal readonly struct BubbleFadeRule : IEquatable<BubbleFadeRule>
 {
     internal const int MinPercent = 0, MaxPercent = 100;
 
@@ -55,6 +55,51 @@ internal readonly struct BubbleFadeRule
             }
 
             return when;
+        }
+    }
+
+    private const int HashFactor = 31;
+
+    /// <summary>The same values (every part is compared).</summary>
+    public bool Equals(BubbleFadeRule other)
+    {
+        bool equal = On == other.On && FadeToPercent == other.FadeToPercent;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleFadeRule.Equals", RuleLog.StatusSeconds,
+                $"BubbleFadeRule.Equals(other={other}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>The same values as another object of this type.</summary>
+    public override bool Equals(object obj)
+    {
+        bool equal = obj is BubbleFadeRule other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleFadeRule.Equals", RuleLog.StatusSeconds,
+                $"BubbleFadeRule.Equals(obj={obj}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>A hash that is the same for the same values.</summary>
+    public override int GetHashCode()
+    {
+        unchecked
+        {
+            int hash = On.GetHashCode();
+            hash = (hash * HashFactor) ^ FadeToPercent.GetHashCode();
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("BubbleFadeRule.GetHashCode", RuleLog.StatusSeconds,
+                    $"BubbleFadeRule.GetHashCode: returns {hash}");
+            }
+
+            return hash;
         }
     }
 }

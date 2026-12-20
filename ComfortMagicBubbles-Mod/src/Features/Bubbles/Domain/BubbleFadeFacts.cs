@@ -1,12 +1,15 @@
 // BubbleFadeFacts.cs - What the game side read about ONE bubble in this frame - plain numbers and flags, so ...
 
+using System;
+using ComfortMagicBubbles.Core;
+
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
 /// <summary>
 ///     What the game side read about ONE bubble in this frame - plain numbers and flags, so the rules need no game
 ///     type. A fact that is not set means "does not apply" (false / 0), which dims nothing.
 /// </summary>
-internal struct BubbleFadeFacts
+internal struct BubbleFadeFacts : IEquatable<BubbleFadeFacts>
 {
     /// <summary>
     ///     How many players and tamed animals wear a bubble within the crowd radius of the local player (the local
@@ -37,4 +40,61 @@ internal struct BubbleFadeFacts
 
     /// <summary>It is night in the game.</summary>
     internal bool Night { get; set; }
+
+    private const int HashFactor = 31;
+
+    /// <summary>The same values (every part is compared).</summary>
+    public bool Equals(BubbleFadeFacts other)
+    {
+        bool part1 = BubbledCharactersNearby == other.BubbledCharactersNearby && InCrowdArea == other.InCrowdArea &&
+                     Indoors == other.Indoors;
+        bool part2 = CameraDistanceMetres.Equals(other.CameraDistanceMetres) &&
+                     BubbleRadiusMetres.Equals(other.BubbleRadiusMetres) && Mounted == other.Mounted;
+        bool part3 = Aiming == other.Aiming && Building == other.Building && Night == other.Night;
+        bool equal = part1 && part2 && part3;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleFadeFacts.Equals", RuleLog.StatusSeconds,
+                $"BubbleFadeFacts.Equals(other={other}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>The same values as another object of this type.</summary>
+    public override bool Equals(object obj)
+    {
+        bool equal = obj is BubbleFadeFacts other && Equals(other);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleFadeFacts.Equals", RuleLog.StatusSeconds,
+                $"BubbleFadeFacts.Equals(obj={obj}): returns {equal}");
+        }
+
+        return equal;
+    }
+
+    /// <summary>A hash that is the same for the same values.</summary>
+    public override int GetHashCode()
+    {
+        unchecked
+        {
+            int hash = BubbledCharactersNearby.GetHashCode();
+            hash = (hash * HashFactor) ^ InCrowdArea.GetHashCode();
+            hash = (hash * HashFactor) ^ Indoors.GetHashCode();
+            hash = (hash * HashFactor) ^ CameraDistanceMetres.GetHashCode();
+            hash = (hash * HashFactor) ^ BubbleRadiusMetres.GetHashCode();
+            hash = (hash * HashFactor) ^ Mounted.GetHashCode();
+            hash = (hash * HashFactor) ^ Aiming.GetHashCode();
+            hash = (hash * HashFactor) ^ Building.GetHashCode();
+            hash = (hash * HashFactor) ^ Night.GetHashCode();
+            if (RuleLog.IsOn())
+            {
+                RuleLog.Every("BubbleFadeFacts.GetHashCode", RuleLog.StatusSeconds,
+                    $"BubbleFadeFacts.GetHashCode: returns {hash}");
+            }
+
+            return hash;
+        }
+    }
 }
