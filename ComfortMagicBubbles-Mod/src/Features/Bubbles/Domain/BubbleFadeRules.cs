@@ -83,10 +83,7 @@ internal static class BubbleFadeRules
             causes |= Flag(settings.Crowd.On && IsCrowd(settings, facts), BubbleFadeCauses.Crowd);
             causes |= Flag(settings.Interior.On && facts.Indoors, BubbleFadeCauses.Interior);
             causes |= Flag(CameraClose(settings, facts) < BubbleFade.Full, BubbleFadeCauses.CameraClose);
-            causes |= Flag(settings.Mounted.On && facts.Mounted, BubbleFadeCauses.Mounted);
-            causes |= Flag(settings.Aiming.On && facts.Aiming, BubbleFadeCauses.Aiming);
-            causes |= Flag(settings.Building.On && facts.Building, BubbleFadeCauses.Building);
-            causes |= Flag(settings.Night.On && facts.Night, BubbleFadeCauses.Night);
+            causes |= PlayerCauses(settings, facts);
             // Stryker restore all
         }
 
@@ -109,6 +106,22 @@ internal static class BubbleFadeRules
                 return causesValue;
             }
         }
+    }
+
+    /// The rules that look at what the player does or the time of day.
+    private static BubbleFadeCauses PlayerCauses(BubbleFadeSettings settings, BubbleFadeFacts facts)
+    {
+        BubbleFadeCauses causes = Flag(settings.Mounted.On && facts.Mounted, BubbleFadeCauses.Mounted);
+        causes |= Flag(settings.Aiming.On && facts.Aiming, BubbleFadeCauses.Aiming);
+        causes |= Flag(settings.Building.On && facts.Building, BubbleFadeCauses.Building);
+        causes |= Flag(settings.Night.On && facts.Night, BubbleFadeCauses.Night);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleFadeRules.PlayerCauses", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.PlayerCauses: facts={facts}, returns {causes}");
+        }
+
+        return causes;
     }
 
     private static BubbleFadeCauses Flag(bool applies, BubbleFadeCauses cause)

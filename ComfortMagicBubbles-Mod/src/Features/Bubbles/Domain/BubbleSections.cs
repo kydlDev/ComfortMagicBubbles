@@ -224,76 +224,43 @@ internal static class BubbleSections
                 $"BubbleSections.Migrate(section={section})");
         }
 
-        if (string.IsNullOrEmpty(section))
+        string migrated = section;
+        if (!string.IsNullOrEmpty(section))
         {
-            string migrate = section;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleSections.Migrate:151", RuleLog.StatusSeconds,
-                    $"BubbleSections.Migrate: returns {migrate} (line 151)");
-            }
-
-            {
-                string migrate2 = migrate;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleSections.Migrate:154", RuleLog.StatusSeconds,
-                        $"BubbleSections.Migrate: returns {migrate2} (line 154)");
-                }
-
-                return migrate2;
-            }
+            migrated = MigrateKindSection(section);
         }
 
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("BubbleSections.Migrate", RuleLog.StatusSeconds,
+                $"BubbleSections.Migrate: returns {migrated}");
+        }
+
+        return migrated;
+    }
+
+    /// A section of a bubble kind in the names of version 1.0.0 in today's names; any other section as it is.
+    private static string MigrateKindSection(string section)
+    {
+        string migrated = section;
         foreach (BubbleKind kind in Enum.GetValues(typeof(BubbleKind)))
         {
             string prefix = OldKind(kind) + Separator;
-            if (!section.StartsWith(prefix, StringComparison.Ordinal))
+            if (section.StartsWith(prefix, StringComparison.Ordinal))
             {
-                continue;
-            }
-
-            string rest = section.Substring(prefix.Length);
-            {
-                string migrateResult = Kind(kind) + Separator + (rest == OldAppearance ? Appearance : rest);
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleSections.Migrate:69", RuleLog.StatusSeconds,
-                        $"BubbleSections.Migrate: returns {migrateResult} (line 171)");
-                }
-
-                {
-                    string migrate3 = migrateResult;
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Every("BubbleSections.Migrate:174", RuleLog.StatusSeconds,
-                            $"BubbleSections.Migrate: returns {migrate3} (line 174)");
-                    }
-
-                    return migrate3;
-                }
+                string rest = section.Substring(prefix.Length);
+                migrated = Kind(kind) + Separator + (rest == OldAppearance ? Appearance : rest);
+                break;
             }
         }
 
+        if (RuleLog.IsOn())
         {
-            string migrateValue = section;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleSections.Migrate:72", RuleLog.StatusSeconds,
-                    $"BubbleSections.Migrate: returns {migrateValue} (line 183)");
-            }
-
-            {
-                string migrate4 = migrateValue;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleSections.Migrate:186", RuleLog.StatusSeconds,
-                        $"BubbleSections.Migrate: returns {migrate4} (line 186)");
-                }
-
-                return migrate4;
-            }
+            RuleLog.Every("BubbleSections.MigrateKindSection", RuleLog.StatusSeconds,
+                $"BubbleSections.MigrateKindSection: section={section}, returns {migrated}");
         }
+
+        return migrated;
     }
 
     /// <summary>
@@ -311,41 +278,17 @@ internal static class BubbleSections
         // the same way (equivalent mutant)
         bool isOldReflection = IsAppearance(newSection) && key == ReflectionKey &&
                                int.TryParse((value ?? "").Trim(), out _);
-        if (!isOldReflection)
+        string migrated = value;
+        if (isOldReflection)
         {
-            string migrateValue = value;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BubbleSections.MigrateValue: returns {migrateValue} (line 210)");
-            }
-
-            {
-                string migrateValueValue = migrateValue;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"BubbleSections.MigrateValue: returns {migrateValueValue} (line 213)");
-                }
-
-                return migrateValueValue;
-            }
+            migrated = int.Parse(value.Trim()) >= OldReflectionOn ? "true" : "false";
         }
 
+        if (RuleLog.IsOn())
         {
-            string migrateValueResult = int.Parse(value.Trim()) >= OldReflectionOn ? "true" : "false";
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BubbleSections.MigrateValue: returns {migrateValueResult} (line 220)");
-            }
-
-            {
-                string migrateValue2 = migrateValueResult;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"BubbleSections.MigrateValue: returns {migrateValue2} (line 223)");
-                }
-
-                return migrateValue2;
-            }
+            RuleLog.Verbose($"BubbleSections.MigrateValue: returns {migrated}");
         }
+
+        return migrated;
     }
 }

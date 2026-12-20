@@ -28,86 +28,61 @@ internal static class BubblePreviewModel
             ModLog.Verbose($"BubblePreviewModel.Make(modelId={modelId})");
         }
 
-        if (!Enum.TryParse(modelId, out BubbleKind kind))
+        GameObject made = null;
+        if (Enum.TryParse(modelId, out BubbleKind kind))
+        {
+            made = Build(kind);
+        }
+        else
         {
             ModLog.Warn($"BubblePreviewModel: '{modelId}' is no bubble kind - no preview");
-            {
-                const GameObject make = null;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"BubblePreviewModel.Make: returns null (line 36) - inputs (modelId={modelId})");
-                }
-
-                {
-                    const GameObject make2 = make;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"BubblePreviewModel.Make: returns {make2} (line 39)");
-                    }
-
-                    return make2;
-                }
-            }
         }
 
+        if (RuleLog.IsOn())
+        {
+            ModLog.Verbose($"BubblePreviewModel.Make: returns {made} - inputs (modelId={modelId})");
+        }
+
+        return made;
+    }
+
+    /// The preview of one kind made from the game's prefab; null while the game has no prefab with a sphere mesh.
+    private static GameObject Build(BubbleKind kind)
+    {
         GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(PrefabOf(kind)) : null;
         Transform source = prefab != null ? prefab.transform.Find(StyledBubble.SphereName) : null;
         MeshFilter sourceFilter = source != null ? source.GetComponent<MeshFilter>() : null;
         MeshRenderer sourceRenderer = source != null ? source.GetComponent<MeshRenderer>() : null;
-        if (sourceFilter == null || sourceRenderer == null)
+        GameObject root = null;
+        if (sourceFilter != null && sourceRenderer != null)
+        {
+            root = new GameObject("CMB_Preview_" + kind);
+            var sphere = new GameObject(StyledBubble.SphereName);
+            sphere.transform.SetParent(root.transform, false);
+            sphere.transform.localPosition = source.localPosition;
+            sphere.transform.localRotation = source.localRotation;
+            sphere.transform.localScale = source.localScale;
+            sphere.AddComponent<MeshFilter>().sharedMesh = sourceFilter.sharedMesh;
+            sphere.AddComponent<MeshRenderer>().sharedMaterial = sourceRenderer.sharedMaterial;
+            StyledBubble styled = root.AddComponent<StyledBubble>();
+            bool ready = styled.InitialisePreview(kind) && styled.Apply();
+            ModLog.Verbose(
+                $"BubblePreviewModel: preview of {kind} made from '{prefab.name}' (mesh " +
+                $"'{sourceFilter.sharedMesh.name}', styled {ready})");
+        }
+        else
         {
             ModLog.Warn(
                 $"BubblePreviewModel: the game has no '{PrefabOf(kind)}' with a '{StyledBubble.SphereName}' mesh yet " +
                 $"(prefab {prefab != null}) - no preview");
-            {
-                const GameObject makeResult = null;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"BubblePreviewModel.Make: returns null (line 56) - inputs (modelId={modelId})");
-                }
-
-                {
-                    const GameObject make3 = makeResult;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Verbose($"BubblePreviewModel.Make: returns {make3} (line 59)");
-                    }
-
-                    return make3;
-                }
-            }
         }
 
-        var root = new GameObject("CMB_Preview_" + kind);
-        var sphere = new GameObject(StyledBubble.SphereName);
-        sphere.transform.SetParent(root.transform, false);
-        sphere.transform.localPosition = source.localPosition;
-        sphere.transform.localRotation = source.localRotation;
-        sphere.transform.localScale = source.localScale;
-        sphere.AddComponent<MeshFilter>().sharedMesh = sourceFilter.sharedMesh;
-        sphere.AddComponent<MeshRenderer>().sharedMaterial = sourceRenderer.sharedMaterial;
-        StyledBubble styled = root.AddComponent<StyledBubble>();
-        bool ready = styled.InitialisePreview(kind) && styled.Apply();
-        ModLog.Verbose(
-            $"BubblePreviewModel: preview of {kind} made from '{prefab.name}' (mesh " +
-            $"'{sourceFilter.sharedMesh.name}', styled {ready})");
+        if (RuleLog.IsOn())
         {
-            GameObject makeValue = root;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"BubblePreviewModel.Make: returns {makeValue} (line 80)");
-            }
-
-            {
-                GameObject make4 = makeValue;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"BubblePreviewModel.Make: returns {make4} (line 83)");
-                }
-
-                return make4;
-            }
+            ModLog.Verbose($"BubblePreviewModel.Build: kind={kind}, returns {root}");
         }
+
+        return root;
     }
 
     private static string PrefabOf(BubbleKind kind)

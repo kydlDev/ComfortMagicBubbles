@@ -33,28 +33,8 @@ internal static class BubbleStyler
     {
         Character character = effect.m_character;
         GameObject[] instances = Instances(effect);
-        int styled = 0;
-        if (Running && character != null && instances != null)
-        {
-            foreach (GameObject bubble in instances)
-            {
-                if (bubble != null && Style(bubble, character))
-                {
-                    styled++;
-                }
-            }
-        }
-
-        // Runs for every status effect that starts on this client: the line is only built while the debug log is on.
-        if (ModLog.DebugOn)
-        {
-            ModLog.Verbose(
-                $"BubbleStyler: start effects of '{effect.name}' " +
-                $"on {(character != null ? character.name : "nobody")}: " +
-                $"{(instances != null ? instances.Length : 0)} instance(s), {styled} bubble(s) styled, feature " +
-                $"running {Running}");
-        }
-
+        int styled = StyleAll(instances, character);
+        LogSpawned(effect, character, instances, styled);
         {
             int styleSpawned = styled;
             if (RuleLog.IsOn())
@@ -118,6 +98,43 @@ internal static class BubbleStyler
         }
     }
 
+    /// Styles the spawned bubbles of a wearer; 0 while the feature is off.
+    private static int StyleAll(GameObject[] instances, Character character)
+    {
+        int styled = 0;
+        if (Running && character != null && instances != null)
+        {
+            foreach (GameObject bubble in instances)
+            {
+                if (bubble != null && Style(bubble, character))
+                {
+                    styled++;
+                }
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleStyler.StyleAll", RuleLog.StatusSeconds,
+                $"BubbleStyler.StyleAll(character={character}): returns {styled}");
+        }
+
+        return styled;
+    }
+
+    /// Runs for every status effect that starts on this client: the line is only built while the debug log is on.
+    private static void LogSpawned(StatusEffect effect, Character character, GameObject[] instances, int styled)
+    {
+        if (ModLog.DebugOn)
+        {
+            ModLog.Verbose(
+                $"BubbleStyler: start effects of '{effect.name}' " +
+                $"on {(character != null ? character.name : "nobody")}: " +
+                $"{(instances != null ? instances.Length : 0)} instance(s), {styled} bubble(s) styled, feature " +
+                $"running {Running}");
+        }
+    }
+
     /// <summary>
     ///     A bubble the world created from a synced object: waits (a few seconds at most) for its wearer, then styles
     ///     it. Expected outcome: true when a wearer search was started on the bubble.
@@ -126,8 +143,8 @@ internal static class BubbleStyler
     {
         // Runs for every object the world creates: the cheap checks come first and nothing is logged for objects that
         // are no bubble.
-        bool watch = Running && bubble != null && BubbleRules.TryGetKind(bubble.name, out _)
-                     && bubble.GetComponent<StyledBubble>() == null &&
+        bool candidate = Running && bubble != null && BubbleRules.TryGetKind(bubble.name, out _);
+        bool watch = candidate && bubble.GetComponent<StyledBubble>() == null &&
                      bubble.GetComponent<ReplicatedBubbleWatcher>() == null;
         if (watch)
         {
