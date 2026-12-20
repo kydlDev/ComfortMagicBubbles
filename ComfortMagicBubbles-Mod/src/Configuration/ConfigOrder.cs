@@ -1,4 +1,4 @@
-// ConfigOrder.cs - Descriptions that carry the F1 order tag.  = top of its category,  =
+// ConfigOrder.cs - Descriptions that carry the F1 order tag. = top of its category, =
 
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Core;
@@ -26,14 +26,16 @@ internal static class ConfigOrder
                 new ConfigurationManagerAttributes { Order = FirstOrder });
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ConfigOrder.First:27", RuleLog.StatusSeconds, $"ConfigOrder.First: returns {first} (line 27)");
+                ModLog.Every("ConfigOrder.First:27", RuleLog.StatusSeconds,
+                    $"ConfigOrder.First: returns {first} (line 27)");
             }
 
             {
                 ConfigDescription firstResult = first;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ConfigOrder.First:30", RuleLog.StatusSeconds, $"ConfigOrder.First: returns {firstResult} (line 30)");
+                    ModLog.Every("ConfigOrder.First:30", RuleLog.StatusSeconds,
+                        $"ConfigOrder.First: returns {firstResult} (line 30)");
                 }
 
                 return firstResult;

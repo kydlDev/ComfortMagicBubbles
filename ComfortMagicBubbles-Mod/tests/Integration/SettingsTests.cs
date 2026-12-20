@@ -145,7 +145,8 @@ public class SettingsTests
         // so every colour, look and auto-fade setting of the player was deleted at each game start. The drop now lives
         // in ModSettings.Tidy, called by the feature after its binds.
         string settings = File.ReadAllText(Path.Combine(TestPaths.Src, "Configuration", "ModSettings.cs"));
-        string bind = Regex.Match(settings, @"(?:public|internal) static bool Bind\(ConfigFile c\)[\s\S]*?\n    \}").Value;
+        string bind = Regex.Match(settings, @"(?:public|internal) static bool Bind\(ConfigFile c\)[\s\S]*?\n    \}")
+            .Value;
         string code = Regex.Replace(bind, @"//.*$", "", RegexOptions.Multiline);
         string feature = File.ReadAllText(Path.Combine(TestPaths.Src, "Features", "Bubbles", "Infrastructure",
             "BubblesFeature.cs"));

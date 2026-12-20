@@ -68,7 +68,8 @@ internal readonly struct BubbleLook
             var withFade = new BubbleLook(OpacityPercent, DistortionFree, ReflectionPercent, fade, Pattern);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleLook.WithFade:61", RuleLog.StatusSeconds, $"BubbleLook.WithFade: returns {withFade} (line 61)");
+                RuleLog.Every("BubbleLook.WithFade:61", RuleLog.StatusSeconds,
+                    $"BubbleLook.WithFade: returns {withFade} (line 61)");
             }
 
             return withFade;
@@ -82,7 +83,8 @@ internal readonly struct BubbleLook
             var hidden = new BubbleLook(MinOpacity, DistortionFree, ReflectionPercent, Fade, Pattern);
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleLook.Hidden:68", RuleLog.StatusSeconds, $"BubbleLook.Hidden: returns {hidden} (line 68)");
+                RuleLog.Every("BubbleLook.Hidden:68", RuleLog.StatusSeconds,
+                    $"BubbleLook.Hidden: returns {hidden} (line 68)");
             }
 
             return hidden;
@@ -97,14 +99,16 @@ internal readonly struct BubbleLook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleLook.ScaleAlpha", RuleLog.StatusSeconds, $"BubbleLook.ScaleAlpha(originalAlpha={originalAlpha})");
+            RuleLog.Every("BubbleLook.ScaleAlpha", RuleLog.StatusSeconds,
+                $"BubbleLook.ScaleAlpha(originalAlpha={originalAlpha})");
         }
 
         {
             float scaleAlpha = originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleLook.ScaleAlpha:78", RuleLog.StatusSeconds, $"BubbleLook.ScaleAlpha: returns {scaleAlpha} (line 78)");
+                RuleLog.Every("BubbleLook.ScaleAlpha:78", RuleLog.StatusSeconds,
+                    $"BubbleLook.ScaleAlpha: returns {scaleAlpha} (line 78)");
             }
 
             return scaleAlpha;
@@ -135,7 +139,8 @@ internal readonly struct BubbleLook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleLook.ScaleIntensity", RuleLog.StatusSeconds, $"BubbleLook.ScaleIntensity(gameIntensity={gameIntensity})");
+            RuleLog.Every("BubbleLook.ScaleIntensity", RuleLog.StatusSeconds,
+                $"BubbleLook.ScaleIntensity(gameIntensity={gameIntensity})");
         }
 
         {

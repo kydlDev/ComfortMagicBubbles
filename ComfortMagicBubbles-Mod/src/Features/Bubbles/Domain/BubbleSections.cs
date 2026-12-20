@@ -220,7 +220,8 @@ internal static class BubbleSections
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleSections.Migrate", RuleLog.StatusSeconds, $"BubbleSections.Migrate(section={section})");
+            RuleLog.Every("BubbleSections.Migrate", RuleLog.StatusSeconds,
+                $"BubbleSections.Migrate(section={section})");
         }
 
         if (string.IsNullOrEmpty(section))

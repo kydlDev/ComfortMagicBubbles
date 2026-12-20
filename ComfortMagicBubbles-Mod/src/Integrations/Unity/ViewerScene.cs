@@ -64,7 +64,7 @@ internal static class ViewerScene
         ModLog.Warn("ViewerScene: layers " + LastLayer + ".." + FirstLayer + " all have names in the game - using " +
                     FirstLayer + " ('" + LayerMask.LayerToName(FirstLayer) + "'); the view may show other objects");
         {
-            int pickLayerValue = FirstLayer;
+            const int pickLayerValue = FirstLayer;
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"ViewerScene.PickLayer: returns {pickLayerValue} (line 56)");

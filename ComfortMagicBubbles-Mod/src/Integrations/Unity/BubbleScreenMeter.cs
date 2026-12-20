@@ -100,7 +100,8 @@ internal static class BubbleScreenMeter
             why = $"only {pixels} pixel(s) of the bubble on screen (radius {radius:0.0} px)";
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleScreenMeter.Measure:59", RuleLog.StatusSeconds, $"BubbleScreenMeter.Measure: returns false ({why})");
+                ModLog.Every("BubbleScreenMeter.Measure:59", RuleLog.StatusSeconds,
+                    $"BubbleScreenMeter.Measure: returns false ({why})");
             }
 
             return false;

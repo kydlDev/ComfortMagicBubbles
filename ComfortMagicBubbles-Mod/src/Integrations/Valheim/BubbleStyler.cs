@@ -101,14 +101,16 @@ internal static class BubbleStyler
             bool styleResult = applied;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleStyler.Style:93", RuleLog.StatusSeconds, $"BubbleStyler.Style: returns {styleResult} (line 93)");
+                ModLog.Every("BubbleStyler.Style:93", RuleLog.StatusSeconds,
+                    $"BubbleStyler.Style: returns {styleResult} (line 93)");
             }
 
             {
                 bool styleValue = styleResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleStyler.Style:96", RuleLog.StatusSeconds, $"BubbleStyler.Style: returns {styleValue} (line 96)");
+                    ModLog.Every("BubbleStyler.Style:96", RuleLog.StatusSeconds,
+                        $"BubbleStyler.Style: returns {styleValue} (line 96)");
                 }
 
                 return styleValue;

@@ -170,6 +170,10 @@ internal sealed class ModelViewerRig : IModelScene
             lay = Quaternion.Euler(0f, QuarterTurnDegrees, 0f);
             axis = "Z";
         }
+        else
+        {
+            // x is the longest axis: the default stays
+        }
 
         _model.transform.localRotation = lay;
         Bounds laid = WorldBounds(_model);
@@ -385,7 +389,8 @@ internal sealed class ModelViewerRig : IModelScene
 
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight =
-                new Color(_settings.Ambient, _settings.Ambient * Number0p95, _settings.Ambient * 0.9f); // slightly warm grey
+                new Color(_settings.Ambient, _settings.Ambient * Number0p95,
+                    _settings.Ambient * 0.9f); // slightly warm grey
             RenderSettings.ambientIntensity = 1f;
             RenderSettings.fog = false;
             _camera.Render();

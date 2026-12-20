@@ -33,13 +33,13 @@ public class Plugin : BaseUnityPlugin
     internal const string ModVersion = "1.0.3";
     internal const string BundleName = "comfortmagicbubbles";
 
+    private ConfigReloader _cfgWatcher;
+    private ModInstaller _installer;
+
     internal static Plugin Instance { get; private set; }
 
     /// This mod's AssetBundle (null while the mod has none yet: Unity has not built one).
     internal static AssetBundle Bundle { get; private set; }
-
-    private ConfigReloader _cfgWatcher;
-    private ModInstaller _installer;
 
     private void Awake()
     {
@@ -123,7 +123,7 @@ public class Plugin : BaseUnityPlugin
     //    new mod.
     private static AssetBundle LoadBundle()
     {
-        var asm = typeof(Plugin).Assembly;
+        Assembly asm = typeof(Plugin).Assembly;
         foreach (string res in asm.GetManifestResourceNames())
         {
             if (res != BundleName && !res.EndsWith("." + BundleName))

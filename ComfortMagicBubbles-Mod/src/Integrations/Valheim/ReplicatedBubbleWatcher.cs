@@ -40,13 +40,18 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
                 $"game made it");
             Destroy(this);
         }
+        else
+        {
+            // still waiting: nothing to do before the give-up time
+        }
     }
 
     internal void Begin(float seconds)
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("ReplicatedBubbleWatcher.Begin", RuleLog.StatusSeconds, $"ReplicatedBubbleWatcher.Begin(seconds={seconds})");
+            ModLog.Every("ReplicatedBubbleWatcher.Begin", RuleLog.StatusSeconds,
+                $"ReplicatedBubbleWatcher.Begin(seconds={seconds})");
         }
 
         _giveUpAt = Time.time + seconds;

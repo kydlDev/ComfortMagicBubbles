@@ -91,14 +91,16 @@ internal sealed class BubbleSmoke
             int apply = written;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSmoke.Apply:79", RuleLog.StatusSeconds, $"BubbleSmoke.Apply: returns {apply} (line 79)");
+                ModLog.Every("BubbleSmoke.Apply:79", RuleLog.StatusSeconds,
+                    $"BubbleSmoke.Apply: returns {apply} (line 79)");
             }
 
             {
                 int applyResult = apply;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleSmoke.Apply:82", RuleLog.StatusSeconds, $"BubbleSmoke.Apply: returns {applyResult} (line 82)");
+                    ModLog.Every("BubbleSmoke.Apply:82", RuleLog.StatusSeconds,
+                        $"BubbleSmoke.Apply: returns {applyResult} (line 82)");
                 }
 
                 return applyResult;
@@ -130,7 +132,8 @@ internal sealed class BubbleSmoke
                 !recolour && look.IsGameOpacity ? game : new ParticleSystem.MinMaxGradient(tinted);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSmoke.Tinted:110", RuleLog.StatusSeconds, $"BubbleSmoke.Tinted: returns {tintedResult} (line 110)");
+                ModLog.Every("BubbleSmoke.Tinted:110", RuleLog.StatusSeconds,
+                    $"BubbleSmoke.Tinted: returns {tintedResult} (line 110)");
             }
 
             return tintedResult;

@@ -55,7 +55,8 @@ internal sealed class BubbleLights
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleLights.BaseIntensity", RuleLog.StatusSeconds, $"BubbleLights.BaseIntensity(light={light})");
+            ModLog.Every("BubbleLights.BaseIntensity", RuleLog.StatusSeconds,
+                $"BubbleLights.BaseIntensity(light={light})");
         }
 
         LightFlicker flicker = light != null ? light.GetComponent<LightFlicker>() : null;
@@ -107,14 +108,16 @@ internal sealed class BubbleLights
             int apply = written;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleLights.Apply:99", RuleLog.StatusSeconds, $"BubbleLights.Apply: returns {apply} (line 99)");
+                ModLog.Every("BubbleLights.Apply:99", RuleLog.StatusSeconds,
+                    $"BubbleLights.Apply: returns {apply} (line 99)");
             }
 
             {
                 int applyResult = apply;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLights.Apply:102", RuleLog.StatusSeconds, $"BubbleLights.Apply: returns {applyResult} (line 102)");
+                    ModLog.Every("BubbleLights.Apply:102", RuleLog.StatusSeconds,
+                        $"BubbleLights.Apply: returns {applyResult} (line 102)");
                 }
 
                 return applyResult;

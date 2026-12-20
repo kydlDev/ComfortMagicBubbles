@@ -308,14 +308,16 @@ internal sealed class StyledBubble : MonoBehaviour
             bool applyResult = ready && Paint();
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Apply:269", RuleLog.StatusSeconds, $"StyledBubble.Apply: returns {applyResult} (line 269)");
+                ModLog.Every("StyledBubble.Apply:269", RuleLog.StatusSeconds,
+                    $"StyledBubble.Apply: returns {applyResult} (line 269)");
             }
 
             {
                 bool applyValue = applyResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Apply:272", RuleLog.StatusSeconds, $"StyledBubble.Apply: returns {applyValue} (line 272)");
+                    ModLog.Every("StyledBubble.Apply:272", RuleLog.StatusSeconds,
+                        $"StyledBubble.Apply: returns {applyValue} (line 272)");
                 }
 
                 return applyValue;
@@ -396,14 +398,16 @@ internal sealed class StyledBubble : MonoBehaviour
             bool paint = Mathf.Approximately(_patternMaterial.GetFloat(OpacityId), PatternOpacity(shown));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Paint:349", RuleLog.StatusSeconds, $"StyledBubble.Paint: returns {paint} (line 349)");
+                ModLog.Every("StyledBubble.Paint:349", RuleLog.StatusSeconds,
+                    $"StyledBubble.Paint: returns {paint} (line 349)");
             }
 
             {
                 bool paintValue = paint;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Paint:352", RuleLog.StatusSeconds, $"StyledBubble.Paint: returns {paintValue} (line 352)");
+                    ModLog.Every("StyledBubble.Paint:352", RuleLog.StatusSeconds,
+                        $"StyledBubble.Paint: returns {paintValue} (line 352)");
                 }
 
                 return paintValue;
@@ -415,14 +419,16 @@ internal sealed class StyledBubble : MonoBehaviour
                                Mathf.Approximately(_material.GetColor(ColorId).a, shown.ScaleAlpha(_gameColor.a));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Paint:360", RuleLog.StatusSeconds, $"StyledBubble.Paint: returns {paintResult} (line 360)");
+                ModLog.Every("StyledBubble.Paint:360", RuleLog.StatusSeconds,
+                    $"StyledBubble.Paint: returns {paintResult} (line 360)");
             }
 
             {
                 bool paint2 = paintResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("StyledBubble.Paint:363", RuleLog.StatusSeconds, $"StyledBubble.Paint: returns {paint2} (line 363)");
+                    ModLog.Every("StyledBubble.Paint:363", RuleLog.StatusSeconds,
+                        $"StyledBubble.Paint: returns {paint2} (line 363)");
                 }
 
                 return paint2;
@@ -485,7 +491,8 @@ internal sealed class StyledBubble : MonoBehaviour
             BubbleLook render = shown;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Render:422", RuleLog.StatusSeconds, $"StyledBubble.Render: returns {render} (line 422)");
+                ModLog.Every("StyledBubble.Render:422", RuleLog.StatusSeconds,
+                    $"StyledBubble.Render: returns {render} (line 422)");
             }
 
             {
@@ -509,7 +516,8 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.WriteGameLook", RuleLog.StatusSeconds, $"StyledBubble.WriteGameLook(shown={shown})");
+            ModLog.Every("StyledBubble.WriteGameLook", RuleLog.StatusSeconds,
+                $"StyledBubble.WriteGameLook(shown={shown})");
         }
 
         Write(ColorId, _gameColor, shown);
@@ -661,7 +669,8 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.WritePattern", RuleLog.StatusSeconds, $"StyledBubble.WritePattern(shown={shown})");
+            ModLog.Every("StyledBubble.WritePattern", RuleLog.StatusSeconds,
+                $"StyledBubble.WritePattern(shown={shown})");
         }
 
         if (_patternMaterial == null)
@@ -699,7 +708,8 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.PatternOpacity", RuleLog.StatusSeconds, $"StyledBubble.PatternOpacity(shown={shown})");
+            ModLog.Every("StyledBubble.PatternOpacity", RuleLog.StatusSeconds,
+                $"StyledBubble.PatternOpacity(shown={shown})");
         }
 
         {
@@ -719,7 +729,8 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.ShowMaterial", RuleLog.StatusSeconds, $"StyledBubble.ShowMaterial(material={material})");
+            ModLog.Every("StyledBubble.ShowMaterial", RuleLog.StatusSeconds,
+                $"StyledBubble.ShowMaterial(material={material})");
         }
 
         if (_sphere != null && _sphere.sharedMaterial != material)
@@ -743,7 +754,8 @@ internal sealed class StyledBubble : MonoBehaviour
                 player != null && player == Player.m_localPlayer, Wearer.IsTamed());
             if (RuleLog.IsOn())
             {
-                ModLog.Every("StyledBubble.Target:626", RuleLog.StatusSeconds, $"StyledBubble.Target: returns {classify} (line 626)");
+                ModLog.Every("StyledBubble.Target:626", RuleLog.StatusSeconds,
+                    $"StyledBubble.Target: returns {classify} (line 626)");
             }
 
             {
@@ -802,7 +814,8 @@ internal sealed class StyledBubble : MonoBehaviour
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.MeasureCamera", RuleLog.StatusSeconds, $"StyledBubble.MeasureCamera(facts={facts})");
+            ModLog.Every("StyledBubble.MeasureCamera", RuleLog.StatusSeconds,
+                $"StyledBubble.MeasureCamera(facts={facts})");
         }
 
         Camera camera = Camera.main;

@@ -25,7 +25,8 @@ internal static class BubbleFadeRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFadeRules.Target", RuleLog.StatusSeconds, $"BubbleFadeRules.Target(settings={settings}, facts={facts})");
+            RuleLog.Every("BubbleFadeRules.Target", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.Target(settings={settings}, facts={facts})");
         }
 
         float opacity = BubbleFade.Full;
@@ -70,7 +71,8 @@ internal static class BubbleFadeRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFadeRules.Causes", RuleLog.StatusSeconds, $"BubbleFadeRules.Causes(settings={settings}, facts={facts})");
+            RuleLog.Every("BubbleFadeRules.Causes", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.Causes(settings={settings}, facts={facts})");
         }
 
         BubbleFadeCauses causes = BubbleFadeCauses.None;
@@ -113,14 +115,16 @@ internal static class BubbleFadeRules
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleFadeRules.Flag", RuleLog.StatusSeconds, $"BubbleFadeRules.Flag(applies={applies}, cause={cause})");
+            RuleLog.Every("BubbleFadeRules.Flag", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.Flag(applies={applies}, cause={cause})");
         }
 
         {
             BubbleFadeCauses flagResult = applies ? cause : BubbleFadeCauses.None;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleFadeRules.Flag:95", RuleLog.StatusSeconds, $"BubbleFadeRules.Flag: returns {flagResult} (line 95)");
+                RuleLog.Every("BubbleFadeRules.Flag:95", RuleLog.StatusSeconds,
+                    $"BubbleFadeRules.Flag: returns {flagResult} (line 95)");
             }
 
             return flagResult;
@@ -214,7 +218,8 @@ internal static class BubbleFadeRules
             float stepResult = Math.Abs(distance) <= reach ? target : current + Math.Sign(distance) * reach;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleFadeRules.Step:162", RuleLog.StatusSeconds, $"BubbleFadeRules.Step: returns {stepResult} (line 162)");
+                RuleLog.Every("BubbleFadeRules.Step:162", RuleLog.StatusSeconds,
+                    $"BubbleFadeRules.Step: returns {stepResult} (line 162)");
             }
 
             {

@@ -51,7 +51,8 @@ internal readonly struct BubbleFadeRule
             float when = On && applies ? FadeTo : BubbleFade.Full;
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubbleFadeRule.When:44", RuleLog.StatusSeconds, $"BubbleFadeRule.When: returns {when} (line 44)");
+                RuleLog.Every("BubbleFadeRule.When:44", RuleLog.StatusSeconds,
+                    $"BubbleFadeRule.When: returns {when} (line 44)");
             }
 
             return when;

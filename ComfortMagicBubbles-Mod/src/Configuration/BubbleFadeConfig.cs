@@ -193,7 +193,8 @@ internal sealed class BubbleFadeConfig
             bool bind = EnableEntry != null && _nightFadeTo != null && Current.Enabled == EnableEntry.Value;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleFadeConfig.Bind:194", RuleLog.StatusSeconds, $"BubbleFadeConfig.Bind: returns {bind} (line 194)");
+                ModLog.Every("BubbleFadeConfig.Bind:194", RuleLog.StatusSeconds,
+                    $"BubbleFadeConfig.Bind: returns {bind} (line 194)");
             }
 
             {
@@ -221,7 +222,8 @@ internal sealed class BubbleFadeConfig
             ConfigEntry<T> watch = entry;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleFadeConfig.Watch:213", RuleLog.StatusSeconds, $"BubbleFadeConfig.Watch: returns {watch} (line 213)");
+                ModLog.Every("BubbleFadeConfig.Watch:213", RuleLog.StatusSeconds,
+                    $"BubbleFadeConfig.Watch: returns {watch} (line 213)");
             }
 
             {

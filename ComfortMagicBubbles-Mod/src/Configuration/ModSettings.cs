@@ -22,6 +22,9 @@ internal static class ModSettings
 {
     private const int Number2 = 2;
 
+    private static string[] _savedLines;
+    private static bool _tidied;
+
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }
 
@@ -32,9 +35,6 @@ internal static class ModSettings
     //   old Colours Enable entry; on only when On && ColoursEnable.Value
     // [DebugLog]
     internal static ConfigEntry<bool> DebugLog { get; private set; }
-
-    private static string[] _savedLines;
-    private static bool _tidied;
 
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
@@ -84,14 +84,16 @@ internal static class ModSettings
                     bool oldResult = b;
                     if (RuleLog.IsOn())
                     {
-                        ModLog.Every("ModSettings.Old:71", RuleLog.StatusSeconds, $"ModSettings.Old: returns {oldResult} (line 71)");
+                        ModLog.Every("ModSettings.Old:71", RuleLog.StatusSeconds,
+                            $"ModSettings.Old: returns {oldResult} (line 71)");
                     }
 
                     {
                         bool oldValue = oldResult;
                         if (RuleLog.IsOn())
                         {
-                            ModLog.Every("ModSettings.Old:74", RuleLog.StatusSeconds, $"ModSettings.Old: returns {oldValue} (line 74)");
+                            ModLog.Every("ModSettings.Old:74", RuleLog.StatusSeconds,
+                                $"ModSettings.Old: returns {oldValue} (line 74)");
                         }
 
                         return oldValue;
@@ -103,13 +105,15 @@ internal static class ModSettings
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("ModSettings.Old:82", RuleLog.StatusSeconds, $"ModSettings.Old: returns true (line 82) - inputs (c={c})");
+                ModLog.Every("ModSettings.Old:82", RuleLog.StatusSeconds,
+                    $"ModSettings.Old: returns true (line 82) - inputs (c={c})");
             }
 
             {
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("ModSettings.Old:85", RuleLog.StatusSeconds, $"ModSettings.Old: returns true (line 85) - inputs (c={c})");
+                    ModLog.Every("ModSettings.Old:85", RuleLog.StatusSeconds,
+                        $"ModSettings.Old: returns true (line 85) - inputs (c={c})");
                 }
 
                 return true;

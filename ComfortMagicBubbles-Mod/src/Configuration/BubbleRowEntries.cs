@@ -246,7 +246,8 @@ internal sealed class BubbleRowEntries
             var read = new BubbleColorChoice(UseGame.Value, new BubbleRgb(Red.Value, Green.Value, Blue.Value));
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleRowEntries.Read:198", RuleLog.StatusSeconds, $"BubbleRowEntries.Read: returns {read} (line 198)");
+                ModLog.Every("BubbleRowEntries.Read:198", RuleLog.StatusSeconds,
+                    $"BubbleRowEntries.Read: returns {read} (line 198)");
             }
 
             return read;

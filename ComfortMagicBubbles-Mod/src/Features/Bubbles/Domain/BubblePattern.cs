@@ -1,4 +1,4 @@
-// BubblePattern.cs - The bubble patterns a player can choose per weapon (D-028).  keeps the game's own
+// BubblePattern.cs - The bubble patterns a player can choose per weapon (D-028). keeps the game's own
 
 using System;
 using System.Collections.Generic;
@@ -102,7 +102,8 @@ internal static class BubblePatterns
                 : Table[BubblePattern.GameDefault];
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("BubblePatterns.Info:93", RuleLog.StatusSeconds, $"BubblePatterns.Info: returns {infoResult} (line 93)");
+                RuleLog.Every("BubblePatterns.Info:93", RuleLog.StatusSeconds,
+                    $"BubblePatterns.Info: returns {infoResult} (line 93)");
             }
 
             return infoResult;
@@ -176,7 +177,7 @@ internal static class BubblePatterns
         }
 
         {
-            BubblePattern fromLabelResult = BubblePattern.GameDefault;
+            const BubblePattern fromLabelResult = BubblePattern.GameDefault;
             if (RuleLog.IsOn())
             {
                 RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabelResult} (line 150)");

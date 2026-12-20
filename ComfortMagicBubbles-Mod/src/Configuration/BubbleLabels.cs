@@ -20,14 +20,16 @@ internal static class BubbleLabels
             string kindResult = BubbleSections.Kind(kind);
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleLabels.Kind:21", RuleLog.StatusSeconds, $"BubbleLabels.Kind: returns {kindResult} (line 21)");
+                ModLog.Every("BubbleLabels.Kind:21", RuleLog.StatusSeconds,
+                    $"BubbleLabels.Kind: returns {kindResult} (line 21)");
             }
 
             {
                 string kindValue = kindResult;
                 if (RuleLog.IsOn())
                 {
-                    ModLog.Every("BubbleLabels.Kind:24", RuleLog.StatusSeconds, $"BubbleLabels.Kind: returns {kindValue} (line 24)");
+                    ModLog.Every("BubbleLabels.Kind:24", RuleLog.StatusSeconds,
+                        $"BubbleLabels.Kind: returns {kindValue} (line 24)");
                 }
 
                 return kindValue;

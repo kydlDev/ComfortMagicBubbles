@@ -32,7 +32,7 @@ internal static class BubblePreviewModel
         {
             ModLog.Warn($"BubblePreviewModel: '{modelId}' is no bubble kind - no preview");
             {
-                GameObject make = null;
+                const GameObject make = null;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose($"BubblePreviewModel.Make: returns null (line 36) - inputs (modelId={modelId})");
@@ -60,7 +60,7 @@ internal static class BubblePreviewModel
                 $"BubblePreviewModel: the game has no '{PrefabOf(kind)}' with a '{StyledBubble.SphereName}' mesh yet " +
                 $"(prefab {prefab != null}) - no preview");
             {
-                GameObject makeResult = null;
+                const GameObject makeResult = null;
                 if (RuleLog.IsOn())
                 {
                     ModLog.Verbose($"BubblePreviewModel.Make: returns null (line 56) - inputs (modelId={modelId})");

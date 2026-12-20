@@ -55,7 +55,8 @@ internal static class GlassGlowGuard
             float glowOf = Glows[Math.Max(0, Math.Min(MaxLevel, level))];
             if (RuleLog.IsOn())
             {
-                RuleLog.Every("GlassGlowGuard.GlowOf:46", RuleLog.StatusSeconds, $"GlassGlowGuard.GlowOf: returns {glowOf} (line 46)");
+                RuleLog.Every("GlassGlowGuard.GlowOf:46", RuleLog.StatusSeconds,
+                    $"GlassGlowGuard.GlowOf: returns {glowOf} (line 46)");
             }
 
             return glowOf;
@@ -70,7 +71,8 @@ internal static class GlassGlowGuard
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("GlassGlowGuard.NextLevel", RuleLog.StatusSeconds, $"GlassGlowGuard.NextLevel(rise={rise}, level={level})");
+            RuleLog.Every("GlassGlowGuard.NextLevel", RuleLog.StatusSeconds,
+                $"GlassGlowGuard.NextLevel(rise={rise}, level={level})");
         }
 
         {

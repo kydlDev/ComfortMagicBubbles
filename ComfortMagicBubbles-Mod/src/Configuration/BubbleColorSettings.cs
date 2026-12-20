@@ -154,7 +154,8 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.TargetsOf", RuleLog.StatusSeconds, $"BubbleColorSettings.TargetsOf(kind={kind})");
+            ModLog.Every("BubbleColorSettings.TargetsOf", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.TargetsOf(kind={kind})");
         }
 
         // The Goblin Shaman shield is cast by a creature: one row, no Yourself / Other players / Tamed animals (user,
@@ -195,7 +196,8 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.KindLabel", RuleLog.StatusSeconds, $"BubbleColorSettings.KindLabel(kind={kind})");
+            ModLog.Every("BubbleColorSettings.KindLabel", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.KindLabel(kind={kind})");
         }
 
         {
@@ -214,7 +216,8 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.TargetLabel", RuleLog.StatusSeconds, $"BubbleColorSettings.TargetLabel(target={target})");
+            ModLog.Every("BubbleColorSettings.TargetLabel", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.TargetLabel(target={target})");
         }
 
         {
@@ -234,7 +237,8 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.SafeName", RuleLog.StatusSeconds, $"BubbleColorSettings.SafeName(name={name})");
+            ModLog.Every("BubbleColorSettings.SafeName", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.SafeName(name={name})");
         }
 
         char[] chars = name.ToCharArray();
@@ -414,14 +418,16 @@ internal sealed class BubbleColorSettings
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleColorSettings.Watch", RuleLog.StatusSeconds, $"BubbleColorSettings.Watch(row={row}, reread={reread})");
+            ModLog.Every("BubbleColorSettings.Watch", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.Watch(row={row}, reread={reread})");
         }
 
         void Handler(object sender, EventArgs e)
         {
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleColorSettings.Handler", RuleLog.StatusSeconds, $"BubbleColorSettings.Handler(sender={sender}, e={e})");
+                ModLog.Every("BubbleColorSettings.Handler", RuleLog.StatusSeconds,
+                    $"BubbleColorSettings.Handler(sender={sender}, e={e})");
             }
 
             reread();

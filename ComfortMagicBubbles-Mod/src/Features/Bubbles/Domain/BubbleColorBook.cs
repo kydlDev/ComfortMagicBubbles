@@ -36,7 +36,8 @@ internal sealed class BubbleColorBook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleColorBook.SetRow", RuleLog.StatusSeconds, $"BubbleColorBook.SetRow(target={target}, choice={choice})");
+            RuleLog.Every("BubbleColorBook.SetRow", RuleLog.StatusSeconds,
+                $"BubbleColorBook.SetRow(target={target}, choice={choice})");
         }
 
         _rows[target] = choice;
@@ -71,7 +72,8 @@ internal sealed class BubbleColorBook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleColorBook.EnsurePlayer", RuleLog.StatusSeconds, $"BubbleColorBook.EnsurePlayer(name={name})");
+            RuleLog.Every("BubbleColorBook.EnsurePlayer", RuleLog.StatusSeconds,
+                $"BubbleColorBook.EnsurePlayer(name={name})");
         }
 
         bool isNew = !string.IsNullOrWhiteSpace(name) && !_players.ContainsKey(name);
@@ -109,7 +111,8 @@ internal sealed class BubbleColorBook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleColorBook.SetPlayer", RuleLog.StatusSeconds, $"BubbleColorBook.SetPlayer(name={name}, choice={choice})");
+            RuleLog.Every("BubbleColorBook.SetPlayer", RuleLog.StatusSeconds,
+                $"BubbleColorBook.SetPlayer(name={name}, choice={choice})");
         }
 
         bool named = !string.IsNullOrWhiteSpace(name);
@@ -146,7 +149,8 @@ internal sealed class BubbleColorBook
     {
         if (RuleLog.IsOn())
         {
-            RuleLog.Every("BubbleColorBook.GetPlayer", RuleLog.StatusSeconds, $"BubbleColorBook.GetPlayer(name={name})");
+            RuleLog.Every("BubbleColorBook.GetPlayer", RuleLog.StatusSeconds,
+                $"BubbleColorBook.GetPlayer(name={name})");
         }
 
         return name != null && _players.TryGetValue(name, out BubbleColorChoice row)

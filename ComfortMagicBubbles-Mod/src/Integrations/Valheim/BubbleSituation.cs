@@ -45,7 +45,8 @@ internal static class BubbleSituation
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleSituation.IsAiming", RuleLog.StatusSeconds, $"BubbleSituation.IsAiming(player={player})");
+            ModLog.Every("BubbleSituation.IsAiming", RuleLog.StatusSeconds,
+                $"BubbleSituation.IsAiming(player={player})");
         }
 
         if (player.IsDrawingBow())
@@ -317,7 +318,8 @@ internal static class BubbleSituation
     {
         if (RuleLog.IsOn())
         {
-            ModLog.Every("BubbleSituation.SituationText", RuleLog.StatusSeconds, $"BubbleSituation.SituationText(flags={flags})");
+            ModLog.Every("BubbleSituation.SituationText", RuleLog.StatusSeconds,
+                $"BubbleSituation.SituationText(flags={flags})");
         }
 
         return
