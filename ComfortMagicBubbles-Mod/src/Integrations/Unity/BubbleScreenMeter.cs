@@ -54,28 +54,8 @@ internal static class BubbleScreenMeter
 
         float cx = centre.x * w, cy = centre.y * h, radius = Mathf.Abs(edge.x - centre.x) * w * 0.9f;
 
-        var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32);
-        RenderTexture target = camera.targetTexture;
-        RenderTexture active = RenderTexture.active;
-        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
-        try
-        {
-            camera.targetTexture = rt;
-            camera.Render();
-            RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
-            tex.Apply(false);
-        }
-        finally
-        {
-            camera.targetTexture = target;
-            RenderTexture.active = active;
-            RenderTexture.ReleaseTemporary(rt);
-        }
-
         double sum = 0, sr = 0, sg = 0, sb = 0;
-        Color32[] colours = tex.GetPixels32();
-        Object.Destroy(tex);
+        Color32[] colours = ReadScreen(camera, w, h);
         for (int y = Mathf.Max(0, (int)(cy - radius)); y < Mathf.Min(h, (int)(cy + radius) + 1); y++)
         {
             for (int x = Mathf.Max(0, (int)(cx - radius)); x < Mathf.Min(w, (int)(cx + radius) + 1); x++)
@@ -117,5 +97,38 @@ internal static class BubbleScreenMeter
         }
 
         return true;
+    }
+
+    /// The camera rendered into a temporary texture of w x h pixels, read back (the camera's own target is restored).
+    private static Color32[] ReadScreen(Camera camera, int w, int h)
+    {
+        var rt = RenderTexture.GetTemporary(w, h, 24, RenderTextureFormat.ARGB32);
+        RenderTexture target = camera.targetTexture;
+        RenderTexture active = RenderTexture.active;
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+        try
+        {
+            camera.targetTexture = rt;
+            camera.Render();
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+            tex.Apply(false);
+        }
+        finally
+        {
+            camera.targetTexture = target;
+            RenderTexture.active = active;
+            RenderTexture.ReleaseTemporary(rt);
+        }
+
+        Color32[] colours = tex.GetPixels32();
+        Object.Destroy(tex);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleScreenMeter.ReadScreen", RuleLog.StatusSeconds,
+                $"BubbleScreenMeter.ReadScreen({w} x {h}): returns {colours.Length} pixel(s)");
+        }
+
+        return colours;
     }
 }
