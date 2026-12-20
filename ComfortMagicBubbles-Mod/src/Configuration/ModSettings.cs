@@ -6,6 +6,7 @@ using System.Reflection;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
+using HarmonyLib;
 using KydlCore.Common;
 
 namespace ComfortMagicBubbles.Configuration;
@@ -64,61 +65,37 @@ internal static class ModSettings
     /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
     internal static bool Old(ConfigFile c, params string[] sectionAndKey)
     {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ModSettings.Old", RuleLog.StatusSeconds, $"ModSettings.Old(c={c})");
-        }
-
-        // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same
-        // way)
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        for (int i = 0; dict != null && i + 1 < sectionAndKey.Length; i += Number2)
+        IDictionary dict = OrphanedEntries(c);
+        bool old = true;
+        bool found = false;
+        for (int i = 0; dict != null && !found && i + 1 < sectionAndKey.Length; i += Number2)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            bool b;
-            if (dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out b))
-            {
-                {
-                    bool oldResult = b;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("ModSettings.Old:71", RuleLog.StatusSeconds,
-                            $"ModSettings.Old: returns {oldResult} (line 71)");
-                    }
-
-                    {
-                        bool oldValue = oldResult;
-                        if (RuleLog.IsOn())
-                        {
-                            ModLog.Every("ModSettings.Old:74", RuleLog.StatusSeconds,
-                                $"ModSettings.Old: returns {oldValue} (line 74)");
-                        }
-
-                        return oldValue;
-                    }
-                }
-            }
+            found = dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out old);
         }
 
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ModSettings.Old:82", RuleLog.StatusSeconds,
-                    $"ModSettings.Old: returns true (line 82) - inputs (c={c})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ModSettings.Old:85", RuleLog.StatusSeconds,
-                        $"ModSettings.Old: returns true (line 85) - inputs (c={c})");
-                }
-
-                return true;
-            }
+            ModLog.Every("ModSettings.Old", RuleLog.StatusSeconds,
+                $"ModSettings.Old(c={c}): returns {old}");
         }
+
+        return old;
+    }
+
+    /// The values BepInEx keeps for entries that are not bound (yet); null when this BepInEx build has none.
+    // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
+    private static IDictionary OrphanedEntries(ConfigFile c)
+    {
+        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
+        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ModSettings.OrphanedEntries", RuleLog.StatusSeconds,
+                $"ModSettings.OrphanedEntries(c={c}): returns {(dict != null ? dict.Count : -1)} value(s)");
+        }
+
+        return dict;
     }
 
     /// <summary>
@@ -129,51 +106,20 @@ internal static class ModSettings
     /// </summary>
     internal static int MoveOldSections(ConfigFile c)
     {
-        PropertyInfo orphans = typeof(ConfigFile).GetProperty("OrphanedEntries",
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        if (dict == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModSettings.MoveOldSections: returns 0 (line 104) - inputs (c={c})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModSettings.MoveOldSections: returns 0 (line 107) - inputs (c={c})");
-                }
-
-                return 0;
-            }
-        }
-
-        var old = new List<ConfigDefinition>();
-        foreach (ConfigDefinition def in dict.Keys)
-        {
-            old.Add(def);
-        }
-
+        IDictionary dict = OrphanedEntries(c);
         int moved = 0;
-        foreach (ConfigDefinition def in old)
+        if (dict != null)
         {
-            string text = dict[def] as string;
-            string section = BubbleSections.Migrate(def.Section);
-            string value = BubbleSections.MigrateValue(section, def.Key, text);
-            if (section == def.Section && value == text)
+            var old = new List<ConfigDefinition>();
+            foreach (ConfigDefinition def in dict.Keys)
             {
-                continue;
+                old.Add(def);
             }
 
-            var target = new ConfigDefinition(section, def.Key);
-            dict.Remove(def);
-            if (!dict.Contains(target))
+            foreach (ConfigDefinition def in old)
             {
-                dict[target] = value;
+                moved += MoveOne(dict, def) ? 1 : 0;
             }
-
-            moved++;
         }
 
         if (moved > 0)
@@ -183,15 +129,39 @@ internal static class ModSettings
                         "Appearance)");
         }
 
+        if (RuleLog.IsOn())
         {
-            int moveOldSections = moved;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModSettings.MoveOldSections: returns {moveOldSections} (line 144)");
-            }
-
-            return moveOldSections;
+            ModLog.Every("ModSettings.MoveOldSections", RuleLog.StatusSeconds,
+                $"ModSettings.MoveOldSections(c={c}): returns {moved}");
         }
+
+        return moved;
+    }
+
+    /// One orphaned value moves to the migrated section / value; false when it already has today's names.
+    private static bool MoveOne(IDictionary dict, ConfigDefinition def)
+    {
+        string text = dict[def] as string;
+        string section = BubbleSections.Migrate(def.Section);
+        string value = BubbleSections.MigrateValue(section, def.Key, text);
+        bool changed = section != def.Section || value != text;
+        if (changed)
+        {
+            var target = new ConfigDefinition(section, def.Key);
+            dict.Remove(def);
+            if (!dict.Contains(target))
+            {
+                dict[target] = value;
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("ModSettings.MoveOne", RuleLog.StatusSeconds,
+                $"ModSettings.MoveOne: {def.Section}/{def.Key}, returns {changed}");
+        }
+
+        return changed;
     }
 
     /// <summary>
