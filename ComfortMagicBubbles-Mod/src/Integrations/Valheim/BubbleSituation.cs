@@ -22,6 +22,7 @@ namespace ComfortMagicBubbles.Integrations.Valheim;
 internal static class BubbleSituation
 {
     private const float StaffGraceSeconds = 0.6f;
+    private const int RidingFlag = 1, AimingFlag = 2, BuildingFlag = 4, NightFlag = 8;
     private static readonly List<Character> Crowd = new(8);
     private static int _frame = -1;
     private static bool _hasPlayer;
@@ -49,89 +50,57 @@ internal static class BubbleSituation
                 $"BubbleSituation.IsAiming(player={player})");
         }
 
-        if (player.IsDrawingBow())
+        bool aiming = player.IsDrawingBow();
+        if (!aiming && IsStaffHeld(player))
         {
-            if (RuleLog.IsOn())
+            // A held staff attack runs in cycles: InAttack drops for a few frames between two casts while the button
+            // stays down. The grace time keeps the fade through those gaps (a lab run saw the bubble flick back to 17
+            // %).
+            if (player.InAttack())
             {
-                ModLog.Every("BubbleSituation.IsAiming:36", RuleLog.StatusSeconds,
-                    $"BubbleSituation.IsAiming: returns true (line 54) - inputs (player={player})");
+                _lastStaffAttack = Time.time;
             }
 
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSituation.IsAiming:57", RuleLog.StatusSeconds,
-                        $"BubbleSituation.IsAiming: returns true (line 57) - inputs (player={player})");
-                }
-
-                return true;
-            }
-        }
-
-        if (!AttackHold(player))
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.IsAiming:37", RuleLog.StatusSeconds,
-                    $"BubbleSituation.IsAiming: returns false (line 65) - inputs (player={player})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSituation.IsAiming:68", RuleLog.StatusSeconds,
-                        $"BubbleSituation.IsAiming: returns false (line 68) - inputs (player={player})");
-                }
-
-                return false;
-            }
-        }
-
-        Skills.SkillType? skill = player.GetCurrentWeapon()?.m_shared.m_skillType;
-        if (skill != Skills.SkillType.ElementalMagic && skill != Skills.SkillType.BloodMagic)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.IsAiming:39", RuleLog.StatusSeconds,
-                    $"BubbleSituation.IsAiming: returns false (line 77) - inputs (player={player})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSituation.IsAiming:80", RuleLog.StatusSeconds,
-                        $"BubbleSituation.IsAiming: returns false (line 80) - inputs (player={player})");
-                }
-
-                return false;
-            }
-        }
-
-        // A held staff attack runs in cycles: InAttack drops for a few frames between two casts while the button stays
-        // down. The grace time keeps the fade through those gaps (a lab run saw the bubble flick back to 17 %).
-        if (player.InAttack())
-        {
-            _lastStaffAttack = Time.time;
+            aiming = Time.time - _lastStaffAttack < StaffGraceSeconds;
         }
 
         {
-            bool isAiming = Time.time - _lastStaffAttack < StaffGraceSeconds;
+            bool isAiming = aiming;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.IsAiming:44", RuleLog.StatusSeconds,
-                    $"BubbleSituation.IsAiming: returns {isAiming} (line 95)");
+                ModLog.Every("BubbleSituation.IsAiming:61", RuleLog.StatusSeconds,
+                    $"BubbleSituation.IsAiming: returns {isAiming} (line 61)");
             }
 
+            return isAiming;
+        }
+    }
+
+    /// The attack button is held with a magic weapon in hand.
+    private static bool IsStaffHeld(Player player)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleSituation.IsStaffHeld", RuleLog.StatusSeconds,
+                $"BubbleSituation.IsStaffHeld(player={player})");
+        }
+
+        bool held = AttackHold(player);
+        if (held)
+        {
+            Skills.SkillType? skill = player.GetCurrentWeapon()?.m_shared.m_skillType;
+            held = skill == Skills.SkillType.ElementalMagic || skill == Skills.SkillType.BloodMagic;
+        }
+
+        {
+            bool isStaffHeld = held;
+            if (RuleLog.IsOn())
             {
-                bool isAimingResult = isAiming;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSituation.IsAiming:98", RuleLog.StatusSeconds,
-                        $"BubbleSituation.IsAiming: returns {isAimingResult} (line 98)");
-                }
-
-                return isAimingResult;
+                ModLog.Every("BubbleSituation.IsStaffHeld:75", RuleLog.StatusSeconds,
+                    $"BubbleSituation.IsStaffHeld: returns {isStaffHeld} (line 75)");
             }
+
+            return isStaffHeld;
         }
     }
 
@@ -148,14 +117,16 @@ internal static class BubbleSituation
         }
 
         Refresh(settings);
+        bool known = wearer != null && _hasPlayer;
+        bool isLocal = known && wearer == Player.m_localPlayer;
         return new BubbleFadeFacts
         {
             BubbledCharactersNearby = Crowd.Count,
             InCrowdArea = Counts(wearer),
             Indoors = _indoors,
-            Mounted = wearer != null && _hasPlayer && _riding && (wearer == Player.m_localPlayer || wearer == _mount),
-            Aiming = wearer != null && _hasPlayer && _aiming && wearer == Player.m_localPlayer,
-            Building = wearer != null && _hasPlayer && _building && wearer == Player.m_localPlayer,
+            Mounted = known && _riding && (isLocal || wearer == _mount),
+            Aiming = isLocal && _aiming,
+            Building = isLocal && _building,
             Night = _night
         };
     }
@@ -178,26 +149,25 @@ internal static class BubbleSituation
     /// <summary>Reads the shared facts once per frame.</summary>
     private static void Refresh(BubbleFadeSettings settings)
     {
-        if (Time.frameCount == _frame)
+        if (RuleLog.IsOn())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.Refresh:78", RuleLog.StatusSeconds,
-                    $"BubbleSituation.Refresh: returns (line 145) - inputs (settings={settings})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSituation.Refresh:148", RuleLog.StatusSeconds,
-                        $"BubbleSituation.Refresh: returns (line 148) - inputs (settings={settings})");
-                }
-
-                return;
-            }
+            ModLog.Every("BubbleSituation.Refresh", RuleLog.StatusSeconds,
+                $"BubbleSituation.Refresh(settings={settings})");
         }
 
-        _frame = Time.frameCount;
+        if (Time.frameCount != _frame)
+        {
+            _frame = Time.frameCount;
+            _radius = settings.CrowdRadiusMetres;
+            ReadPlayerFacts();
+            RebuildCrowd();
+            LogChange();
+        }
+    }
+
+    /// The facts that come from the local player (none while there is no player).
+    private static void ReadPlayerFacts()
+    {
         Player player = Player.m_localPlayer;
         _hasPlayer = player != null;
         // Interior = the game's interiors (dungeon, cave, hall) or sheltered under a roof (the game's Shelter status) -
@@ -209,7 +179,17 @@ internal static class BubbleSituation
         _aiming = _hasPlayer && IsAiming(player);
         _building = _hasPlayer && player.InPlaceMode();
         _night = EnvMan.instance != null && EnvMan.IsNight();
-        _radius = settings.CrowdRadiusMetres;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleSituation.ReadPlayerFacts", RuleLog.StatusSeconds,
+                $"BubbleSituation.ReadPlayerFacts: player {_hasPlayer}, indoors {_indoors}, riding {_riding}, " +
+                $"aiming {_aiming}, building {_building}, night {_night}");
+        }
+    }
+
+    /// The characters wearing a bubble within the radius (a character with two bubbles counts once).
+    private static void RebuildCrowd()
+    {
         Crowd.Clear();
         foreach (StyledBubble bubble in StyledBubble.LiveBubbles)
         {
@@ -220,9 +200,32 @@ internal static class BubbleSituation
             }
         }
 
-        // The count is what the Crowd rule decides on: every change is on record (run t008b-1 could not show why a fade
-        // did not come back).
-        int flags = (_riding ? 1 : 0) | (_aiming ? 2 : 0) | (_building ? 4 : 0) | (_night ? 8 : 0);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleSituation.RebuildCrowd", RuleLog.StatusSeconds,
+                $"BubbleSituation.RebuildCrowd: {Crowd.Count} in the crowd");
+        }
+    }
+
+    /// The riding / aiming / building / night flags as one number.
+    private static int SituationFlags()
+    {
+        int flags = (_riding ? RidingFlag : 0) | (_aiming ? AimingFlag : 0) | (_building ? BuildingFlag : 0) |
+                    (_night ? NightFlag : 0);
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleSituation.SituationFlags", RuleLog.StatusSeconds,
+                $"BubbleSituation.SituationFlags: returns {flags}");
+        }
+
+        return flags;
+    }
+
+    /// The count is what the Crowd rule decides on: every change is on record (run t008b-1 could not show why a fade
+    /// did not come back).
+    private static void LogChange()
+    {
+        int flags = SituationFlags();
         if (Crowd.Count != _lastCrowd || _indoors != _lastIndoors || flags != _lastFlags)
         {
             ModLog.State("bubble surroundings",
@@ -250,66 +253,44 @@ internal static class BubbleSituation
         }
 
         IDoodadController controller = player.GetDoodadController();
-        if (controller == null || !controller.IsValid())
+        Character mount = null;
+        if (controller != null && controller.IsValid())
         {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.MountOf:123", RuleLog.StatusSeconds,
-                    $"BubbleSituation.MountOf: returns null (line 209) - inputs (player={player})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSituation.MountOf:212", RuleLog.StatusSeconds,
-                        $"BubbleSituation.MountOf: returns null (line 212) - inputs (player={player})");
-                }
-
-                return null;
-            }
+            mount = controller is Sadle saddle ? saddle.GetCharacter() : CharacterAbove(controller, player);
         }
 
-        if (controller is Sadle saddle)
         {
-            Character mountOf = saddle.GetCharacter();
+            Character mountOf = mount;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.MountOf:124", RuleLog.StatusSeconds,
-                    $"BubbleSituation.MountOf: returns {mountOf} (line 221)");
+                ModLog.Every("BubbleSituation.MountOf:198", RuleLog.StatusSeconds,
+                    $"BubbleSituation.MountOf: returns {mountOf} (line 198)");
             }
 
-            {
-                Character mountOfValue = mountOf;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSituation.MountOf:224", RuleLog.StatusSeconds,
-                        $"BubbleSituation.MountOf: returns {mountOfValue} (line 224)");
-                }
+            return mountOf;
+        }
+    }
 
-                return mountOfValue;
-            }
+    /// The character above a controller that is not the game's saddle (never the player himself).
+    private static Character CharacterAbove(IDoodadController controller, Player player)
+    {
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleSituation.CharacterAbove", RuleLog.StatusSeconds,
+                $"BubbleSituation.CharacterAbove(controller={controller}, player={player})");
         }
 
         var component = controller as Component;
-        Character mount = component != null ? component.GetComponentInParent<Character>() : null;
+        Character found = component != null ? component.GetComponentInParent<Character>() : null;
         {
-            Character mountOfResult = mount != player ? mount : null;
+            Character characterAbove = found != player ? found : null;
             if (RuleLog.IsOn())
             {
-                ModLog.Every("BubbleSituation.MountOf:127", RuleLog.StatusSeconds,
-                    $"BubbleSituation.MountOf: returns {mountOfResult} (line 234)");
+                ModLog.Every("BubbleSituation.CharacterAbove:207", RuleLog.StatusSeconds,
+                    $"BubbleSituation.CharacterAbove: returns {characterAbove} (line 207)");
             }
 
-            {
-                Character mountOf2 = mountOfResult;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSituation.MountOf:237", RuleLog.StatusSeconds,
-                        $"BubbleSituation.MountOf: returns {mountOf2} (line 237)");
-                }
-
-                return mountOf2;
-            }
+            return characterAbove;
         }
     }
 
@@ -323,8 +304,8 @@ internal static class BubbleSituation
         }
 
         return
-            $"riding {(flags & 1) != 0}, aiming {(flags & 2) != 0}, building {(flags & 4) != 0}, " +
-            $"night {(flags & 8) != 0}";
+            $"riding {(flags & RidingFlag) != 0}, aiming {(flags & AimingFlag) != 0}, " +
+            $"building {(flags & BuildingFlag) != 0}, night {(flags & NightFlag) != 0}";
     }
 
     /// <summary>
@@ -337,7 +318,22 @@ internal static class BubbleSituation
             ModLog.Every("BubbleSituation.Counts", RuleLog.StatusSeconds, $"BubbleSituation.Counts(wearer={wearer})");
         }
 
-        return _hasPlayer && wearer != null && (wearer is Player || wearer.IsTamed()) &&
-               Vector3.Distance(wearer.transform.position, _centre) <= _radius;
+        bool counts = _hasPlayer && wearer != null;
+        if (counts)
+        {
+            counts = (wearer is Player || wearer.IsTamed()) &&
+                     Vector3.Distance(wearer.transform.position, _centre) <= _radius;
+        }
+
+        {
+            bool countsResult = counts;
+            if (RuleLog.IsOn())
+            {
+                ModLog.Every("BubbleSituation.Counts:232", RuleLog.StatusSeconds,
+                    $"BubbleSituation.Counts: returns {countsResult} (line 232)");
+            }
+
+            return countsResult;
+        }
     }
 }
