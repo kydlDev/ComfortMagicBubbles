@@ -38,10 +38,7 @@ internal static class ColourPanelView
         }
 
         panel.Add(UiControls.Heading("Colour - " + kind.Title));
-        panel.Add(UiControls.Note(
-            "An extra on top of the appearance. 'Default color' ON keeps the game's own colour for that target. " +
-            "'Pick colour', then Apply: the colour is saved and 'Default color' is turned off, so it is used. " +
-            "The small square shows the saved colour (faded while 'Default color' is on)."));
+        panel.Add(UiControls.Note(UiText.English("comfortmagicbubbles_colour_help")));
         foreach (BubbleRowPage row in kind.Rows)
         {
             panel.Add(Row(row));
@@ -91,7 +88,7 @@ internal static class ColourPanelView
         void ShowToggle(bool on)
         {
             toggleSlot.Clear();
-            toggleSlot.Add(UiControls.Toggle("Default color", on, v =>
+            toggleSlot.Add(UiControls.Toggle(UiText.English("comfortmagicbubbles_colour_default"), on, v =>
             {
                 useGame = v;
                 row.OnUseGame(v);
@@ -122,7 +119,7 @@ internal static class ColourPanelView
             panel.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
         }
 
-        Button apply = UiControls.Button("Apply", () =>
+        Button apply = UiControls.Button(UiText.English("comfortmagicbubbles_colour_apply"), () =>
         {
             // The picker keeps its hex box equal to the colour shown (sliders and swatches write it too), so the box is
             // the truth: text put into it without a change event (TestLab's `type`, a paste) is applied as well.
@@ -150,9 +147,9 @@ internal static class ColourPanelView
             SetOpen(false);
         }, true);
         panel.Add(UiControls.Line(apply,
-            UiControls.Note("Saves the colour and turns 'Default color' off for this row.")));
+            UiControls.Note(UiText.English("comfortmagicbubbles_colour_apply_note"))));
 
-        Button edit = UiControls.Button("Pick colour", () => SetOpen(!open));
+        Button edit = UiControls.Button(UiText.English("comfortmagicbubbles_colour_pick"), () => SetOpen(!open));
 
         // Fixed names so TestLab drives this row like a player (click / type by object name): CmbPick_<Row>,
         // CmbHex_<Row>, CmbApply_<Row>.

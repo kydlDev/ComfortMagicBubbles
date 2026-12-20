@@ -116,9 +116,12 @@ internal static class ModelViewportView
             buttons.style.right = Number6;
             buttons.style.bottom = Number4;
             buttons.style.flexDirection = FlexDirection.Row;
-            buttons.Add(UiControls.Button("+", () => Changed(_orbit.StepZoom(1f), "zoom in button")));
-            buttons.Add(UiControls.Button("-", () => Changed(_orbit.StepZoom(-1f), "zoom out button")));
-            buttons.Add(UiControls.Button(reset ?? "Reset", () => Changed(_orbit.Reset(), "reset button")));
+            buttons.Add(UiControls.Button(UiText.English("comfortmagicbubbles_zoom_in"),
+                () => Changed(_orbit.StepZoom(1f), "zoom in button")));
+            buttons.Add(UiControls.Button(UiText.English("comfortmagicbubbles_zoom_out"),
+                () => Changed(_orbit.StepZoom(-1f), "zoom out button")));
+            buttons.Add(UiControls.Button(reset ?? UiText.English("comfortmagicbubbles_reset"),
+                () => Changed(_orbit.Reset(), "reset button")));
             frame.Add(buttons);
 
             _image.RegisterCallback<PointerDownEvent>(OnDown);
