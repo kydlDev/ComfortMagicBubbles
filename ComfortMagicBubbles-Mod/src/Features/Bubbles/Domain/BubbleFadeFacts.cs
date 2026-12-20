@@ -48,8 +48,8 @@ internal struct BubbleFadeFacts : IEquatable<BubbleFadeFacts>
     {
         bool part1 = BubbledCharactersNearby == other.BubbledCharactersNearby && InCrowdArea == other.InCrowdArea &&
                      Indoors == other.Indoors;
-        bool part2 = CameraDistanceMetres.Equals(other.CameraDistanceMetres) &&
-                     BubbleRadiusMetres.Equals(other.BubbleRadiusMetres) && Mounted == other.Mounted;
+        bool part2 = CameraDistanceMetres.CompareTo(other.CameraDistanceMetres) == 0 &&
+                     BubbleRadiusMetres.CompareTo(other.BubbleRadiusMetres) == 0 && Mounted == other.Mounted;
         bool part3 = Aiming == other.Aiming && Building == other.Building && Night == other.Night;
         bool equal = part1 && part2 && part3;
         if (RuleLog.IsOn())

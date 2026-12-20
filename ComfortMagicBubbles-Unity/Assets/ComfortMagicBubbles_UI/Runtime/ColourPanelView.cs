@@ -57,7 +57,7 @@ internal static class ColourPanelView
     /// </summary>
     private static VisualElement Row(BubbleRowPage row)
     {
-        return new RowView(row).Build();
+        return new RowView(row).Create();
     }
 
     /// The state and the controls of one colour row.
@@ -80,7 +80,7 @@ internal static class ColourPanelView
             _useGame = row.UseGame;
         }
 
-        internal VisualElement Build()
+        internal VisualElement Create()
         {
             var box = new VisualElement();
             box.style.flexShrink = 0;

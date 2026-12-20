@@ -25,7 +25,7 @@ namespace ComfortMagicBubbles.Bootstrap;
 // mod needs a newer KydlCore.
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, ClientOnly - MIGRATION_PLAN part 0).
-public class Plugin : BaseUnityPlugin, IDisposable
+public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).

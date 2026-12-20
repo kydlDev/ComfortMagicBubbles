@@ -66,7 +66,7 @@ internal readonly struct BubblePatternInfo : IEquatable<BubblePatternInfo>
     /// <summary>The same values (every part is compared).</summary>
     public bool Equals(BubblePatternInfo other)
     {
-        bool equal = Label == other.Label && ShaderId == other.ShaderId && Density.Equals(other.Density) &&
+        bool equal = Label == other.Label && ShaderId == other.ShaderId && Density.CompareTo(other.Density) == 0 &&
                      Colour.Equals(other.Colour);
         if (RuleLog.IsOn())
         {

@@ -210,8 +210,12 @@ internal static class CreatureBubbleTestHooks
     private static bool Ridden(string tag)
     {
         Player player = Player.m_localPlayer;
-        return player != null && TryGet(tag, out Character creature) && player.IsRiding() &&
-               player.GetDoodadController() is Sadle saddle && saddle.GetCharacter() == creature;
+        if (player == null || !player.IsRiding() || !TryGet(tag, out Character creature))
+        {
+            return false;
+        }
+
+        return player.GetDoodadController() is Sadle saddle && saddle.GetCharacter() == creature;
     }
 
     /// The player gets off the mount through the game's own call (Player.StopDoodadControl, what the jump key does).
@@ -222,12 +226,12 @@ internal static class CreatureBubbleTestHooks
         Player player = Player.m_localPlayer;
         if (player == null)
         {
-            return Reason("no player");
+            return Reason($"no player ({PlayerState()})");
         }
 
         player.StopDoodadControl();
         ModLog.Info($"CreatureBubbleTestHooks: dismount, player riding {player.IsRiding()}");
-        return player.IsRiding() ? Reason("the player still rides") : "dismounted";
+        return player.IsRiding() ? Reason($"the player still rides ({PlayerState()})") : "dismounted";
     }
 
     /// Removes every creature these hooks spawned. Expected outcome: "removed N".
@@ -276,9 +280,14 @@ internal static class CreatureBubbleTestHooks
         return AccessTools.Method(target.GetType(), method)?.Invoke(target, args);
     }
 
-    private static string Reason(string text)
+    private static string PlayerState()
     {
-        ModLog.Verbose($"CreatureBubbleTestHooks: {text}");
-        return text;
+        return Player.m_localPlayer == null ? "none" : "present";
+    }
+
+    private static string Reason(string entry)
+    {
+        ModLog.Verbose($"CreatureBubbleTestHooks: {entry}");
+        return entry;
     }
 }

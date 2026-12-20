@@ -73,11 +73,10 @@ internal sealed class StyledBubble : MonoBehaviour
     /// </summary>
     private static float _nextGuardAny;
 
-    private BubbleFadeCauses _causes = BubbleFadeCauses.None;
-    private Color _colour = Color.white;
-
     // The auto-fade: where the blend is now and where it is going.
-    private BubbleFade _fadeTarget = BubbleFade.None;
+    private readonly BubbleFadeTracker _fader = new();
+
+    private Color _colour = Color.white;
     private Color _gameColor, _gameTint;
     private float _gameRefraction, _gameMetallic, _gameGlossiness;
 
@@ -104,7 +103,7 @@ internal sealed class StyledBubble : MonoBehaviour
     internal Character Wearer { get; private set; }
 
     /// <summary>The auto-fade factors the bubble shows right now (mid-blend values included).</summary>
-    internal BubbleFade Fade { get; private set; } = BubbleFade.None;
+    internal BubbleFade Fade => _fader.Fade;
 
     /// <summary>Every bubble the mod looks after that is on screen now. Read-only for callers.</summary>
     internal static HashSet<StyledBubble> LiveBubbles { get; } = new();
@@ -142,28 +141,8 @@ internal sealed class StyledBubble : MonoBehaviour
             }
         }
 
-        BubbleFadeSettings settings = feature.FadeSettings;
-        BubbleFadeFacts facts = BubbleSituation.FactsFor(Wearer, settings);
-        MeasureCamera(ref facts);
-        BubbleFade target = BubbleFadeRules.Target(settings, facts);
-
-        // The log follows the rules that apply, not the factors: the camera rule moves its factor every frame.
-        BubbleFadeCauses causes = BubbleFadeRules.Causes(settings, facts);
-        if (causes != _causes)
+        if (_fader.Advance(Wearer, _sphere, feature.FadeSettings, $"'{name}' ({Kind}) on {Wearer.name}"))
         {
-            ModLog.State($"auto-fade rules of '{name}' ({Kind}) on {Wearer.name}", _causes.ToString(),
-                causes.ToString(),
-                $"target {target}, camera {facts.CameraDistanceMetres:0.0} m from the centre, " +
-                $"radius {facts.BubbleRadiusMetres:0.0} m; {BubbleSituation.Describe()}");
-            _causes = causes;
-        }
-
-        _fadeTarget = target;
-
-        BubbleFade next = BubbleFadeRules.Step(Fade, target, Time.deltaTime, settings.BlendSeconds);
-        if (!next.Equals(Fade))
-        {
-            Fade = next;
             Render();
         }
 
@@ -173,7 +152,7 @@ internal sealed class StyledBubble : MonoBehaviour
         {
             ModLog.Every(StatusKey, StatusSeconds,
                 $"StyledBubble: {LiveBubbles.Count} bubble(s) on screen; '{name}' ({Kind}) on {Wearer.name}: " +
-                $"auto-fade {Fade} (target {_fadeTarget}); {BubbleSituation.Describe()}");
+                $"auto-fade {Fade} (target {_fader.Target}); {BubbleSituation.Describe()}");
         }
     }
 
@@ -377,8 +356,7 @@ internal sealed class StyledBubble : MonoBehaviour
         if (!running)
         {
             // Feature off: the game's own look at once, no fade left over.
-            Fade = BubbleFade.None;
-            _fadeTarget = BubbleFade.None;
+            _fader.Reset();
         }
 
         BubbleLook shown = Render();
@@ -418,7 +396,8 @@ internal sealed class StyledBubble : MonoBehaviour
         BubbleColorChoice choice = BubbleColorChoice.GameDefault;
         if (running && !IsPreview)
         {
-            choice = BubblesFeature.Instance.Choose(Kind, Target(out string playerName), playerName);
+            choice = BubblesFeature.Instance.Choose(Kind, BubbleWearer.Target(Wearer, out string playerName),
+                playerName);
         }
 
         if (RuleLog.IsOn())
@@ -597,12 +576,25 @@ internal sealed class StyledBubble : MonoBehaviour
         }
     }
 
-    /// The glass check is wanted now (applicable and neither this bubble nor any other was checked a moment ago).
-    private bool GlassCheckDue(float now, Camera camera)
+    /// This bubble is the mod's own (not a preview, not recoloured) and shows the clear-glass pattern.
+    private bool OwnClearGlassShown()
     {
         bool own = !IsPreview && !_recolour && _sphere != null;
         bool glassShown = _patternShown && _look.UsesClearGlass && _patternMaterial != null;
-        bool applicable = own && glassShown && camera != null;
+        bool shown = own && glassShown;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("StyledBubble.OwnClearGlassShown", RuleLog.StatusSeconds,
+                $"StyledBubble.OwnClearGlassShown: own {own}, glass shown {glassShown}, returns {shown}");
+        }
+
+        return shown;
+    }
+
+    /// The glass check is wanted now (applicable and neither this bubble nor any other was checked a moment ago).
+    private bool GlassCheckDue(float now, Camera camera)
+    {
+        bool applicable = camera != null && OwnClearGlassShown();
         bool due = applicable && now >= _nextGuard && now >= _nextGuardAny;
         if (!due && RuleLog.IsOn())
         {
@@ -791,38 +783,6 @@ internal sealed class StyledBubble : MonoBehaviour
         }
     }
 
-    private BubbleTarget Target(out string playerName)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("StyledBubble.Target", RuleLog.StatusSeconds,
-                $"StyledBubble.Target: wearer={(Wearer != null ? Wearer.name : "none")}");
-        }
-
-        var player = Wearer as Player;
-        playerName = player != null ? player.GetPlayerName() : null;
-        {
-            BubbleTarget classify = BubbleRules.Classify(player != null,
-                player != null && player == Player.m_localPlayer, Wearer.IsTamed());
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("StyledBubble.Target:626", RuleLog.StatusSeconds,
-                    $"StyledBubble.Target: returns {classify} (line 626)");
-            }
-
-            {
-                BubbleTarget targetResult = classify;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.Target:629", RuleLog.StatusSeconds,
-                        $"StyledBubble.Target: returns {targetResult} (line 629)");
-                }
-
-                return targetResult;
-            }
-        }
-    }
-
     private void Write(int propertyId, Color gameValue, BubbleLook shown)
     {
         if (RuleLog.IsOn())
@@ -855,43 +815,5 @@ internal sealed class StyledBubble : MonoBehaviour
         Color colour = _recolour ? _colour : gameValue;
         colour.a = shown.ScaleAlpha(gameValue.a);
         _material.SetColor(propertyId, colour);
-    }
-
-    /// <summary>
-    ///     Camera rule facts: the distance from the camera to the shell's centre and the shell's radius, both measured
-    ///     from the Sphere renderer's world bounds (so a bubble that grows or shrinks is followed). Without a camera or
-    ///     sphere the radius stays 0 and the rule does not apply.
-    /// </summary>
-    private void MeasureCamera(ref BubbleFadeFacts facts)
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("StyledBubble.MeasureCamera", RuleLog.StatusSeconds,
-                $"StyledBubble.MeasureCamera(facts={facts})");
-        }
-
-        Camera camera = Camera.main;
-        if (_sphere == null || camera == null)
-        {
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("StyledBubble.MeasureCamera:299", RuleLog.StatusSeconds,
-                    $"StyledBubble.MeasureCamera: returns (line 676) - inputs (facts={facts})");
-            }
-
-            {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("StyledBubble.MeasureCamera:679", RuleLog.StatusSeconds,
-                        $"StyledBubble.MeasureCamera: returns (line 679) - inputs (facts={facts})");
-                }
-
-                return;
-            }
-        }
-
-        Bounds bounds = _sphere.bounds;
-        facts.BubbleRadiusMetres = bounds.extents.x;
-        facts.CameraDistanceMetres = Vector3.Distance(camera.transform.position, bounds.center);
     }
 }

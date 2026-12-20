@@ -207,11 +207,23 @@ internal static class BubbleSituation
         }
     }
 
+    private static int FlagIf(bool on, int flag)
+    {
+        int value = on ? flag : 0;
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleSituation.FlagIf", RuleLog.StatusSeconds,
+                $"BubbleSituation.FlagIf(on={on}, flag={flag}): returns {value}");
+        }
+
+        return value;
+    }
+
     /// The riding / aiming / building / night flags as one number.
     private static int SituationFlags()
     {
-        int flags = (_riding ? RidingFlag : 0) | (_aiming ? AimingFlag : 0) | (_building ? BuildingFlag : 0) |
-                    (_night ? NightFlag : 0);
+        int flags = FlagIf(_riding, RidingFlag) | FlagIf(_aiming, AimingFlag) | FlagIf(_building, BuildingFlag) |
+                    FlagIf(_night, NightFlag);
         if (RuleLog.IsOn())
         {
             ModLog.Every("BubbleSituation.SituationFlags", RuleLog.StatusSeconds,

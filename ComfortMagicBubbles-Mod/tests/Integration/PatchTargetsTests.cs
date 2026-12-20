@@ -326,6 +326,10 @@ public class PatchTargetsTests
             errors.Add(where + "parameter '" + n + "' not found (has: " +
                        string.Join(", ", original.Parameters.Select(o => o.Name)) + ")");
         }
+        else
+        {
+            // the parameter exists on the original method: nothing to report
+        }
     }
 
     /// The class picks its target by code (TargetMethod / TargetMethods), so it cannot be checked by name.

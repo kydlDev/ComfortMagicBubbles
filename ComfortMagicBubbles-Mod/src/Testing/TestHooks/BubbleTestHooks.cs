@@ -1,6 +1,5 @@
 // BubbleTestHooks.cs - DrakesTestLab hooks for the bubble colour suite. They call the game's REAL paths ...
 
-using System;
 using System.Collections.Generic;
 using System.Globalization;
 using ComfortMagicBubbles.Integrations.Valheim;
@@ -92,8 +91,7 @@ internal static partial class BubbleTestHooks
             return Reason($"sphere material '{(material != null ? material.name : "null")}' has no _Color");
         }
 
-        Color c = material.GetColor("_Color");
-        return $"#{Mathf.RoundToInt(c.r * 255f):X2}{Mathf.RoundToInt(c.g * 255f):X2}{Mathf.RoundToInt(c.b * 255f):X2}";
+        return HexOf(material.GetColor("_Color"));
     }
 
     /// Colour and steady brightness of the light of the bubble the effect spawned on that player: "#RRGGBB/NN" (NN =
@@ -126,49 +124,6 @@ internal static partial class BubbleTestHooks
         }
 
         return string.Join(",", names);
-    }
-
-    /// Removes trees, bushes, logs and rocks and every creature (not players) within radius m of the player, so nothing
-    /// blocks the view of a bubble. Expected outcome: "removed N".
-    [TestHook("ComfortMagicBubbles.bubble.clearArea")]
-    private static string ClearArea(double radius)
-    {
-        Vector3 centre = Player.m_localPlayer.transform.position;
-        int removed =
-            BubbleShelterTestHooks
-                .RemoveHut(); // a hut left behind by a failed bubble-shelter test would push the camera into the bubble
-        foreach (ZNetView view in Object.FindObjectsByType<ZNetView>(FindObjectsSortMode.None))
-        {
-            if (view == null || !view.IsValid())
-            {
-                continue;
-            }
-
-            GameObject go = view.gameObject;
-            Vector3 offset = go.transform.position - centre;
-            if (new Vector2(offset.x, offset.z).magnitude > radius)
-            {
-                continue;
-            }
-
-            bool scenery = go.GetComponent<TreeBase>() != null || go.GetComponent<TreeLog>() != null ||
-                           go.GetComponent<MineRock>() != null
-                           || go.GetComponent<MineRock5>() != null || (go.GetComponent<Destructible>() != null &&
-                                                                       go.GetComponent<Piece>() == null &&
-                                                                       go.GetComponent<Character>() == null);
-            bool creature = go.GetComponent<Character>() != null && go.GetComponent<Player>() == null;
-            if (!scenery && !creature)
-            {
-                continue;
-            }
-
-            view.ClaimOwnership();
-            ZNetScene.instance.Destroy(go);
-            removed++;
-        }
-
-        ModLog.Info($"BubbleTestHooks: removed {removed} object(s) within {radius:0} m of the player");
-        return $"removed {removed}";
     }
 
     /// The opacity of the bubble's sphere as whole percent of full alpha (_Color alpha x 100). Expected outcome: a
@@ -286,9 +241,7 @@ internal static partial class BubbleTestHooks
         }
 
         Color c = renderer.sharedMaterial.GetColor("_Color");
-        return "#" + Mathf.RoundToInt(c.r * Number255).ToString("X2") +
-               Mathf.RoundToInt(c.g * Number255).ToString("X2") +
-               Mathf.RoundToInt(c.b * Number255).ToString("X2") + "/" + Mathf.RoundToInt(c.a * 100f);
+        return HexOf(c) + "/" + Mathf.RoundToInt(c.a * Number100);
     }
 
     /// Removes the simulated replicated bubble.
@@ -373,57 +326,6 @@ internal static partial class BubbleTestHooks
 
         ModLog.Verbose($"BubbleTestHooks: {orphans} of {all} bubble ZDO(s) have no instance");
         return orphans;
-    }
-
-    /// How a weapon's attacks are set up in the game data: for every item prefab whose name starts with a given prefix
-    /// (comma list, e.g. "Staff,Bow") primary and secondary attack as "type/bowDraw/drawState/chargeBool/reload". Tells
-    /// which weapons the Aiming rule (IsDrawingBow = bowDraw) covers. Expected outcome: one entry per matching item.
-    [TestHook("ComfortMagicBubbles.bubble.weaponAttacks")]
-    private static string WeaponAttacks(string prefixes)
-    {
-        if (ObjectDB.instance == null)
-        {
-            return Reason("no ObjectDB");
-        }
-
-        string[] wanted = prefixes.Split(',');
-        var list = new List<string>();
-        foreach (GameObject prefab in ObjectDB.instance.m_items)
-        {
-            if (prefab == null)
-            {
-                continue;
-            }
-
-            bool starts = false;
-            foreach (string prefix in wanted)
-            {
-                starts |= prefab.name.StartsWith(prefix, StringComparison.Ordinal);
-            }
-
-            ItemDrop drop = starts ? prefab.GetComponent<ItemDrop>() : null;
-            if (drop == null)
-            {
-                continue;
-            }
-
-            ItemDrop.ItemData.SharedData shared = drop.m_itemData.m_shared;
-            list.Add(
-                $"{prefab.name} [{shared.m_itemType}] 1st {Describe(shared.m_attack)} " +
-                $"2nd {Describe(shared.m_secondaryAttack)}");
-        }
-
-        string text = string.Join(" | ", list);
-        ModLog.Info($"BubbleTestHooks: weapon attacks: {text}");
-        return list.Count > 0 ? text : Reason($"no item starts with '{prefixes}'");
-    }
-
-    private static string Describe(Attack attack)
-    {
-        return attack == null
-            ? "-"
-            : attack.m_attackType + "/" + attack.m_bowDraw + "/" + attack.m_drawAnimationState + "/" +
-              attack.m_chargeAnimationBool + "/" + attack.m_requiresReload;
     }
 
     /// The shader of a bubble's sphere material and, for the pattern shader, its pattern values: "shader NAME" or
@@ -529,6 +431,14 @@ internal static partial class BubbleTestHooks
         }
 
         return BubbleProbe.SphereOf(player, effect, out problem);
+    }
+
+    /// "#RRGGBB" of a colour.
+    private static string HexOf(Color c)
+    {
+        return "#" + Mathf.RoundToInt(c.r * Number255).ToString("X2") +
+               Mathf.RoundToInt(c.g * Number255).ToString("X2") +
+               Mathf.RoundToInt(c.b * Number255).ToString("X2");
     }
 
     internal static string Reason(string entry)

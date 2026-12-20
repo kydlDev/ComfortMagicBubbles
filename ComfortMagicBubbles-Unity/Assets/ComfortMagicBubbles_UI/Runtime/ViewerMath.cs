@@ -168,7 +168,7 @@ internal static class ViewerMath
 }
 
 /// <summary>The camera's right (r) and up (u) axes as unit vectors in world space.</summary>
-internal readonly struct CameraBasis
+internal readonly struct CameraBasis : IEquatable<CameraBasis>
 {
     internal CameraBasis(float rx, float ry, float rz, float ux, float uy, float uz)
     {
@@ -178,6 +178,23 @@ internal readonly struct CameraBasis
         Ux = ux;
         Uy = uy;
         Uz = uz;
+    }
+
+    public bool Equals(CameraBasis other)
+    {
+        return Rx.CompareTo(other.Rx) == 0 && Ry.CompareTo(other.Ry) == 0 && Rz.CompareTo(other.Rz) == 0 &&
+               Ux.CompareTo(other.Ux) == 0 && Uy.CompareTo(other.Uy) == 0 && Uz.CompareTo(other.Uz) == 0;
+    }
+
+    public override bool Equals(object obj)
+    {
+        return obj is CameraBasis other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        return Rx.GetHashCode() ^ Ry.GetHashCode() ^ Rz.GetHashCode() ^ Ux.GetHashCode() ^ Uy.GetHashCode() ^
+               Uz.GetHashCode();
     }
 
     internal float Rx { get; }

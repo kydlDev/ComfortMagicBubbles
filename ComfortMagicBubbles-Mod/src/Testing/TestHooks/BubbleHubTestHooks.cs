@@ -119,16 +119,8 @@ internal static partial class BubbleTestHooks
             bool shown = scene.Show(page.ModelId);
             bool sized = scene.Resize(256, 256);
             bool rendered = scene.Render(20f, 12f, 1f, 0f, 0f, 0f);
-            int previews = 0;
-            foreach (StyledBubble bubble in StyledBubble.LiveBubbles)
-            {
-                if (bubble != null && bubble.IsPreview)
-                {
-                    previews++;
-                }
-            }
-
-            string texture = scene.Texture != null ? scene.Texture.width + "x" + scene.Texture.height : "none";
+            int previews = CountPreviews();
+            string texture = TextureSize(scene);
             {
                 string hubPreviewValue =
                     $"shown {shown}, sized {sized}, texture {texture}, rendered {rendered}, preview bubbles {previews}";
@@ -144,6 +136,22 @@ internal static partial class BubbleTestHooks
         {
             scene.Dispose();
         }
+    }
+
+    private static int CountPreviews()
+    {
+        int previews = 0;
+        foreach (StyledBubble bubble in StyledBubble.LiveBubbles)
+        {
+            previews += bubble != null && bubble.IsPreview ? 1 : 0;
+        }
+
+        return previews;
+    }
+
+    private static string TextureSize(IModelScene scene)
+    {
+        return scene.Texture != null ? scene.Texture.width + "x" + scene.Texture.height : "none";
     }
 
     private static BubbleKindPage HubKind(string kind)

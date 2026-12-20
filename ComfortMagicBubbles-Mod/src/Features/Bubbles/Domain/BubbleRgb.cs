@@ -14,6 +14,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
     internal const int Min = 0, Max = 255;
     private const int HexDigits = 6;
     private const int ByteMask = 0xFF;
+    private const int RedShift = 16, GreenShift = 8;
     internal static readonly BubbleRgb White = new(Max, Max, Max);
 
     internal int R { get; }
@@ -53,7 +54,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
         {
             // Stryker disable once Bitwise : equivalent - value has at most 24 bits and is never negative, so >> and
             // >>> give the same
-            color = new BubbleRgb((value >> 16) & ByteMask, (value >> 8) & ByteMask, value & ByteMask);
+            color = new BubbleRgb((value >> RedShift) & ByteMask, (value >> GreenShift) & ByteMask, value & ByteMask);
         }
 
         {

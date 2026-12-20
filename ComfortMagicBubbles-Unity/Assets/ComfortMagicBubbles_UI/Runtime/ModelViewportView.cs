@@ -246,7 +246,7 @@ internal static class ModelViewportView
             Rect r = frame.contentRect;
             float scale = PixelsPerPoint();
             int w = Mathf.RoundToInt(r.width * scale), h = Mathf.RoundToInt(r.height * scale);
-            if (w < Number16 || h < 16)
+            if (w < Number16 || h < Number16)
             {
                 UiLog.Verbose("ModelViewportView: frame " + r.width + "x" + r.height +
                               " UI px is too small (hidden tab?), no texture");
