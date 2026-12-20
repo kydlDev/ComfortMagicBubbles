@@ -95,8 +95,24 @@ internal static class GlassGlowGuard
                 $"GlassGlowGuard.NextLevelFrom(rise={rise}, level={level})");
         }
 
-        return rise >= Limit ? Math.Min(MaxLevel, Math.Max(level + 1, Number2)) :
-            rise >= Early ? Math.Min(Number2, level + 1) : level;
+        int next = level;
+        if (rise >= Early)
+        {
+            next = Math.Min(Number2, level + 1);
+        }
+
+        if (rise >= Limit)
+        {
+            next = Math.Min(MaxLevel, Math.Max(level + 1, Number2));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Every("GlassGlowGuard.NextLevelFrom:return", RuleLog.StatusSeconds,
+                $"GlassGlowGuard.NextLevelFrom: rise={rise}, level={level}, returns {next}");
+        }
+
+        return next;
     }
 
     /// <summary>

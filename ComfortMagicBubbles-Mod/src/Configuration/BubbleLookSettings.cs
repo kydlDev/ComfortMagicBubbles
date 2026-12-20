@@ -235,11 +235,21 @@ internal sealed class BubbleLookSettings
             ModLog.Every("BubbleLookSettings.Get", RuleLog.StatusSeconds, $"BubbleLookSettings.Get(kind={kind})");
         }
 
-        return _opacity.TryGetValue(kind, out ConfigEntry<int> opacity)
-            ? new BubbleLook(opacity.Value, _distortionFree[kind].Value,
-                _reflection[kind].Value ? BubbleLook.MaxReflection : BubbleLook.MinReflection,
+        BubbleLook found = BubbleLook.Game;
+        if (_opacity.TryGetValue(kind, out ConfigEntry<int> opacity))
+        {
+            int reflection = _reflection[kind].Value ? BubbleLook.MaxReflection : BubbleLook.MinReflection;
+            found = new BubbleLook(opacity.Value, _distortionFree[kind].Value, reflection,
                 new BubblePatternSettings(_pattern[kind].Value, _strength[kind].Value, _speed[kind].Value,
-                    _density[kind].Value))
-            : BubbleLook.Game;
+                    _density[kind].Value));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("BubbleLookSettings.Get:return", RuleLog.StatusSeconds,
+                $"BubbleLookSettings.Get: kind={kind}, returns {found}");
+        }
+
+        return found;
     }
 }

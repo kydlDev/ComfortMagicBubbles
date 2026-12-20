@@ -1,5 +1,6 @@
 // BubbleFadeRule.cs - One auto-fade rule as the player set it: switched on or off, and how far it dims ...
 
+using System;
 using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
@@ -28,9 +29,7 @@ internal readonly struct BubbleFadeRule
         }
 
         On = on;
-        // Stryker disable once Equality : equivalent - at the limit itself both comparisons give the same value
-        FadeToPercent = fadeToPercent < MinPercent ? MinPercent :
-            fadeToPercent > MaxPercent ? MaxPercent : fadeToPercent;
+        FadeToPercent = Math.Max(MinPercent, Math.Min(MaxPercent, fadeToPercent));
     }
 
     /// <summary>The factor (0..1) this rule dims to.</summary>

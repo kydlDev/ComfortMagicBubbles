@@ -116,7 +116,7 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
         }
 
         {
-            float clamp = factor < Gone ? Gone : factor > Full ? Full : factor;
+            float clamp = Math.Max(Gone, Math.Min(Full, factor));
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BubbleFade.Clamp:69", RuleLog.StatusSeconds,

@@ -42,7 +42,12 @@ internal static class BubbleProbe
             }
         }
 
-        problem = found != null ? null : statusEffect == null ? NoEffect : NoSphere;
+        problem = null;
+        if (found == null)
+        {
+            problem = statusEffect == null ? NoEffect : NoSphere;
+        }
+
         return found;
     }
 

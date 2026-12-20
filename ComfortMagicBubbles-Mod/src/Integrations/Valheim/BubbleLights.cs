@@ -61,7 +61,8 @@ internal sealed class BubbleLights
 
         LightFlicker flicker = light != null ? light.GetComponent<LightFlicker>() : null;
         {
-            float baseIntensity = flicker != null ? FlickerBase(flicker) : light != null ? light.intensity : 0f;
+            float plain = light != null ? light.intensity : 0f;
+            float baseIntensity = flicker != null ? FlickerBase(flicker) : plain;
             if (RuleLog.IsOn())
             {
                 ModLog.Every("BubbleLights.BaseIntensity:52", RuleLog.StatusSeconds,

@@ -165,7 +165,7 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
         }
 
         {
-            int clamp = value < Min ? Min : value > Max ? Max : value;
+            int clamp = Math.Max(Min, Math.Min(Max, value));
             if (RuleLog.IsOn())
             {
                 RuleLog.Every("BubbleRgb.Clamp:103", RuleLog.StatusSeconds,
