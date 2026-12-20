@@ -520,9 +520,9 @@ internal static partial class BubbleTestHooks
         return BubbleProbe.SphereOf(player, effect, out problem);
     }
 
-    internal static string Reason(string text)
+    internal static string Reason(string entry)
     {
-        ModLog.Verbose($"BubbleTestHooks: {text}");
-        return text;
+        ModLog.Verbose($"BubbleTestHooks: {entry}");
+        return entry;
     }
 }

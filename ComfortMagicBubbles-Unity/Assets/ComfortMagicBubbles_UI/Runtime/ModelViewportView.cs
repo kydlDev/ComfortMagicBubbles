@@ -263,19 +263,19 @@ internal static class ModelViewportView
             return Mathf.Clamp(height / s.referenceResolution.y, 0.25f, 8f);
         }
 
-        private void Changed(bool changed, string why)
+        private void Changed(bool changed, string entry)
         {
             if (changed)
             {
-                Draw(why);
+                Draw(entry);
             }
             else
             {
-                UiLog.Verbose("ModelViewportView: " + why + " - view unchanged (" + _orbit + ")");
+                UiLog.Verbose("ModelViewportView: " + entry + " - view unchanged (" + _orbit + ")");
             }
         }
 
-        // `why` null = a drag step (the scene logs those throttled).
+        // `entry` null = a drag step (the scene logs those throttled).
         private void Draw(string why)
         {
             bool done = _scene.Render(_orbit.Yaw, _orbit.Pitch, _orbit.Zoom, _orbit.PanX, _orbit.PanY, _orbit.PanZ);
