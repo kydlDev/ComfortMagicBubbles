@@ -3,6 +3,7 @@
 ## 1.0.3
 
 ### Changed
+- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
 - Needs KydlCore 1.3.0 or newer.
 - Every text of the F6 page is now in the language files (config text), checked by a lab test.
 - The 3D preview windows log the exact exception when the scene cannot be made.
