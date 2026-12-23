@@ -13,7 +13,7 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class BubbleSituationTestHooks
 {
-    private const float Number0p5 = 0.5f;
+    private const float Noon = 0.5f;
 
     private const float InteriorTestHeight = 5000f, GroundClearance = 0.5f;
 
@@ -42,8 +42,8 @@ internal static class BubbleSituationTestHooks
         }
 
         ModLog.Info(
-            $"BubbleTestHooks: local player moved to {at:F1} (ground {ground:0.0} m) - the game says " +
-            $"indoors {player.InInterior()}");
+            $"BubbleTestHooks: local player moved to {at:F1} (ground {ground:0.0} m) - the game says indoors " +
+            $"{player.InInterior()}");
         return player.InInterior() ? "indoors" : "outdoors";
     }
 
@@ -60,7 +60,7 @@ internal static class BubbleSituationTestHooks
         }
 
         env.m_debugTimeOfDay = true;
-        env.m_debugTime = night ? 0f : Number0p5;
+        env.m_debugTime = night ? 0f : Noon;
         return night ? "night requested" : "day requested";
     }
 
@@ -115,10 +115,9 @@ internal static class BubbleSituationTestHooks
         var t = Traverse.Create(player);
         ItemDrop.ItemData weapon = player.GetCurrentWeapon();
         return $"weapon {(weapon != null ? weapon.m_dropPrefab?.name : "none")}, drawingBow {player.IsDrawingBow()}, " +
-               $"drawTime {t.Field("m_attackDrawTime").GetValue()}, " +
-               $"currentAttack {t.Field("m_currentAttack").GetValue() != null}, " +
-               $"inAttack {player.InAttack()}, attackHold {t.Field("m_attackHold").GetValue()}, " +
-               $"blocking {player.IsBlocking()}";
+               $"drawTime {t.Field("m_attackDrawTime").GetValue()}, currentAttack " +
+               $"{t.Field("m_currentAttack").GetValue() != null}, inAttack {player.InAttack()}, attackHold " +
+               $"{t.Field("m_attackHold").GetValue()}, blocking {player.IsBlocking()}";
     }
 
     /// Holds the attack button down for the local player (the lab's pressKey is one tap, no hold) until it is called

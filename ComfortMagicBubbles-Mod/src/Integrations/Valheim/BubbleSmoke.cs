@@ -33,9 +33,9 @@ internal sealed class BubbleSmoke
         {
             _gameColors[i] = _systems[i].main.startColor;
             ModLog.Verbose(
-                $"BubbleSmoke: '{bubble.name}' particles '{_systems[i].name}': game start " +
-                $"colour {StartColour(_systems[i])} (mode {_gameColors[i].mode}), " +
-                $"active {_systems[i].gameObject.activeInHierarchy}");
+                $"BubbleSmoke: '{bubble.name}' particles '{_systems[i].name}': game start colour " +
+                $"{StartColour(_systems[i])} (mode {_gameColors[i].mode}), active " +
+                $"{_systems[i].gameObject.activeInHierarchy}");
         }
     }
 
@@ -110,10 +110,8 @@ internal sealed class BubbleSmoke
 
     /// <summary>
     ///     The start colour for the settings. With the game's colour at full opacity it is the game's own value,
-    ///     untouched
-    ///     (also a varying one);
-    ///     otherwise one colour: the picked colour (or the middle of the game's range) with the game's alpha scaled by
-    ///     the opacity.
+    ///     untouched (also a varying one); otherwise one colour: the picked colour (or the middle of the game's range)
+    ///     with the game's alpha scaled by the opacity.
     /// </summary>
     private static ParticleSystem.MinMaxGradient Tinted(ParticleSystem.MinMaxGradient game, bool recolour, Color colour,
         BubbleLook look)

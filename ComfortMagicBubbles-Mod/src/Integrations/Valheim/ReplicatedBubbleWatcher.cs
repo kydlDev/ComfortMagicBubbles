@@ -24,9 +24,9 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
     {
         Character wearer = NearestCharacter(transform.position, out float distance);
         ModLog.Every("bubble-wearer-search", 1f,
-            $"ReplicatedBubbleWatcher: looking for the wearer of '{name}': " +
-            $"nearest {(wearer != null ? wearer.name : "none")} at {distance:0.0} m (limit {MaxWearerDistance:0} " +
-            $"m), {_giveUpAt - Time.time:0.0} s left");
+            $"ReplicatedBubbleWatcher: looking for the wearer of '{name}': nearest " +
+            $"{(wearer != null ? wearer.name : "none")} at {distance:0.0} m (limit {MaxWearerDistance:0} m), " +
+            $"{_giveUpAt - Time.time:0.0} s left");
         if (wearer != null && distance <= MaxWearerDistance)
         {
             ModLog.Verbose($"ReplicatedBubbleWatcher: '{name}' belongs to {wearer.name} ({distance:0.0} m)");

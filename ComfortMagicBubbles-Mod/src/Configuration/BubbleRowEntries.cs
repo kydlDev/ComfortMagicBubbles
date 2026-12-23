@@ -9,15 +9,14 @@ namespace ComfortMagicBubbles.Configuration;
 
 /// <summary>
 ///     The config entries of one colour row: "Default color" (game colour, priority 1), the picked Red / Green / Blue
-///     (0-255) and "Hex" (the same colour as
-///     #RRGGBB; user 2026-11-16: every colour setting has a hex box in the F1 menu, synced both ways with the three
-///     numbers).
+///     (0-255) and "Hex" (the same colour as #RRGGBB; user 2026-11-16: every colour setting has a hex box in the F1
+///     menu, synced both ways with the three numbers).
 /// </summary>
 internal sealed class BubbleRowEntries
 {
-    private const int Number4 = 4;
-    private const int Number3 = 3;
-    private const int Number2 = 2;
+    private const int FourthBelowFirst = 4;
+    private const int ThirdBelowFirst = 3;
+    private const int SecondBelowFirst = 2;
 
     internal const string UseGameKey = "Default color",
         RedKey = "Red",
@@ -58,15 +57,15 @@ internal sealed class BubbleRowEntries
         Red = config.Bind(section, RedKey, seed.Color.R,
             new ConfigDescription(
                 $"Red part (0-255) of the bubble colour for {what}. Used only while 'Default color' is OFF.", channel,
-                new ConfigurationManagerAttributes { Order = FirstOrder - Number2 }));
+                new ConfigurationManagerAttributes { Order = FirstOrder - SecondBelowFirst }));
         Green = config.Bind(section, GreenKey, seed.Color.G,
             new ConfigDescription(
                 $"Green part (0-255) of the bubble colour for {what}. Used only while 'Default color' is OFF.", channel,
-                new ConfigurationManagerAttributes { Order = FirstOrder - Number3 }));
+                new ConfigurationManagerAttributes { Order = FirstOrder - ThirdBelowFirst }));
         Blue = config.Bind(section, BlueKey, seed.Color.B,
             new ConfigDescription(
                 $"Blue part (0-255) of the bubble colour for {what}. Used only while 'Default color' is OFF.", channel,
-                new ConfigurationManagerAttributes { Order = FirstOrder - Number4 }));
+                new ConfigurationManagerAttributes { Order = FirstOrder - FourthBelowFirst }));
 
         // Red / Green / Blue are the saved truth: a Hex left over from an older edit of the file is rewritten from them
         SyncHexFromChannels();
@@ -192,8 +191,8 @@ internal sealed class BubbleRowEntries
 
             HexEntry.Value = Hex; // normalised (#RRGGBB upper case), or the old colour when the text was refused
             ModLog.Verbose(
-                $"BubbleRowEntries: Hex typed in [{Red.Definition.Section}] " +
-                $"- {(ok ? "row is now " + Hex : "not a #RRGGBB colour, row left at " + Hex)}");
+                $"BubbleRowEntries: Hex typed in [{Red.Definition.Section}] - " +
+                $"{(ok ? "row is now " + Hex : "not a #RRGGBB colour, row left at " + Hex)}");
             {
                 bool syncChannelsFromHex = ok;
                 if (RuleLog.IsOn())
@@ -226,8 +225,8 @@ internal sealed class BubbleRowEntries
         }
 
         ModLog.Verbose(
-            $"BubbleRowEntries: SetHex('{hex}') in [{Red.Definition.Section}] " +
-            $"- {(parsed ? "set, row is now " + Hex : "not a #RRGGBB colour, row left at " + Hex)}");
+            $"BubbleRowEntries: SetHex('{hex}') in [{Red.Definition.Section}] - " +
+            $"{(parsed ? "set, row is now " + Hex : "not a #RRGGBB colour, row left at " + Hex)}");
         {
             bool setHex = parsed && Hex == rgb.ToHex();
             if (RuleLog.IsOn())

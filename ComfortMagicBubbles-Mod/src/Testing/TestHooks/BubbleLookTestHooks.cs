@@ -16,7 +16,7 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class BubbleLookTestHooks
 {
-    private const float Number0p0722 = 0.0722f;
+    private const float LumaBlue = 0.0722f;
     private const float LumaRed = 0.2126f, LumaGreen = 0.7152f;
 
     private const int ShotWidth = 480;
@@ -160,13 +160,13 @@ internal static class BubbleLookTestHooks
         StyledBubble bubble = sphere.GetComponentInParent<StyledBubble>();
         return bubble == null
             ? "no styled bubble"
-            : $"level {bubble.GlassLevel} " +
-              $"glow {GlassGlowGuard.GlowOf(bubble.GlassLevel).ToString("0.00", CultureInfo.InvariantCulture)}";
+            : $"level {bubble.GlassLevel} glow " +
+              $"{GlassGlowGuard.GlowOf(bubble.GlassLevel).ToString("0.00", CultureInfo.InvariantCulture)}";
     }
 
     private static float Luma(Color c)
     {
-        return LumaRed * c.r + LumaGreen * c.g + Number0p0722 * c.b;
+        return LumaRed * c.r + LumaGreen * c.g + LumaBlue * c.b;
     }
 
     /// <summary>

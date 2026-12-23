@@ -24,10 +24,8 @@ internal static class BubbleProbe
 
     /// <summary>
     ///     The Sphere renderer of the bubble that <paramref name="effect" /> spawned on <paramref name="wearer" />.
-    ///     Expected
-    ///     outcome: the renderer;
-    ///     null with <paramref name="problem" /> = "none" (the effect is not on the wearer) or "no sphere" (the effect
-    ///     has no bubble with a Sphere).
+    ///     Expected outcome: the renderer; null with <paramref name="problem" /> = "none" (the effect is not on the
+    ///     wearer) or "no sphere" (the effect has no bubble with a Sphere).
     /// </summary>
     internal static MeshRenderer SphereOf(Character wearer, string effect, out string problem)
     {

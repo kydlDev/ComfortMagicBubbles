@@ -9,13 +9,12 @@ namespace ComfortMagicBubbles.Core;
 /// <summary>
 ///     Debug logging for the pure code (Core and the features' Domain): PROJECT_RULES 8 "every method logs". The pure
 ///     code is also compiled into the unit tests, which run without the game, BepInEx or KydlCore, so it cannot call
-///     ModLog itself. Plugin.Awake connects this
-///     to ModLog (Sink / DebugOn);
-///     in the unit tests nothing is connected and every call does nothing.
+///     ModLog itself. Plugin.Awake connects this to ModLog (Sink / DebugOn); in the unit tests nothing is connected and
+///     every call does nothing.
 /// </summary>
 public static class RuleLog
 {
-    private const double Number1000 = 1000d;
+    private const double MillisecondsPerSecond = 1000d;
 
     /// <summary>Seconds between two status lines of one key (the throttle of every per-call debug line).</summary>
     internal const double StatusSeconds = 2d;
@@ -67,7 +66,7 @@ public static class RuleLog
         long now = Clock.ElapsedMilliseconds;
         lock (LastWritten)
         {
-            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * Number1000)
+            if (LastWritten.TryGetValue(key, out long last) && now - last < seconds * MillisecondsPerSecond)
             {
                 return false;
             }

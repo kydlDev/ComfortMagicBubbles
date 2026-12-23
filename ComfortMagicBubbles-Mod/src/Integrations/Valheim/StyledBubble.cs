@@ -22,12 +22,11 @@ namespace ComfortMagicBubbles.Integrations.Valheim;
 /// </summary>
 internal sealed class StyledBubble : MonoBehaviour
 {
-    private const float Number1002 = 100f;
-    private const double Number5 = 5d;
-    private const float Number0p1 = 0.1f;
-    private const float Number255 = 255f;
+    private const float PercentScale = 100f;
+    private const double LogSeconds = 5d;
+    private const float GlassCheckDelay = 0.1f;
+    private const float ByteMax = 255f;
 
-    private const float Number100 = 100f;
 
     internal const string SphereName = "Sphere";
     private const string StatusKey = "bubble-auto-fade";
@@ -39,10 +38,9 @@ internal sealed class StyledBubble : MonoBehaviour
     /// <summary>
     ///     The clear glass's tint strength and glow (2026-11-14, photos
     ///     Photos\ComfortMagicBubbles\20261114-0120_glass-variants.jpg and -0127_glass-variants-2.jpg): a strong tint
-    ///     (0.85) made the Staff of Shield's pure red a dark red bubble (average colour inside the bubble
-    ///     144,106,53 vs the game's 194,159,90);
-    ///     an almost clear tint plus a soft glow in the colour matches the game's look (193,162,89, luminance within
-    ///     0.01).
+    ///     (0.85) made the Staff of Shield's pure red a dark red bubble (average colour inside the bubble 144,106,53 vs
+    ///     the game's 194,159,90); an almost clear tint plus a soft glow in the colour matches the game's look
+    ///     (193,162,89, luminance within 0.01).
     /// </summary>
     private const float GlassTint = 0.05f;
 
@@ -337,9 +335,8 @@ internal sealed class StyledBubble : MonoBehaviour
         _smoke = new BubbleSmoke(gameObject);
         ModLog.Verbose(
             $"StyledBubble: '{name}' ({Kind}) material '{_material.name}' shader '{_material.shader.name}', game " +
-            $"colour {_gameColor}, tint {_gameTint}, " +
-            $"refraction {_gameRefraction}, metallic {_gameMetallic}, glossiness {_gameGlossiness}, {_lights.Count} " +
-            $"light(s), {_smoke.Count} particle system(s)");
+            $"colour {_gameColor}, tint {_gameTint}, refraction {_gameRefraction}, metallic {_gameMetallic}, " +
+            $"glossiness {_gameGlossiness}, {_lights.Count} light(s), {_smoke.Count} particle system(s)");
     }
 
     /// <summary>
@@ -361,11 +358,10 @@ internal sealed class StyledBubble : MonoBehaviour
 
         BubbleLook shown = Render();
         ModLog.Verbose(
-            $"StyledBubble: '{name}' ({Kind}) opacity {_look.OpacityPercent}%, " +
-            $"distortion-free {_look.DistortionFree}, reflection {_look.ReflectionPercent}%, " +
-            $"pattern {_look.Pattern.Pattern} (shown {_patternShown}), " +
-            $"colour {(_recolour ? choice.Color.ToHex() : "game")}, " +
-            $"auto-fade {Fade}, {_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
+            $"StyledBubble: '{name}' ({Kind}) opacity {_look.OpacityPercent}%, distortion-free " +
+            $"{_look.DistortionFree}, reflection {_look.ReflectionPercent}%, pattern {_look.Pattern.Pattern} (shown " +
+            $"{_patternShown}), colour {(_recolour ? choice.Color.ToHex() : "game")}, auto-fade {Fade}, " +
+            $"{_lights.Count} light(s) and {_smoke.Count} particle system(s) follow");
         bool painted = PaintMatches(shown);
         if (RuleLog.IsOn())
         {
@@ -412,7 +408,7 @@ internal sealed class StyledBubble : MonoBehaviour
     /// The colour of a stored 0-255 colour as a Unity colour.
     private static Color ToColor(BubbleRgb rgb)
     {
-        var colour = new Color(rgb.R / Number255, rgb.G / Number255, rgb.B / Number255);
+        var colour = new Color(rgb.R / ByteMax, rgb.G / ByteMax, rgb.B / ByteMax);
         if (RuleLog.IsOn())
         {
             ModLog.Every("StyledBubble.ToColor", RuleLog.StatusSeconds,
@@ -568,7 +564,7 @@ internal sealed class StyledBubble : MonoBehaviour
         if (GlassCheckDue(now, camera))
         {
             _nextGuard = now + GlassGlowGuard.SlowSeconds;
-            DelayAnyGlassCheck(now + Number0p1);
+            DelayAnyGlassCheck(now + GlassCheckDelay);
             if (TryMeasureGlass(camera, out float glass, out float game))
             {
                 ApplyGlassLevel(now, glass, game);
@@ -598,9 +594,9 @@ internal sealed class StyledBubble : MonoBehaviour
         bool due = applicable && now >= _nextGuard && now >= _nextGuardAny;
         if (!due && RuleLog.IsOn())
         {
-            ModLog.Every("StyledBubble.WatchGlass:skip", Number5,
-                $"StyledBubble.WatchGlass: nothing to check (applicable {applicable}, next check " +
-                $"in {_nextGuard - now:0.0} s, any bubble in {_nextGuardAny - now:0.0} s)");
+            ModLog.Every("StyledBubble.WatchGlass:skip", LogSeconds,
+                $"StyledBubble.WatchGlass: nothing to check (applicable {applicable}, next check in " +
+                $"{_nextGuard - now:0.0} s, any bubble in {_nextGuardAny - now:0.0} s)");
         }
 
         if (RuleLog.IsOn())
@@ -635,7 +631,7 @@ internal sealed class StyledBubble : MonoBehaviour
         }
         else
         {
-            ModLog.Every("StyledBubble.WatchGlass:glass", Number5,
+            ModLog.Every("StyledBubble.WatchGlass:glass", LogSeconds,
                 $"StyledBubble.WatchGlass: the glass could not be measured ({whyGlass})");
         }
 
@@ -668,7 +664,7 @@ internal sealed class StyledBubble : MonoBehaviour
 
         if (!measured)
         {
-            ModLog.Every("StyledBubble.WatchGlass:game", Number5,
+            ModLog.Every("StyledBubble.WatchGlass:game", LogSeconds,
                 $"StyledBubble.WatchGlass: the game's look could not be measured ({whyGame})");
         }
 
@@ -689,16 +685,16 @@ internal sealed class StyledBubble : MonoBehaviour
         _nextGuard = now + GlassGlowGuard.CheckSeconds(rise, level);
         if (level == GlassLevel)
         {
-            ModLog.Every("StyledBubble.WatchGlass:same", Number5,
-                $"StyledBubble.WatchGlass: rise {rise:+0.000;-0.000} (glass {glass:0.000}, game {game:0.000}) " +
-                $"keeps level {GlassLevel}");
+            ModLog.Every("StyledBubble.WatchGlass:same", LogSeconds,
+                $"StyledBubble.WatchGlass: rise {rise:+0.000;-0.000} (glass {glass:0.000}, game {game:0.000}) keeps " +
+                $"level {GlassLevel}");
         }
         else
         {
             ModLog.Info(
                 $"StyledBubble: '{name}' ({Kind}) clear glass {rise:+0.000;-0.000} whiter than the game's bubble " +
-                $"(early {GlassGlowGuard.Early:0.000}, limit {GlassGlowGuard.Limit:0.000}) - " +
-                $"glow {GlassGlowGuard.GlowOf(GlassLevel):0.00} -> {GlassGlowGuard.GlowOf(level):0.00}");
+                $"(early {GlassGlowGuard.Early:0.000}, limit {GlassGlowGuard.Limit:0.000}) - glow " +
+                $"{GlassGlowGuard.GlowOf(GlassLevel):0.00} -> {GlassGlowGuard.GlowOf(level):0.00}");
             GlassLevel = level;
             _patternMaterial.SetFloat(GlassGlowId, GlassGlowGuard.GlowOf(level));
         }
@@ -734,9 +730,9 @@ internal sealed class StyledBubble : MonoBehaviour
         _patternMaterial.SetFloat(PatternId, glass ? BubblePatterns.GlassShaderId : info.ShaderId);
         _patternMaterial.SetColor(ColorId, colour);
         _patternMaterial.SetFloat(OpacityId, PatternOpacity(shown));
-        _patternMaterial.SetFloat(StrengthId, settings.StrengthPercent / Number100);
-        _patternMaterial.SetFloat(SpeedId, settings.SpeedPercent / Number1002);
-        _patternMaterial.SetFloat(DensityId, info.Density * settings.DensityPercent / Number1002);
+        _patternMaterial.SetFloat(StrengthId, settings.StrengthPercent / PercentScale);
+        _patternMaterial.SetFloat(SpeedId, settings.SpeedPercent / PercentScale);
+        _patternMaterial.SetFloat(DensityId, info.Density * settings.DensityPercent / PercentScale);
         _patternMaterial.SetFloat(ReflectionId, PatternReflection * shown.ReflectionPercent / BubbleLook.MaxReflection);
         _patternMaterial.SetFloat(DistortionId, shown.DistortionFree ? 0f : _gameRefraction);
         _patternMaterial.SetFloat(GlassTintId, GlassTint);

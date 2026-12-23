@@ -15,11 +15,9 @@ internal static class BubbleFadeRules
 {
     /// <summary>
     ///     The factors this bubble should reach. Expected outcome: <see cref="BubbleFade.None" /> while the
-    ///     functionality is
-    ///     off or no rule applies;
-    ///     otherwise the smallest "fade to" of the rules that apply (opacity). The light factor stays 1: Night dims the
-    ///     whole bubble like every other rule (user, 2026-11-16 - a light-only Night was reported as "does not trigger
-    ///     any fading").
+    ///     functionality is off or no rule applies; otherwise the smallest "fade to" of the rules that apply (opacity).
+    ///     The light factor stays 1: Night dims the whole bubble like every other rule (user, 2026-11-16 - a light-only
+    ///     Night was reported as "does not trigger any fading").
     /// </summary>
     internal static BubbleFade Target(BubbleFadeSettings settings, BubbleFadeFacts facts)
     {

@@ -7,6 +7,7 @@ namespace ComfortMagicBubbles.Benchmarks;
 /// for every bubble on screen, so their cost and allocations are tracked here. Comparison axis: the situations side by
 /// side, and this table against later builds (tests/_quality/benchmarks.md). Inputs come from fields set in
 /// GlobalSetup, results are returned, no loops.
+// Runs: loaded object
 [MemoryDiagnoser]
 public class BubbleFadeRulesBenchmarks
 {

@@ -19,9 +19,8 @@ namespace ComfortMagicBubbles.Presentation.Hub.Registration;
 ///     ends with the Colour panel of that staff (user, 2026-11-17: the Bubbles tab is gone, everything is in the
 ///     settings tabs); the bubbles feature adds the panels in its Start and removes them in its Stop (FeatureRegistry),
 ///     so a feature that is switched off leaves no stale panel behind. What a panel DRAWS is a view in the Unity
-///     project
-///     (ComfortMagicBubbles-Unity/Assets/ComfortMagicBubbles_UI/Runtime);
-///     what it SHOWS (values, callbacks) comes from src/Presentation/Hub/ViewModels.
+///     project (ComfortMagicBubbles-Unity/Assets/ComfortMagicBubbles_UI/Runtime); what it SHOWS (values, callbacks)
+///     comes from src/Presentation/Hub/ViewModels.
 /// </summary>
 internal static class HubTabs
 {

@@ -12,13 +12,11 @@ namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 ///     <see cref="Early" /> the glow is lowered one small step, at <see cref="Limit" /> or more it is lowered to the
 ///     hard level at least, and further steps follow until the rise is back under <see cref="Target" />. Levels only go
 ///     down while the bubble stays (measured 2026-11-30 in the arena: glow 0.3 = -0.05 whiteness and 0.003 dimming, 0.2
-///     = -0.065 and 0.030, 0.1
-///     = -0.12 and 0.034;
-///     the colour stays within 8 to 25 of the game's red).
+///     = -0.065 and 0.030, 0.1 = -0.12 and 0.034; the colour stays within 8 to 25 of the game's red).
 /// </summary>
 internal static class GlassGlowGuard
 {
-    private const int Number2 = 2;
+    private const int StrongLevel = 2;
 
     /// <summary>The rise the adjustments aim for (less is fine).</summary>
     internal const float Target = 0.02f;
@@ -98,12 +96,12 @@ internal static class GlassGlowGuard
         int next = level;
         if (rise >= Early)
         {
-            next = Math.Min(Number2, level + 1);
+            next = Math.Min(StrongLevel, level + 1);
         }
 
         if (rise >= Limit)
         {
-            next = Math.Min(MaxLevel, Math.Max(level + 1, Number2));
+            next = Math.Min(MaxLevel, Math.Max(level + 1, StrongLevel));
         }
 
         if (RuleLog.IsOn())

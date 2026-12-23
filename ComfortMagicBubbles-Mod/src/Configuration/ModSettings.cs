@@ -21,7 +21,7 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal static class ModSettings
 {
-    private const int Number2 = 2;
+    private const int PairSize = 2;
 
     private static string[] _savedLines;
     private static bool _tidied;
@@ -40,9 +40,8 @@ internal static class ModSettings
     /// Is the mod switched on ([General] Enable Mod)? Off = inert: no effects; nothing built is removed.
     internal static bool On => EnableMod == null || EnableMod.Value;
 
-    /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable <Feature>
-    ///     (null = a mod with one feature: Enable Mod only). Read at call time, never cached, so a config change
-    ///     applies at once.
+    /// The gate of one feature (IFeature.IsEnabled): Enable Mod AND its own [General] Enable &lt;Feature&gt; (null = a
+    /// mod with one feature: Enable Mod only). Read at call time, never cached, so a config change applies at once.
     internal static bool FeatureOn(ConfigEntry<bool> ownEnable)
     {
         if (RuleLog.IsOn())
@@ -68,7 +67,7 @@ internal static class ModSettings
         IDictionary dict = OrphanedEntries(c);
         bool old = true;
         bool found = false;
-        for (int i = 0; dict != null && !found && i + 1 < sectionAndKey.Length; i += Number2)
+        for (int i = 0; dict != null && !found && i + 1 < sectionAndKey.Length; i += PairSize)
         {
             var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
             found = dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out old);

@@ -140,13 +140,13 @@ internal sealed class BubbleFadeConfig
             "bubbles (and yours) dim."));
         _crowdFadeTo = Watch(config.Bind(Section, CrowdFadeToKey, BubbleFadeRule.DefaultFadeToPercent,
             new ConfigDescription(
-                "Crowd rule: how far the bubbles dim, in percent of their normal appearance (100 = not at all, 0 " +
-                "= invisible).",
+                "Crowd rule: how far the bubbles dim, in percent of their normal appearance (100 = not at all, 0 = " +
+                "invisible).",
                 fadeTo)));
         _crowdCount = Watch(config.Bind(Section, CrowdCountKey, BubbleFadeSettings.DefaultCrowdCount,
             new ConfigDescription(
-                "Crowd rule: how many characters with a bubble make a crowd. Players and tamed animals count, " +
-                "you included while you wear a bubble.",
+                "Crowd rule: how many characters with a bubble make a crowd. Players and tamed animals count, you " +
+                "included while you wear a bubble.",
                 new AcceptableValueRange<int>(BubbleFadeSettings.MinCrowdCount,
                     BubbleFadeSettings.MaxCrowdCount))));
         _crowdRadius = Watch(config.Bind(Section, CrowdRadiusKey, BubbleFadeSettings.DefaultCrowdRadiusMetres,
@@ -159,8 +159,8 @@ internal sealed class BubbleFadeConfig
             "sheltered under a roof (the game's Shelter status)."));
         _interiorFadeTo = Watch(config.Bind(Section, InteriorFadeToKey, BubbleFadeRule.DefaultFadeToPercent,
             new ConfigDescription(
-                "Interior rule: how far the bubbles dim, in percent of their normal appearance (100 = not at " +
-                "all, 0 = invisible).",
+                "Interior rule: how far the bubbles dim, in percent of their normal appearance (100 = not at all, 0 " +
+                "= invisible).",
                 fadeTo)));
     }
 
@@ -183,16 +183,16 @@ internal sealed class BubbleFadeConfig
                 fadeTo)));
         _cameraStart = Watch(config.Bind(Section, CameraStartKey, BubbleFadeSettings.DefaultCameraStartMetres,
             new ConfigDescription(
-                "Camera rule: the bubble dims while the camera is within this distance outside its shell, in " +
-                "metres (0 = only at the shell or inside it).",
+                "Camera rule: the bubble dims while the camera is within this distance outside its shell, in metres " +
+                "(0 = only at the shell or inside it).",
                 new AcceptableValueRange<float>(BubbleFadeSettings.MinCameraStartMetres,
                     BubbleFadeSettings.MaxCameraStartMetres))));
         _mountedOn = Watch(config.Bind(Section, MountedOnKey, true,
             "Mounted rule: while you ride, your bubble and your mount's bubble dim."));
         _mountedFadeTo = Watch(config.Bind(Section, MountedFadeToKey, BubbleFadeRule.DefaultFadeToPercent,
             new ConfigDescription(
-                "Mounted rule: how far the bubbles dim, in percent of their normal appearance (100 = not at all, " +
-                "0 = invisible).",
+                "Mounted rule: how far the bubbles dim, in percent of their normal appearance (100 = not at all, 0 = " +
+                "invisible).",
                 fadeTo)));
     }
 
@@ -206,26 +206,26 @@ internal sealed class BubbleFadeConfig
         }
 
         _aimingOn = Watch(config.Bind(Section, AimingOnKey, true,
-            "Aiming rule: your own bubble dims while you draw a bow (a charging staff cannot be told apart from " +
-            "the game's data)."));
+            "Aiming rule: your own bubble dims while you draw a bow (a charging staff cannot be told apart from the " +
+            "game's data)."));
         _aimingFadeTo = Watch(config.Bind(Section, AimingFadeToKey, BubbleFadeRule.DefaultFadeToPercent,
             new ConfigDescription(
-                "Aiming rule: how far your bubble dims, in percent of its normal appearance (100 = not at all, 0 " +
-                "= invisible).",
+                "Aiming rule: how far your bubble dims, in percent of its normal appearance (100 = not at all, 0 = " +
+                "invisible).",
                 fadeTo)));
         _buildingOn = Watch(config.Bind(Section, BuildingOnKey, true,
             "Building rule: your own bubble dims while you have the hammer out (build mode)."));
         _buildingFadeTo = Watch(config.Bind(Section, BuildingFadeToKey, BubbleFadeRule.DefaultFadeToPercent,
             new ConfigDescription(
-                "Building rule: how far your bubble dims, in percent of its normal appearance (100 = not at all, " +
-                "0 = invisible).",
+                "Building rule: how far your bubble dims, in percent of its normal appearance (100 = not at all, 0 = " +
+                "invisible).",
                 fadeTo)));
         _nightOn = Watch(config.Bind(Section, NightOnKey, true,
             "Night rule: at night every bubble dims."));
         _nightFadeTo = Watch(config.Bind(Section, NightFadeToKey, BubbleFadeRule.DefaultFadeToPercent,
             new ConfigDescription(
-                "Night rule: how far the bubbles dim, in percent of their normal appearance (100 = not at all, 0 " +
-                "= invisible).",
+                "Night rule: how far the bubbles dim, in percent of their normal appearance (100 = not at all, 0 = " +
+                "invisible).",
                 fadeTo)));
     }
 
@@ -306,11 +306,11 @@ internal sealed class BubbleFadeConfig
         };
         ModLog.Verbose(
             $"BubbleFadeConfig: auto-fade {(Current.Enabled ? "on" : "off")}, blend {Current.BlendSeconds:0.##} s; " +
-            $"crowd {Describe(Current.Crowd)} from {Current.CrowdCount} character(s) " +
-            $"within {Current.CrowdRadiusMetres:0.#} m; interior {Describe(Current.Interior)}; " +
-            $"camera {Describe(Current.CameraClose)} from {Current.CameraStartMetres:0.#} m; " +
-            $"mounted {Describe(Current.Mounted)}; aiming {Describe(Current.Aiming)}; " +
-            $"building {Describe(Current.Building)}; night {Describe(Current.Night)}");
+            $"crowd {Describe(Current.Crowd)} from {Current.CrowdCount} character(s) within " +
+            $"{Current.CrowdRadiusMetres:0.#} m; interior {Describe(Current.Interior)}; camera " +
+            $"{Describe(Current.CameraClose)} from {Current.CameraStartMetres:0.#} m; mounted " +
+            $"{Describe(Current.Mounted)}; aiming {Describe(Current.Aiming)}; building {Describe(Current.Building)}; " +
+            $"night {Describe(Current.Night)}");
     }
 
     private static string Describe(BubbleFadeRule rule)

@@ -18,9 +18,8 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal sealed class BubbleColorSettings
 {
-    private const int Number22 = 2;
+    private const int BracketCount = 2;
 
-    private const int Number2 = 2;
 
     private const string PlayerPrefix = " - Player: ";
 
@@ -311,8 +310,8 @@ internal sealed class BubbleColorSettings
         if (RuleLog.IsOn())
         {
             ModLog.Every("BubbleColorSettings.RestoreSavedPlayers", RuleLog.StatusSeconds,
-                $"BubbleColorSettings.RestoreSavedPlayers: reading the saved player sections of the config " +
-                $"file, {Kinds.Length} bubble kind(s)");
+                $"BubbleColorSettings.RestoreSavedPlayers: reading the saved player sections of the config file, " +
+                $"{Kinds.Length} bubble kind(s)");
         }
 
         foreach (string section in SavedSections())
@@ -365,9 +364,9 @@ internal sealed class BubbleColorSettings
                 string text = line.Trim();
                 // a header written by version 1.0.0 carries the old kind name: the player's row is restored under
                 // today's name
-                if (text.Length > Number2 && text[0] == '[' && text[text.Length - 1] == ']')
+                if (text.Length > BracketCount && text[0] == '[' && text[text.Length - 1] == ']')
                 {
-                    sections.Add(BubbleSections.Migrate(text.Substring(1, text.Length - Number22)));
+                    sections.Add(BubbleSections.Migrate(text.Substring(1, text.Length - BracketCount)));
                 }
             }
         }
@@ -375,17 +374,15 @@ internal sealed class BubbleColorSettings
         {
             ModLog.Warn(
                 $"BubbleColorSettings: reading the section headers of '{Path.GetFileName(_config.ConfigFilePath)}' " +
-                $"failed - {e.GetType().FullName}: {e.Message}. " +
-                $"Player rows of earlier sessions are not restored now ({sections.Count} header(s) read); a player's " +
-                $"row comes back when the player is seen again.");
+                $"failed - {e.GetType().FullName}: {e.Message}. Player rows of earlier sessions are not restored now " +
+                $"({sections.Count} header(s) read); a player's row comes back when the player is seen again.");
         }
         catch (UnauthorizedAccessException e)
         {
             ModLog.Warn(
-                $"BubbleColorSettings: no read access to '{Path.GetFileName(_config.ConfigFilePath)}' " +
-                $"- {e.GetType().FullName}: {e.Message}. " +
-                "Player rows of earlier sessions are not restored now; check that the config file is not " +
-                "read-protected.");
+                $"BubbleColorSettings: no read access to '{Path.GetFileName(_config.ConfigFilePath)}' - " +
+                $"{e.GetType().FullName}: {e.Message}. Player rows of earlier sessions are not restored now; check " +
+                $"that the config file is not read-protected.");
         }
 
         {

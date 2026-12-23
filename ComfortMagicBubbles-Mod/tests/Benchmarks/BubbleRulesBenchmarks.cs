@@ -7,6 +7,7 @@ namespace ComfortMagicBubbles.Benchmarks;
 /// ZNetScene.CreateObject) and for every start-effect object, so it must stay cheap and allocation-light for names that
 /// are no bubble. Inputs are the object names the game really passes: an ordinary creature, a piece, and the three
 /// bubbles (instances carry "(Clone)").
+// Runs: loaded object
 [MemoryDiagnoser]
 public class BubbleRulesBenchmarks
 {

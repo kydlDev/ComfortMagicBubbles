@@ -64,8 +64,8 @@ internal static class BubbleWearer
         if (RuleLog.IsOn())
         {
             ModLog.Every("BubbleWearer.MeasureCamera:done", RuleLog.StatusSeconds,
-                $"BubbleWearer.MeasureCamera: returns, radius {facts.BubbleRadiusMetres}, " +
-                $"distance {facts.CameraDistanceMetres}");
+                $"BubbleWearer.MeasureCamera: returns, radius {facts.BubbleRadiusMetres}, distance " +
+                $"{facts.CameraDistanceMetres}");
         }
     }
 }

@@ -131,10 +131,8 @@ internal readonly struct BubbleLook : IEquatable<BubbleLook>
 
     /// <summary>
     ///     The brightness the bubble's light gets, from the game's own intensity (D-016: the light dims with Opacity, 0
-    ///     % = no
-    ///     light;
-    ///     D-019: the auto-fade dims it too, the Night rule only the light). Expected outcome: a value between 0 and
-    ///     the original.
+    ///     % = no light; D-019: the auto-fade dims it too, the Night rule only the light). Expected outcome: a value
+    ///     between 0 and the original.
     /// </summary>
     internal float ScaleIntensity(float gameIntensity)
     {

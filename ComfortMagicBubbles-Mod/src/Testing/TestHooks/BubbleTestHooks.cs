@@ -19,8 +19,8 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static partial class BubbleTestHooks
 {
-    private const float Number255 = 255f;
-    private const float Number100 = 100f;
+    private const float ByteMax = 255f;
+    private const float PercentScale = 100f;
 
     private static readonly Dictionary<string, string> PrefabOf = new()
     {
@@ -53,9 +53,8 @@ internal static partial class BubbleTestHooks
 
         SEMan sem = player.GetSEMan();
         ModLog.Verbose(
-            $"BubbleTestHooks: give {effect} to '{player.GetPlayerName()}' (id {player.GetInstanceID()}, " +
-            $"local {player == Player.m_localPlayer}, owner {player.IsOwner()}), already " +
-            $"on {sem.HaveStatusEffect(hash)}");
+            $"BubbleTestHooks: give {effect} to '{player.GetPlayerName()}' (id {player.GetInstanceID()}, local " +
+            $"{player == Player.m_localPlayer}, owner {player.IsOwner()}), already on {sem.HaveStatusEffect(hash)}");
         sem.RemoveStatusEffect(hash, true);
         StatusEffect added = sem.AddStatusEffect(hash);
         return added != null ? "added" : Reason($"'{effect}' was not added to {player.GetPlayerName()}");
@@ -144,7 +143,7 @@ internal static partial class BubbleTestHooks
         }
 
         float alpha = material.HasProperty("_Opacity") ? material.GetFloat("_Opacity") : material.GetColor("_Color").a;
-        return Mathf.RoundToInt(alpha * Number100).ToString();
+        return Mathf.RoundToInt(alpha * PercentScale).ToString();
     }
 
     /// Whether the bubble's sphere is switched on: "True" / "False", or "none" / "no sphere".
@@ -241,7 +240,7 @@ internal static partial class BubbleTestHooks
         }
 
         Color c = renderer.sharedMaterial.GetColor("_Color");
-        return HexOf(c) + "/" + Mathf.RoundToInt(c.a * Number100);
+        return HexOf(c) + "/" + Mathf.RoundToInt(c.a * PercentScale);
     }
 
     /// Removes the simulated replicated bubble.
@@ -286,8 +285,7 @@ internal static partial class BubbleTestHooks
         // ZNetScene.Destroy queues the ZDO's removal (ZDOMan sends it on its next update), so the ZDO can still be
         // listed for a frame here
         ModLog.Verbose(
-            "BubbleTestHooks: replica removed " +
-            "(" + (zdo == null
+            "BubbleTestHooks: replica removed (" + (zdo == null
                 ? "it had no network object"
                 : "network object " + zdo.m_uid + " removed through ZNetScene.Destroy") + ")");
         return _replica == null;
@@ -348,10 +346,9 @@ internal static partial class BubbleTestHooks
         }
 
         return
-            $"{text} pattern {m.GetFloat("_Pattern"):0.#} density {m.GetFloat("_Density"):0.##} " +
-            $"strength {m.GetFloat("_Strength"):0.##} " +
-            $"speed {m.GetFloat("_Speed"):0.##} reflection {m.GetFloat("_Reflection"):0.###} " +
-            $"distortion {m.GetFloat("_Distortion"):0.###}";
+            $"{text} pattern {m.GetFloat("_Pattern"):0.#} density {m.GetFloat("_Density"):0.##} strength " +
+            $"{m.GetFloat("_Strength"):0.##} speed {m.GetFloat("_Speed"):0.##} reflection " +
+            $"{m.GetFloat("_Reflection"):0.###} distortion {m.GetFloat("_Distortion"):0.###}";
     }
 
     /// Lists the shader properties of a bubble's sphere material with their current values (name:type=value, comma
@@ -436,9 +433,9 @@ internal static partial class BubbleTestHooks
     /// "#RRGGBB" of a colour.
     private static string HexOf(Color c)
     {
-        return "#" + Mathf.RoundToInt(c.r * Number255).ToString("X2") +
-               Mathf.RoundToInt(c.g * Number255).ToString("X2") +
-               Mathf.RoundToInt(c.b * Number255).ToString("X2");
+        return "#" + Mathf.RoundToInt(c.r * ByteMax).ToString("X2") +
+               Mathf.RoundToInt(c.g * ByteMax).ToString("X2") +
+               Mathf.RoundToInt(c.b * ByteMax).ToString("X2");
     }
 
     internal static string Reason(string entry)

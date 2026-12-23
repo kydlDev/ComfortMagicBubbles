@@ -39,8 +39,8 @@ internal sealed class BubbleLights
             _gameIntensities[i] = BaseIntensity(_lights[i]);
             ModLog.Verbose(
                 $"BubbleLights: '{bubble.name}' light '{_lights[i].name}': game colour {_gameColors[i]}, game " +
-                $"brightness {_gameIntensities[i]:0.##}, " +
-                $"flicker {(_flickers[i] != null ? "yes (brightness goes through its base value)" : "no")}");
+                $"brightness {_gameIntensities[i]:0.##}, flicker " +
+                $"{(_flickers[i] != null ? "yes (brightness goes through its base value)" : "no")}");
         }
     }
 

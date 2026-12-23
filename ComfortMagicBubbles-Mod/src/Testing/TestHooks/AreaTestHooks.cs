@@ -98,8 +98,8 @@ internal static class AreaTestHooks
 
             ItemDrop.ItemData.SharedData shared = drop.m_itemData.m_shared;
             list.Add(
-                $"{prefab.name} [{shared.m_itemType}] 1st {Describe(shared.m_attack)} " +
-                $"2nd {Describe(shared.m_secondaryAttack)}");
+                $"{prefab.name} [{shared.m_itemType}] 1st {Describe(shared.m_attack)} 2nd " +
+                $"{Describe(shared.m_secondaryAttack)}");
         }
 
         string text = string.Join(" | ", list);

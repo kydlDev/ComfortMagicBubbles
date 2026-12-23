@@ -170,9 +170,8 @@ internal sealed class BubblesFeature : IFeature
         }
 
         ModLog.Verbose(
-            $"BubblesFeature: appearance setting " +
-            $"[{e.ChangedSetting.Definition.Section}] {e.ChangedSetting.Definition.Key} changed - restyling the " +
-            $"bubbles on screen");
+            $"BubblesFeature: appearance setting [{e.ChangedSetting.Definition.Section}] " +
+            $"{e.ChangedSetting.Definition.Key} changed - restyling the bubbles on screen");
         Restyle();
     }
 
@@ -197,17 +196,16 @@ internal sealed class BubblesFeature : IFeature
             // Last resort: no exception type is known to happen here yet. The first type that shows up in a log gets
             // its own catch above this one.
             ModLog.Error(
-                $"BubblesFeature: restyling the bubbles on screen after a settings change failed " +
-                $"- {ex.GetType().FullName}: {ex.Message}. " +
-                $"Bubbles already on screen keep their previous appearance; new bubbles get the new " +
-                $"settings. {ex.StackTrace}");
+                $"BubblesFeature: restyling the bubbles on screen after a settings change failed - " +
+                $"{ex.GetType().FullName}: {ex.Message}. Bubbles already on screen keep their previous appearance; " +
+                $"new bubbles get the new settings. {ex.StackTrace}");
         }
     }
 
     /// <summary>
     ///     The colour row for one bubble. For another player it first makes sure the player has a row (D-009). Expected
-    ///     outcome: the row that applies;
-    ///     <see cref="BubbleColorChoice.UseGameColor" /> true means "do not touch the bubble".
+    ///     outcome: the row that applies; <see cref="BubbleColorChoice.UseGameColor" /> true means "do not touch the
+    ///     bubble".
     /// </summary>
     internal BubbleColorChoice Choose(BubbleKind kind, BubbleTarget target, string playerName)
     {

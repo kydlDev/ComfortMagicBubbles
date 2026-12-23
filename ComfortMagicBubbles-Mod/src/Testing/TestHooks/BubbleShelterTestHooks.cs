@@ -14,10 +14,10 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class BubbleShelterTestHooks
 {
-    private const float Number270 = 270f;
+    private const float LeftWallYaw = 270f;
     private const float QuarterTurnDegrees = 90f;
     private const float HalfTurnDegrees = 180f;
-    private const int Number2 = 2;
+    private const int WallLevels = 2;
 
     private const string WallPrefab = "woodwall", RoofPrefab = "wood_roof";
     private const float HalfWidth = 1f, WallCentreHeight = 1f, WallHeight = 2f, RoofHeight = 3f;
@@ -53,13 +53,13 @@ internal static class BubbleShelterTestHooks
 
         Vector3 feet = player.transform.position;
         feet.y = ZoneSystem.instance.GetGroundHeight(feet);
-        for (int level = 0; level < Number2; level++)
+        for (int level = 0; level < WallLevels; level++)
         {
             float height = WallCentreHeight + level * WallHeight;
             Place(wall, feet + new Vector3(0f, height, HalfWidth), 0f);
             Place(wall, feet + new Vector3(0f, height, -HalfWidth), HalfTurnDegrees);
             Place(wall, feet + new Vector3(HalfWidth, height, 0f), QuarterTurnDegrees);
-            Place(wall, feet + new Vector3(-HalfWidth, height, 0f), Number270);
+            Place(wall, feet + new Vector3(-HalfWidth, height, 0f), LeftWallYaw);
         }
 
         Place(roof, feet + new Vector3(0f, RoofHeight, 0f), 0f);
@@ -80,9 +80,9 @@ internal static class BubbleShelterTestHooks
 
         var t = Traverse.Create(player);
         ModLog.Info(
-            $"BubbleTestHooks: shelter state - InShelter {player.InShelter()}, under " +
-            $"roof {t.Field("m_underRoof").GetValue()}, cover {t.Field("m_coverPercentage").GetValue()}, hut " +
-            $"pieces {Hut.Count}");
+            $"BubbleTestHooks: shelter state - InShelter {player.InShelter()}, under roof " +
+            $"{t.Field("m_underRoof").GetValue()}, cover {t.Field("m_coverPercentage").GetValue()}, hut pieces " +
+            $"{Hut.Count}");
         return (player.InShelter() ? "sheltered" : "open sky") + (player.InInterior() ? ", indoors" : "");
     }
 

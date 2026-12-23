@@ -45,8 +45,8 @@ internal sealed class BubbleFadeTracker
         if (causes != _causes)
         {
             ModLog.State($"auto-fade rules of {label}", _causes.ToString(), causes.ToString(),
-                $"target {target}, camera {facts.CameraDistanceMetres:0.0} m from the centre, " +
-                $"radius {facts.BubbleRadiusMetres:0.0} m; {BubbleSituation.Describe()}");
+                $"target {target}, camera {facts.CameraDistanceMetres:0.0} m from the centre, radius " +
+                $"{facts.BubbleRadiusMetres:0.0} m; {BubbleSituation.Describe()}");
             _causes = causes;
         }
 

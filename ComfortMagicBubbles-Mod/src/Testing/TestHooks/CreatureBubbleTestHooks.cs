@@ -21,7 +21,7 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class CreatureBubbleTestHooks
 {
-    private const float Number2p5 = 2.5f;
+    private const float CreatureDistance = 2.5f;
 
     /// <summary>
     ///     Tameable.Tame is private; the game's public entry (its "tame" console command) tames every tameable creature
@@ -50,9 +50,9 @@ internal static class CreatureBubbleTestHooks
         FlightRecorder.Track(creature, $"test creature '{tag}' ({prefab})",
             () => creature != null ? $"tamed {creature.IsTamed()}" : "gone");
         ModLog.Info(
-            $"CreatureBubbleTestHooks: spawned {prefab} as '{tag}' " +
-            $"at {at:F1}, {Vector3.Distance(at, Player.m_localPlayer.transform.position):0.0} m from the player, " +
-            $"tamed {creature.IsTamed()}, owner {creature.IsOwner()}");
+            $"CreatureBubbleTestHooks: spawned {prefab} as '{tag}' at {at:F1}, " +
+            $"{Vector3.Distance(at, Player.m_localPlayer.transform.position):0.0} m from the player, tamed " +
+            $"{creature.IsTamed()}, owner {creature.IsOwner()}");
         return "spawned";
     }
 
@@ -78,9 +78,8 @@ internal static class CreatureBubbleTestHooks
         }
 
         ModLog.Info(
-            $"CreatureBubbleTestHooks: '{tag}' ({creature.name}) tamed " +
-            $"through {(tameable != null ? "Tameable.TameAllInArea" : "Character.SetTamed")}: " +
-            $"tamed {creature.IsTamed()}");
+            $"CreatureBubbleTestHooks: '{tag}' ({creature.name}) tamed through " +
+            $"{(tameable != null ? "Tameable.TameAllInArea" : "Character.SetTamed")}: tamed {creature.IsTamed()}");
         return creature.IsTamed() ? "tamed" : Reason($"'{tag}' is still wild after taming");
     }
 
@@ -102,8 +101,8 @@ internal static class CreatureBubbleTestHooks
 
         SEMan effects = creature.GetSEMan();
         ModLog.Verbose(
-            $"CreatureBubbleTestHooks: give {effect} to '{tag}' ({creature.name}, tamed {creature.IsTamed()}, " +
-            $"owner {creature.IsOwner()}), already on {effects.HaveStatusEffect(hash)}");
+            $"CreatureBubbleTestHooks: give {effect} to '{tag}' ({creature.name}, tamed {creature.IsTamed()}, owner " +
+            $"{creature.IsOwner()}), already on {effects.HaveStatusEffect(hash)}");
         effects.RemoveStatusEffect(hash, true);
         return effects.AddStatusEffect(hash) != null ? "added" : Reason($"'{effect}' was not added to '{tag}'");
     }
@@ -150,8 +149,8 @@ internal static class CreatureBubbleTestHooks
         view.GetZDO().Set(ZDOVars.s_haveSaddleHash, true);
         AccessTools.Method(typeof(Tameable), "RPC_SetSaddle")?.Invoke(tameable, new object[] { 0L, true });
         ModLog.Info(
-            $"CreatureBubbleTestHooks: '{tag}' ({creature.name}) SetSaddle sent, have " +
-            $"saddle {Private(tameable, "HaveSaddle")}");
+            $"CreatureBubbleTestHooks: '{tag}' ({creature.name}) SetSaddle sent, have saddle " +
+            $"{Private(tameable, "HaveSaddle")}");
         return "saddled";
     }
 
@@ -173,14 +172,13 @@ internal static class CreatureBubbleTestHooks
             return Reason($"'{tag}' ({creature.name}) has no game saddle (Sadle)");
         }
 
-        creature.transform.position = player.transform.position + player.transform.forward * Number2p5;
+        creature.transform.position = player.transform.position + player.transform.forward * CreatureDistance;
         Physics.SyncTransforms();
         Tameable tameable = creature.GetComponent<Tameable>();
         bool accepted = saddle.Interact(player, false, false);
         ModLog.Info(
-            $"CreatureBubbleTestHooks: '{tag}' ({creature.name}) Sadle.Interact accepted {accepted}, " +
-            $"tamed {creature.IsTamed()}, have " +
-            $"saddle {tameable != null && Private(tameable, "HaveSaddle") is true}, " +
+            $"CreatureBubbleTestHooks: '{tag}' ({creature.name}) Sadle.Interact accepted {accepted}, tamed " +
+            $"{creature.IsTamed()}, have saddle {tameable != null && Private(tameable, "HaveSaddle") is true}, " +
             $"distance {Vector3.Distance(player.transform.position, saddle.transform.position):0.0} m, in use " +
             $"distance {Private(saddle, "InUseDistance", player)}");
         if (!accepted)
@@ -200,9 +198,9 @@ internal static class CreatureBubbleTestHooks
         return accepted
             ? "requested"
             : Reason(
-                $"Sadle.Interact refused '{tag}' (tamed {creature.IsTamed()}, have " +
-                $"saddle {tameable != null && Private(tameable, "HaveSaddle") is true}, in use " +
-                $"distance {Private(saddle, "InUseDistance", player)})");
+                $"Sadle.Interact refused '{tag}' (tamed {creature.IsTamed()}, have saddle " +
+                $"{tameable != null && Private(tameable, "HaveSaddle") is true}, in use distance " +
+                $"{Private(saddle, "InUseDistance", player)})");
     }
 
     /// Whether the player rides that creature on the game's saddle right now.

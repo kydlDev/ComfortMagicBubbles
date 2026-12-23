@@ -128,10 +128,9 @@ internal static class BubbleStyler
         if (ModLog.DebugOn)
         {
             ModLog.Verbose(
-                $"BubbleStyler: start effects of '{effect.name}' " +
-                $"on {(character != null ? character.name : "nobody")}: " +
-                $"{(instances != null ? instances.Length : 0)} instance(s), {styled} bubble(s) styled, feature " +
-                $"running {Running}");
+                $"BubbleStyler: start effects of '{effect.name}' on " +
+                $"{(character != null ? character.name : "nobody")}: {(instances != null ? instances.Length : 0)} " +
+                $"instance(s), {styled} bubble(s) styled, feature running {Running}");
         }
     }
 

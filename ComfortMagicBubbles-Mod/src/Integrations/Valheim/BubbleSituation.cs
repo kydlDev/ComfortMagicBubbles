@@ -182,8 +182,8 @@ internal static class BubbleSituation
         if (RuleLog.IsOn())
         {
             ModLog.Every("BubbleSituation.ReadPlayerFacts", RuleLog.StatusSeconds,
-                $"BubbleSituation.ReadPlayerFacts: player {_hasPlayer}, indoors {_indoors}, riding {_riding}, " +
-                $"aiming {_aiming}, building {_building}, night {_night}");
+                $"BubbleSituation.ReadPlayerFacts: player {_hasPlayer}, indoors {_indoors}, riding {_riding}, aiming " +
+                $"{_aiming}, building {_building}, night {_night}");
         }
     }
 
@@ -243,8 +243,8 @@ internal static class BubbleSituation
             ModLog.State("bubble surroundings",
                 $"{_lastCrowd} bubbled player(s) / tame(s), indoors {_lastIndoors}, {SituationText(_lastFlags)}",
                 $"{Crowd.Count} bubbled player(s) / tame(s), indoors {_indoors}, {SituationText(flags)}",
-                $"counted within {_radius:0.#} m of the local player " +
-                $"at {_centre:F0}, {StyledBubble.LiveBubbles.Count} bubble(s) on screen");
+                $"counted within {_radius:0.#} m of the local player at {_centre:F0}, " +
+                $"{StyledBubble.LiveBubbles.Count} bubble(s) on screen");
             _lastCrowd = Crowd.Count;
             _lastIndoors = _indoors;
             _lastFlags = flags;
@@ -316,8 +316,8 @@ internal static class BubbleSituation
         }
 
         return
-            $"riding {(flags & RidingFlag) != 0}, aiming {(flags & AimingFlag) != 0}, " +
-            $"building {(flags & BuildingFlag) != 0}, night {(flags & NightFlag) != 0}";
+            $"riding {(flags & RidingFlag) != 0}, aiming {(flags & AimingFlag) != 0}, building " +
+            $"{(flags & BuildingFlag) != 0}, night {(flags & NightFlag) != 0}";
     }
 
     /// <summary>

@@ -13,10 +13,9 @@ namespace ComfortMagicBubbles.Integrations.Unity;
 /// </summary>
 internal static class BubbleScreenMeter
 {
-    private const int Number50 = 50;
-    private const float Number2552 = 255f;
+    private const int FewestPixels = 50;
+    private const float ByteMax = 255f;
 
-    private const float Number255 = 255f;
 
     /// <summary>
     ///     Renders the camera into a texture of <paramref name="width" /> pixels and averages min(R, G, B)
@@ -67,15 +66,15 @@ internal static class BubbleScreenMeter
                 }
 
                 Color32 c = colours[y * w + x];
-                sum += Mathf.Min(c.r, Mathf.Min(c.g, c.b)) / Number255;
-                sr += c.r / Number255;
-                sg += c.g / Number2552;
-                sb += c.b / Number2552;
+                sum += Mathf.Min(c.r, Mathf.Min(c.g, c.b)) / ByteMax;
+                sr += c.r / ByteMax;
+                sg += c.g / ByteMax;
+                sb += c.b / ByteMax;
                 pixels++;
             }
         }
 
-        if (pixels < Number50)
+        if (pixels < FewestPixels)
         {
             why = $"only {pixels} pixel(s) of the bubble on screen (radius {radius:0.0} px)";
             if (RuleLog.IsOn())
@@ -92,8 +91,8 @@ internal static class BubbleScreenMeter
         if (RuleLog.IsOn())
         {
             ModLog.Every("BubbleScreenMeter.Measure:62", RuleLog.StatusSeconds,
-                $"BubbleScreenMeter.Measure: returns true, whiteness {whiteness:0.000} over {pixels} pixel(s), " +
-                $"mean {mean}");
+                $"BubbleScreenMeter.Measure: returns true, whiteness {whiteness:0.000} over {pixels} pixel(s), mean " +
+                $"{mean}");
         }
 
         return true;
