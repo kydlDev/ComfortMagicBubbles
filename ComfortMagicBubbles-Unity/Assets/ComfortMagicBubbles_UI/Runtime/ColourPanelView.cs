@@ -29,17 +29,21 @@ internal static class ColourPanelView
         panel.style.flexShrink = 0;
         // T-012 (user 2026-11-27): the bubble's design in 3D, so people see what to expect; it follows the pattern,
         // reflection, opacity and distortion settings.
-        if (kind.MakeScene != null)
+        if (kind.MakeModel != null)
         {
-            panel.Add(ModelViewportView.Build("Bubble design - " + kind.Title, kind.ModelId, kind.MakeScene,
-                kind.Viewer ?? new ViewerSettings(),
-                "Drag to turn the bubble, mouse wheel to zoom. Shows the design only (any colour); it follows the " +
-                "settings above.",
-                "Reset view", "The preview is not available here."));
+            var viewer = new KyViewer(kind.MakeModel, new KyViewerOptions
+            {
+                Settings = kind.Viewer,
+                Hint = UiText.Shown("comfortmagicbubbles_preview_hint"),
+                ResetText = UiText.Shown("comfortmagicbubbles_preview_reset"),
+                Unavailable = UiText.Shown("comfortmagicbubbles_preview_none")
+            });
+            panel.Add(viewer.Root);
+            viewer.Show(kind.ModelId, string.Format(UiText.Shown("comfortmagicbubbles_preview_title"), kind.Title));
         }
 
-        panel.Add(UiControls.Heading("Colour - " + kind.Title));
-        panel.Add(UiControls.Note(UiText.English("comfortmagicbubbles_colour_help")));
+        panel.Add(UiControls.Heading(string.Format(UiText.Shown("comfortmagicbubbles_colour_title"), kind.Title)));
+        panel.Add(UiControls.Note(UiText.Shown("comfortmagicbubbles_colour_help")));
         foreach (BubbleRowPage row in kind.Rows)
         {
             panel.Add(Row(row));
@@ -103,10 +107,10 @@ internal static class ColourPanelView
             _panel.style.display = DisplayStyle.None;
             _panel.Add(_picker.Root);
 
-            Button apply = UiControls.Button(UiText.English("comfortmagicbubbles_colour_apply"), Apply, true);
+            Button apply = UiControls.Button(UiText.Shown("comfortmagicbubbles_colour_apply"), Apply, true);
             _panel.Add(UiControls.Line(apply,
-                UiControls.Note(UiText.English("comfortmagicbubbles_colour_apply_note"))));
-            Button edit = UiControls.Button(UiText.English("comfortmagicbubbles_colour_pick"), () => SetOpen(!_open));
+                UiControls.Note(UiText.Shown("comfortmagicbubbles_colour_apply_note"))));
+            Button edit = UiControls.Button(UiText.Shown("comfortmagicbubbles_colour_pick"), () => SetOpen(!_open));
 
             // Fixed names so TestLab drives this row like a player (click / type by object name): CmbPick_<Row>,
             // CmbHex_<Row>, CmbApply_<Row>.
@@ -131,13 +135,13 @@ internal static class ColourPanelView
             }
 
             _swatch.style.opacity = _useGame ? Number0p35 : 1f;
-            _swatch.tooltip = _saved + (_useGame ? " (not used while 'Default color' is on)" : "");
+            _swatch.tooltip = _saved + (_useGame ? UiText.Shown("comfortmagicbubbles_colour_unused") : "");
         }
 
         private void ShowToggle(bool on)
         {
             _toggleSlot.Clear();
-            _toggleSlot.Add(UiControls.Toggle(UiText.English("comfortmagicbubbles_colour_default"), on, v =>
+            _toggleSlot.Add(UiControls.Toggle(UiText.Shown("comfortmagicbubbles_colour_default"), on, v =>
             {
                 _useGame = v;
                 _row.OnUseGame(v);

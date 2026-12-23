@@ -9,10 +9,6 @@
     <RootNamespace>ComfortMagicBubbles.Tests.Unit</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- shared 3D viewer (from WhipItUp, user 2026-10-27): its pure math is tested here -->
-    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerSettings.cs" Link="Ui\ViewerSettings.cs" />
-    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerMath.cs" Link="Ui\ViewerMath.cs" />
-    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\ViewerOrbit.cs" Link="Ui\ViewerOrbit.cs" />
   </ItemGroup>
   <!-- test-quality runs (KydlQuality=true): Stryker mutates the MOD project, so the tests must use the mod's own types, not a linked copy (MISTAKES 2026-10-30) -->
   <ItemGroup Condition="'$(KydlQuality)' == 'true'">

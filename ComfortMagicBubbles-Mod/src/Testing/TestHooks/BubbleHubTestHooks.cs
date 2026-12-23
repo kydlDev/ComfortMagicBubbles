@@ -90,52 +90,21 @@ internal static partial class BubbleTestHooks
         return $"scrolled {count} view(s)";
     }
 
-    /// The 3D design preview of a staff's Colour panel (T-012), made and rendered like the panel does it: "shown True,
-    /// texture 256x256, rendered True, preview bubbles N" (N = preview bubbles alive while it is shown), or a reason.
-    /// The scene is disposed again.
+    /// The 3D design preview of the open Colour panel (T-012): "drawn True, preview bubbles N" (N = preview bubbles alive
+    /// while it is shown). After the hub is closed: "drawn False, preview bubbles 0".
     [TestHook("ComfortMagicBubbles.bubble.hubPreview")]
-    private static string HubPreview(string kind)
+    private static string HubPreview()
     {
-        if (RuleLog.IsOn())
+        bool drawn = false;
+        foreach (UIDocument document in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
         {
-            ModLog.Verbose($"BubbleTestHooks.HubPreview(kind={kind})");
+            Image view = document.rootVisualElement?.Q<Image>("kydl-viewport-image");
+            drawn |= view != null && view.image != null && view.image.width > 0;
         }
 
-        BubbleKindPage page = HubKind(kind);
-        if (page == null || page.MakeScene == null)
-        {
-            string hubPreviewResult = page == null ? "no such kind or the feature is off" : "the page has no preview";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"BubbleTestHooks.HubPreview: returns {hubPreviewResult} (line 70)");
-            }
-
-            return hubPreviewResult;
-        }
-
-        IModelScene scene = page.MakeScene();
-        try
-        {
-            bool shown = scene.Show(page.ModelId);
-            bool sized = scene.Resize(256, 256);
-            bool rendered = scene.Render(20f, 12f, 1f, 0f, 0f, 0f);
-            int previews = CountPreviews();
-            string texture = TextureSize(scene);
-            {
-                string hubPreviewValue =
-                    $"shown {shown}, sized {sized}, texture {texture}, rendered {rendered}, preview bubbles {previews}";
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"BubbleTestHooks.HubPreview: returns {hubPreviewValue} (line 79)");
-                }
-
-                return hubPreviewValue;
-            }
-        }
-        finally
-        {
-            scene.Dispose();
-        }
+        string text = $"drawn {drawn}, preview bubbles {CountPreviews()}";
+        ModLog.Info("BubbleTestHooks.HubPreview: " + text);
+        return text;
     }
 
     private static int CountPreviews()
@@ -147,11 +116,6 @@ internal static partial class BubbleTestHooks
         }
 
         return previews;
-    }
-
-    private static string TextureSize(IModelScene scene)
-    {
-        return scene.Texture != null ? scene.Texture.width + "x" + scene.Texture.height : "none";
     }
 
     private static BubbleKindPage HubKind(string kind)

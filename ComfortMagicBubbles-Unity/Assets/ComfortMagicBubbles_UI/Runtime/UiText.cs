@@ -1,5 +1,6 @@
 // UiText.cs - Player-facing text of the mod, English only (user rule: no other languages). Shared by ...
 
+using System;
 using System.Collections.Generic;
 
 namespace ComfortMagicBubbles.Ui;
@@ -26,11 +27,26 @@ internal static class UiText
         { "comfortmagicbubbles_colour_default", "Default color" },
         { "comfortmagicbubbles_colour_apply", "Apply" },
         { "comfortmagicbubbles_colour_pick", "Pick colour" },
-        { "comfortmagicbubbles_zoom_in", "+" },
-        { "comfortmagicbubbles_zoom_out", "-" },
-        { "comfortmagicbubbles_reset", "Reset" }
+        { "comfortmagicbubbles_colour_title", "Colour - {0}" },
+        { "comfortmagicbubbles_colour_unused", " (not used while 'Default color' is on)" },
+        { "comfortmagicbubbles_preview_title", "Bubble design - {0}" },
+        {
+            "comfortmagicbubbles_preview_hint",
+            "Drag to turn the bubble, mouse wheel to zoom. Shows the design only (any colour); it follows the settings " +
+            "above."
+        },
+        { "comfortmagicbubbles_preview_reset", "Reset view" },
+        { "comfortmagicbubbles_preview_none", "The preview is not available here." }
     };
 
+    /// Where the views get their texts: the English table in the Unity preview, KydlCore's Loc in the game (Plugin.Awake).
+    internal static Func<string, string> Source { get; set; } = English;
+
+    /// The text of that key as the player sees it.
+    internal static string Shown(string key)
+    {
+        return Source(key);
+    }
 
     /// English text (the Unity preview; the game reads the same table through KydlCore.Common.Loc).
     internal static string English(string key)

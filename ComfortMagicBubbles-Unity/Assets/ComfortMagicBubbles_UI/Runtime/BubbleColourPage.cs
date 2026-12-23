@@ -2,6 +2,8 @@
 
 using System;
 using System.Collections.Generic;
+using KydlCore.Ui;
+using UnityEngine;
 
 namespace ComfortMagicBubbles.Ui;
 
@@ -37,12 +39,12 @@ internal sealed class BubbleRowPage
 /// </summary>
 internal sealed class BubbleKindPage
 {
-    internal BubbleKindPage(string title, IList<BubbleRowPage> rows, Func<IModelScene> makeScene = null,
-        string modelId = null, ViewerSettings viewer = null)
+    internal BubbleKindPage(string title, IList<BubbleRowPage> rows, Func<string, GameObject> makeModel = null,
+        string modelId = null, KyViewerSettings viewer = null)
     {
         Title = title;
         Rows = rows ?? new List<BubbleRowPage>();
-        MakeScene = makeScene;
+        MakeModel = makeModel;
         ModelId = modelId;
         Viewer = viewer;
     }
@@ -54,11 +56,11 @@ internal sealed class BubbleKindPage
     ///     Makes the 3D preview of the bubble (T-012: the DESIGN only - shape, pattern, reflection); null = no preview
     ///     (the Unity preview and the unit tests).
     /// </summary>
-    internal Func<IModelScene> MakeScene { get; }
+    internal Func<string, GameObject> MakeModel { get; }
 
-    /// <summary>What the preview scene shows (the id the game side turns into a bubble).</summary>
+    /// <summary>What the preview shows (the id the game side turns into a bubble).</summary>
     internal string ModelId { get; }
 
     /// <summary>The viewer's settings; null = the defaults.</summary>
-    internal ViewerSettings Viewer { get; }
+    internal KyViewerSettings Viewer { get; }
 }

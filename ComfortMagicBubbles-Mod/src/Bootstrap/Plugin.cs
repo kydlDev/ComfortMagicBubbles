@@ -58,8 +58,8 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         int adminShared =
             ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
         _cfgWatcher = new ConfigReloader(Config);
-        Loc.Register(UiText
-            .En); // Ui. = ComfortMagicBubbles.Ui (the Unity project's views and texts, linked into the mod)
+        Loc.Register(UiText.En);
+        UiText.Source = key => Loc.T(key); // the views of the Unity project show the translated texts in the game
 
         Bundle = LoadBundle();
         // Harmony patches live in src/Integrations/Harmony (MIGRATION_DECISIONS A5); each one asks the FeatureRegistry

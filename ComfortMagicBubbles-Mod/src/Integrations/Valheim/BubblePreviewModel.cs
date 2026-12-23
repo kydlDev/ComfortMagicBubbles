@@ -18,7 +18,7 @@ namespace ComfortMagicBubbles.Integrations.Valheim;
 internal static class BubblePreviewModel
 {
     /// <summary>
-    ///     The model for a ModelViewerRig: `modelId` is the BubbleKind name. Expected outcome: the bubble, or null when
+    ///     The model for the 3D view: `modelId` is the BubbleKind name. Expected outcome: the bubble, or null when
     ///     the game's prefab is not there.
     /// </summary>
     internal static GameObject Make(string modelId)

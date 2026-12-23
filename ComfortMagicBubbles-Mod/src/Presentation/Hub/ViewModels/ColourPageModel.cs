@@ -5,10 +5,10 @@ using ComfortMagicBubbles.Configuration;
 using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
-using ComfortMagicBubbles.Integrations.Unity;
 using ComfortMagicBubbles.Integrations.Valheim;
 using ComfortMagicBubbles.Ui;
 using KydlCore.Common;
+using KydlCore.Ui;
 
 namespace ComfortMagicBubbles.Presentation.Hub.ViewModels;
 
@@ -39,13 +39,11 @@ internal static class ColourPageModel
                 hex => entries.SetHex(hex)));
         }
 
-        // T-012: the design preview; the scene is made when the panel is drawn and disposed by the viewport (one rig
-        // per tab open).
-        var viewer = new ViewerSettings { FrameHeight = 280f, Margin = 0.2f };
-        viewer.Clamp();
+        // T-012: the design preview; KydlCore makes the view when the panel is drawn and takes it away with the page.
+        var viewer = new KyViewerSettings { FrameHeight = 280f, Margin = 0.2f };
         {
             var build = new BubbleKindPage(BubbleLabels.Kind(kind), rows,
-                () => ViewerScene.Make(BubblePreviewModel.Make, viewer), kind.ToString(), viewer);
+                BubblePreviewModel.Make, kind.ToString(), viewer);
             if (RuleLog.IsOn())
             {
                 ModLog.Verbose($"ColourPageModel.Build: returns {build} (line 49)");

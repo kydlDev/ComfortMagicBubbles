@@ -1,0 +1,120 @@
+{
+  "name": "large-30-bubbles",
+  "description": "Thirty tamed boars, first without and then with a Staff of Protection bubble: what does a frame cost?",
+  "timeout": 240,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.arena",
+      "contains": "arena at"
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.largeBuild",
+      "args": {
+        "prefab": "Boar",
+        "count": 30
+      },
+      "expect": "built 30"
+    },
+    {
+      "do": "wait",
+      "seconds": 4
+    },
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.largeWatch",
+      "args": {
+        "seconds": 8
+      },
+      "expect": "watching"
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.largeFrame",
+      "args": {
+        "phase": "without bubbles"
+      },
+      "contains": "ms per frame",
+      "label": "without bubbles"
+    },
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.largeGive",
+      "args": {
+        "effect": "Staff_shield"
+      },
+      "expect": "given 30"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.largeBubbles",
+      "args": {
+        "effect": "Staff_shield"
+      },
+      "expect": 30
+    },
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.largeWatch",
+      "args": {
+        "seconds": 8
+      },
+      "expect": "watching"
+    },
+    {
+      "do": "wait",
+      "seconds": 9
+    },
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.largeFrame",
+      "args": {
+        "phase": "with bubbles"
+      },
+      "contains": "ms per frame",
+      "label": "with bubbles"
+    },
+    {
+      "do": "hook",
+      "name": "ComfortMagicBubbles.largeClear",
+      "contains": "cleared",
+      "label": "the herd is gone again"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "console",
+      "command": "killall"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "ComfortMagicBubbles"
+    }
+  ]
+}
