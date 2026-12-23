@@ -49,15 +49,13 @@ internal static class ModSettings
             ModLog.Verbose($"ModSettings.FeatureOn(ownEnable={ownEnable})");
         }
 
+        bool featureOn = On && (ownEnable == null || ownEnable.Value);
+        if (RuleLog.IsOn())
         {
-            bool featureOn = On && (ownEnable == null || ownEnable.Value);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModSettings.FeatureOn: returns {featureOn} (line 44)");
-            }
-
-            return featureOn;
+            ModLog.Verbose($"ModSettings.FeatureOn: returns {featureOn} (line 44)");
         }
+
+        return featureOn;
     }
 
     /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
@@ -183,14 +181,12 @@ internal static class ModSettings
                 ModLog.Verbose($"ModSettings.Tidy: returns 0 (line 164) - inputs (c={c})");
             }
 
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModSettings.Tidy: returns 0 (line 167) - inputs (c={c})");
-                }
-
-                return 0;
+                ModLog.Verbose($"ModSettings.Tidy: returns 0 (line 167) - inputs (c={c})");
             }
+
+            return 0;
         }
 
         _tidied = true;
@@ -202,15 +198,7 @@ internal static class ModSettings
                 ModLog.Verbose($"ModSettings.Tidy: returns {dropRemoved} (line 176)");
             }
 
-            {
-                int tidy = dropRemoved;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModSettings.Tidy: returns {tidy} (line 179)");
-                }
-
-                return tidy;
-            }
+            return dropRemoved;
         }
     }
 

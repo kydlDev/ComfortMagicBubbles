@@ -35,24 +35,13 @@ internal static class BubbleStyler
         GameObject[] instances = Instances(effect);
         int styled = StyleAll(instances, character);
         LogSpawned(effect, character, instances, styled);
+        int styleSpawned = styled;
+        if (RuleLog.IsOn())
         {
-            int styleSpawned = styled;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"BubbleStyler.StyleSpawned: returns {styleSpawned} (line 60)");
-            }
-
-            {
-                int styleSpawnedResult = styleSpawned;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleStyler.StyleSpawned:63", RuleLog.StatusSeconds,
-                        $"BubbleStyler.StyleSpawned: returns {styleSpawnedResult} (line 63)");
-                }
-
-                return styleSpawnedResult;
-            }
+            ModLog.Verbose($"BubbleStyler.StyleSpawned: returns {styleSpawned} (line 60)");
         }
+
+        return styleSpawned;
     }
 
     /// <summary>
@@ -77,25 +66,14 @@ internal static class BubbleStyler
                 $"initialised {initialised}, styled {applied}");
         }
 
+        bool styleResult = applied;
+        if (RuleLog.IsOn())
         {
-            bool styleResult = applied;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleStyler.Style:93", RuleLog.StatusSeconds,
-                    $"BubbleStyler.Style: returns {styleResult} (line 93)");
-            }
-
-            {
-                bool styleValue = styleResult;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleStyler.Style:96", RuleLog.StatusSeconds,
-                        $"BubbleStyler.Style: returns {styleValue} (line 96)");
-                }
-
-                return styleValue;
-            }
+            ModLog.Every("BubbleStyler.Style:93", RuleLog.StatusSeconds,
+                $"BubbleStyler.Style: returns {styleResult} (line 93)");
         }
+
+        return styleResult;
     }
 
     /// Styles the spawned bubbles of a wearer; 0 while the feature is off.
@@ -153,23 +131,12 @@ internal static class BubbleStyler
                 $"wearer for up to {WearerSearchSeconds:0.#} s");
         }
 
+        bool watchReplicated = watch && bubble.GetComponent<ReplicatedBubbleWatcher>() != null;
+        if (RuleLog.IsOn())
         {
-            bool watchReplicated = watch && bubble.GetComponent<ReplicatedBubbleWatcher>() != null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"BubbleStyler.WatchReplicated: returns {watchReplicated} (line 123)");
-            }
-
-            {
-                bool watchReplicatedResult = watchReplicated;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleStyler.WatchReplicated:126", RuleLog.StatusSeconds,
-                        $"BubbleStyler.WatchReplicated: returns {watchReplicatedResult} (line 126)");
-                }
-
-                return watchReplicatedResult;
-            }
+            ModLog.Verbose($"BubbleStyler.WatchReplicated: returns {watchReplicated} (line 123)");
         }
+
+        return watchReplicated;
     }
 }

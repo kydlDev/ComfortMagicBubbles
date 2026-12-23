@@ -90,8 +90,8 @@ internal static partial class BubbleTestHooks
         return $"scrolled {count} view(s)";
     }
 
-    /// The 3D design preview of the open Colour panel (T-012): "drawn True, preview bubbles N" (N = preview bubbles alive
-    /// while it is shown). After the hub is closed: "drawn False, preview bubbles 0".
+    /// The 3D design preview of the open Colour panel (T-012): "drawn True, preview bubbles N" (N = preview bubbles
+    /// alive while it is shown). After the hub is closed: "drawn False, preview bubbles 0".
     [TestHook("ComfortMagicBubbles.bubble.hubPreview")]
     private static string HubPreview()
     {

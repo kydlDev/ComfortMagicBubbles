@@ -146,18 +146,16 @@ internal static class BubblePatterns
             RuleLog.Every("BubblePatterns.Info", RuleLog.StatusSeconds, $"BubblePatterns.Info(pattern={pattern})");
         }
 
+        BubblePatternInfo infoResult = Table.TryGetValue(pattern, out BubblePatternInfo info)
+            ? info
+            : Table[BubblePattern.GameDefault];
+        if (RuleLog.IsOn())
         {
-            BubblePatternInfo infoResult = Table.TryGetValue(pattern, out BubblePatternInfo info)
-                ? info
-                : Table[BubblePattern.GameDefault];
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubblePatterns.Info:93", RuleLog.StatusSeconds,
-                    $"BubblePatterns.Info: returns {infoResult} (line 93)");
-            }
-
-            return infoResult;
+            RuleLog.Every("BubblePatterns.Info:93", RuleLog.StatusSeconds,
+                $"BubblePatterns.Info: returns {infoResult} (line 93)");
         }
+
+        return infoResult;
     }
 
     /// <summary>The pattern names in the order the hub lists them.</summary>
@@ -174,23 +172,13 @@ internal static class BubblePatterns
             labels.Add(Info(pattern).Label);
         }
 
+        List<string> labelsResult = labels;
+        if (RuleLog.IsOn())
         {
-            List<string> labelsResult = labels;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BubblePatterns.Labels: returns {labelsResult} (line 114)");
-            }
-
-            {
-                List<string> labelsValue = labelsResult;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"BubblePatterns.Labels: returns {labelsValue} (line 117)");
-                }
-
-                return labelsValue;
-            }
+            RuleLog.Verbose($"BubblePatterns.Labels: returns {labelsResult} (line 114)");
         }
+
+        return labelsResult;
     }
 
     /// <summary>
@@ -214,15 +202,7 @@ internal static class BubblePatterns
                     RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabel} (line 139)");
                 }
 
-                {
-                    BubblePattern fromLabelValue = fromLabel;
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabelValue} (line 142)");
-                    }
-
-                    return fromLabelValue;
-                }
+                return fromLabel;
             }
         }
 
@@ -234,15 +214,7 @@ internal static class BubblePatterns
                 RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabelResult} (line 150)");
             }
 
-            {
-                const BubblePattern fromLabel2 = fromLabelResult;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Verbose($"BubblePatterns.FromLabel: returns {fromLabel2} (line 153)");
-                }
-
-                return fromLabel2;
-            }
+            return fromLabelResult;
         }
     }
 }

@@ -64,16 +64,14 @@ internal readonly struct BubbleLook : IEquatable<BubbleLook>
             RuleLog.Every("BubbleLook.WithFade", RuleLog.StatusSeconds, $"BubbleLook.WithFade(fade={fade})");
         }
 
+        var withFade = new BubbleLook(OpacityPercent, DistortionFree, ReflectionPercent, fade, Pattern);
+        if (RuleLog.IsOn())
         {
-            var withFade = new BubbleLook(OpacityPercent, DistortionFree, ReflectionPercent, fade, Pattern);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleLook.WithFade:61", RuleLog.StatusSeconds,
-                    $"BubbleLook.WithFade: returns {withFade} (line 61)");
-            }
-
-            return withFade;
+            RuleLog.Every("BubbleLook.WithFade:61", RuleLog.StatusSeconds,
+                $"BubbleLook.WithFade: returns {withFade} (line 61)");
         }
+
+        return withFade;
     }
 
     /// <summary>The same look at opacity 0: lights and smoke follow it to nothing (the "Invisible" pattern).</summary>
@@ -104,16 +102,14 @@ internal readonly struct BubbleLook : IEquatable<BubbleLook>
                 $"BubbleLook.ScaleAlpha(originalAlpha={originalAlpha})");
         }
 
+        float scaleAlpha = originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;
+        if (RuleLog.IsOn())
         {
-            float scaleAlpha = originalAlpha * OpacityPercent / MaxOpacity * Fade.Opacity;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleLook.ScaleAlpha:78", RuleLog.StatusSeconds,
-                    $"BubbleLook.ScaleAlpha: returns {scaleAlpha} (line 78)");
-            }
-
-            return scaleAlpha;
+            RuleLog.Every("BubbleLook.ScaleAlpha:78", RuleLog.StatusSeconds,
+                $"BubbleLook.ScaleAlpha: returns {scaleAlpha} (line 78)");
         }
+
+        return scaleAlpha;
     }
 
     /// <summary>
@@ -142,16 +138,14 @@ internal readonly struct BubbleLook : IEquatable<BubbleLook>
                 $"BubbleLook.ScaleIntensity(gameIntensity={gameIntensity})");
         }
 
+        float scaleIntensity = gameIntensity * OpacityPercent / MaxOpacity * Fade.Opacity * Fade.Light;
+        if (RuleLog.IsOn())
         {
-            float scaleIntensity = gameIntensity * OpacityPercent / MaxOpacity * Fade.Opacity * Fade.Light;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleLook.ScaleIntensity:104", RuleLog.StatusSeconds,
-                    $"BubbleLook.ScaleIntensity: returns {scaleIntensity} (line 104)");
-            }
-
-            return scaleIntensity;
+            RuleLog.Every("BubbleLook.ScaleIntensity:104", RuleLog.StatusSeconds,
+                $"BubbleLook.ScaleIntensity: returns {scaleIntensity} (line 104)");
         }
+
+        return scaleIntensity;
     }
 
     private const int HashFactor = 31;

@@ -49,14 +49,12 @@ internal static class PatternShader
             ModLog.Warn(
                 $"PatternShader: the plugin has no AssetBundle (not embedded in the DLL, or Unity could not read it) " +
                 $"- patterns are unavailable, bubbles keep the game's look (bundle={bundle != null}).");
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose("PatternShader.Load: returns (line 50) - bundle=" + (bundle != null));
-                }
-
-                return;
+                ModLog.Verbose("PatternShader.Load: returns (line 50) - bundle=" + (bundle != null));
             }
+
+            return;
         }
 
         _tried = true;

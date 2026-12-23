@@ -84,25 +84,14 @@ internal sealed class BubbleColorBook
             _playerOrder.Add(name);
         }
 
+        bool ensurePlayer = isNew && _players.ContainsKey(name);
+        if (RuleLog.IsOn())
         {
-            bool ensurePlayer = isNew && _players.ContainsKey(name);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleColorBook.EnsurePlayer:48", RuleLog.StatusSeconds,
-                    $"BubbleColorBook.EnsurePlayer: returns {ensurePlayer} (line 71)");
-            }
-
-            {
-                bool ensurePlayerResult = ensurePlayer;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleColorBook.EnsurePlayer:74", RuleLog.StatusSeconds,
-                        $"BubbleColorBook.EnsurePlayer: returns {ensurePlayerResult} (line 74)");
-                }
-
-                return ensurePlayerResult;
-            }
+            RuleLog.Every("BubbleColorBook.EnsurePlayer:48", RuleLog.StatusSeconds,
+                $"BubbleColorBook.EnsurePlayer: returns {ensurePlayer} (line 71)");
         }
+
+        return ensurePlayer;
     }
 
     /// <summary>
@@ -123,26 +112,15 @@ internal sealed class BubbleColorBook
             _players[name] = choice;
         }
 
+        bool setPlayer = named && _players[name].Color.Equals(choice.Color) &&
+                         _players[name].UseGameColor == choice.UseGameColor;
+        if (RuleLog.IsOn())
         {
-            bool setPlayer = named && _players[name].Color.Equals(choice.Color) &&
-                             _players[name].UseGameColor == choice.UseGameColor;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleColorBook.SetPlayer:62", RuleLog.StatusSeconds,
-                    $"BubbleColorBook.SetPlayer: returns {setPlayer} (line 101)");
-            }
-
-            {
-                bool setPlayerResult = setPlayer;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleColorBook.SetPlayer:104", RuleLog.StatusSeconds,
-                        $"BubbleColorBook.SetPlayer: returns {setPlayerResult} (line 104)");
-                }
-
-                return setPlayerResult;
-            }
+            RuleLog.Every("BubbleColorBook.SetPlayer:62", RuleLog.StatusSeconds,
+                $"BubbleColorBook.SetPlayer: returns {setPlayer} (line 101)");
         }
+
+        return setPlayer;
     }
 
     /// <summary>The row of a known player; for an unknown or blank name the "Other players" default.</summary>
@@ -170,15 +148,13 @@ internal sealed class BubbleColorBook
                 $"BubbleColorBook.Resolve(target={target}, playerName={playerName})");
         }
 
+        BubbleColorChoice resolve = target == BubbleTarget.OtherPlayer ? GetPlayer(playerName) : _rows[target];
+        if (RuleLog.IsOn())
         {
-            BubbleColorChoice resolve = target == BubbleTarget.OtherPlayer ? GetPlayer(playerName) : _rows[target];
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleColorBook.Resolve:123", RuleLog.StatusSeconds,
-                    $"BubbleColorBook.Resolve: returns {resolve} (line 123)");
-            }
-
-            return resolve;
+            RuleLog.Every("BubbleColorBook.Resolve:123", RuleLog.StatusSeconds,
+                $"BubbleColorBook.Resolve: returns {resolve} (line 123)");
         }
+
+        return resolve;
     }
 }

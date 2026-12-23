@@ -52,16 +52,14 @@ internal sealed class BubbleSmoke
             ModLog.Every("BubbleSmoke.StartColour", RuleLog.StatusSeconds, $"BubbleSmoke.StartColour(system={system})");
         }
 
+        Color evaluate = system.main.startColor.Evaluate(MiddleOfRange);
+        if (RuleLog.IsOn())
         {
-            Color evaluate = system.main.startColor.Evaluate(MiddleOfRange);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSmoke.StartColour:49", RuleLog.StatusSeconds,
-                    $"BubbleSmoke.StartColour: returns {evaluate} (line 49)");
-            }
-
-            return evaluate;
+            ModLog.Every("BubbleSmoke.StartColour:49", RuleLog.StatusSeconds,
+                $"BubbleSmoke.StartColour: returns {evaluate} (line 49)");
         }
+
+        return evaluate;
     }
 
     /// <summary>
@@ -87,25 +85,14 @@ internal sealed class BubbleSmoke
             }
         }
 
+        int apply = written;
+        if (RuleLog.IsOn())
         {
-            int apply = written;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSmoke.Apply:79", RuleLog.StatusSeconds,
-                    $"BubbleSmoke.Apply: returns {apply} (line 79)");
-            }
-
-            {
-                int applyResult = apply;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleSmoke.Apply:82", RuleLog.StatusSeconds,
-                        $"BubbleSmoke.Apply: returns {applyResult} (line 82)");
-                }
-
-                return applyResult;
-            }
+            ModLog.Every("BubbleSmoke.Apply:79", RuleLog.StatusSeconds,
+                $"BubbleSmoke.Apply: returns {apply} (line 79)");
         }
+
+        return apply;
     }
 
     /// <summary>
@@ -125,16 +112,14 @@ internal sealed class BubbleSmoke
         Color gameColour = game.Evaluate(MiddleOfRange);
         Color tinted = recolour ? colour : gameColour;
         tinted.a = look.ScaleAlpha(gameColour.a);
+        ParticleSystem.MinMaxGradient tintedResult =
+            !recolour && look.IsGameOpacity ? game : new ParticleSystem.MinMaxGradient(tinted);
+        if (RuleLog.IsOn())
         {
-            ParticleSystem.MinMaxGradient tintedResult =
-                !recolour && look.IsGameOpacity ? game : new ParticleSystem.MinMaxGradient(tinted);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSmoke.Tinted:110", RuleLog.StatusSeconds,
-                    $"BubbleSmoke.Tinted: returns {tintedResult} (line 110)");
-            }
-
-            return tintedResult;
+            ModLog.Every("BubbleSmoke.Tinted:110", RuleLog.StatusSeconds,
+                $"BubbleSmoke.Tinted: returns {tintedResult} (line 110)");
         }
+
+        return tintedResult;
     }
 }

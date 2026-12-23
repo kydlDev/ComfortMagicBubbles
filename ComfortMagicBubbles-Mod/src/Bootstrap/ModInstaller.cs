@@ -47,15 +47,13 @@ internal sealed class ModInstaller
         bool started = Refresh();
         ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", started " +
                        started);
+        bool install = page && started;
+        if (RuleLog.IsOn())
         {
-            bool install = page && started;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModInstaller.Install: returns {install} (line 48)");
-            }
-
-            return install;
+            ModLog.Verbose($"ModInstaller.Install: returns {install} (line 48)");
         }
+
+        return install;
     }
 
     /// Called on every config change. Expected outcome: true when every feature is in the state its switch asks for.
@@ -71,16 +69,14 @@ internal sealed class ModInstaller
             ModLog.Verbose("ModInstaller: refresh - " + r);
         }
 
+        bool refreshResult = r.IsSuccess;
+        if (RuleLog.IsOn())
         {
-            bool refreshResult = r.IsSuccess;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ModInstaller.Refresh:64", RuleLog.StatusSeconds,
-                    $"ModInstaller.Refresh: returns {refreshResult} (line 64)");
-            }
-
-            return refreshResult;
+            ModLog.Every("ModInstaller.Refresh:64", RuleLog.StatusSeconds,
+                $"ModInstaller.Refresh: returns {refreshResult} (line 64)");
         }
+
+        return refreshResult;
     }
 
     /// Mod unload. Expected outcome: true when every feature stopped and the hub page is gone.
@@ -98,23 +94,13 @@ internal sealed class ModInstaller
             Current = null;
         }
 
+        bool uninstall = r.IsSuccess && gone;
+        if (RuleLog.IsOn())
         {
-            bool uninstall = r.IsSuccess && gone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 86)");
-            }
-
-            {
-                bool uninstallResult = uninstall;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstallResult} (line 89)");
-                }
-
-                return uninstallResult;
-            }
+            ModLog.Verbose($"ModInstaller.Uninstall: returns {uninstall} (line 86)");
         }
+
+        return uninstall;
     }
 
     private void Add(IFeature feature)

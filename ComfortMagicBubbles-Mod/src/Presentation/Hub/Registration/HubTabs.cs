@@ -89,14 +89,12 @@ internal static class HubTabs
         bool gone = !KyHub.HasTab(Plugin.ModGuid, SettingsId);
         ModLog.Verbose("HubTabs: tab '" + SettingsId + "' " + (removed ? "removed" : "was not registered") +
                        (gone ? "" : " - STILL THERE"));
+        bool unregisterModPage = gone;
+        if (RuleLog.IsOn())
         {
-            bool unregisterModPage = gone;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 91)");
-            }
-
-            return unregisterModPage;
+            ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 91)");
         }
+
+        return unregisterModPage;
     }
 }

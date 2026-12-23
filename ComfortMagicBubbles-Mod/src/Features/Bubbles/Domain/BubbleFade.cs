@@ -47,17 +47,15 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
             RuleLog.Every("BubbleFade.Equals", RuleLog.StatusSeconds, $"BubbleFade.Equals(other={other})");
         }
 
+        bool compareTo = _opacityLoss.CompareTo(other._opacityLoss) == 0 &&
+                         _lightLoss.CompareTo(other._lightLoss) == 0;
+        if (RuleLog.IsOn())
         {
-            bool compareTo = _opacityLoss.CompareTo(other._opacityLoss) == 0 &&
-                             _lightLoss.CompareTo(other._lightLoss) == 0;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFade.Equals:43", RuleLog.StatusSeconds,
-                    $"BubbleFade.Equals: returns {compareTo} (line 43)");
-            }
-
-            return compareTo;
+            RuleLog.Every("BubbleFade.Equals:43", RuleLog.StatusSeconds,
+                $"BubbleFade.Equals: returns {compareTo} (line 43)");
         }
+
+        return compareTo;
     }
 
     public override bool Equals(object obj)
@@ -67,31 +65,27 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
             RuleLog.Every("BubbleFade.Equals", RuleLog.StatusSeconds, $"BubbleFade.Equals(obj={obj})");
         }
 
+        bool equals = obj is BubbleFade other && Equals(other);
+        if (RuleLog.IsOn())
         {
-            bool equals = obj is BubbleFade other && Equals(other);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFade.Equals:49", RuleLog.StatusSeconds,
-                    $"BubbleFade.Equals: returns {equals} (line 49)");
-            }
-
-            return equals;
+            RuleLog.Every("BubbleFade.Equals:49", RuleLog.StatusSeconds,
+                $"BubbleFade.Equals: returns {equals} (line 49)");
         }
+
+        return equals;
     }
 
     // Stryker disable once all : only "equal fades hash equal" matters, not the number Stryker disable all : hash
     // mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
+        int getHashCode = (_opacityLoss.GetHashCode() * 397) ^ _lightLoss.GetHashCode();
+        if (RuleLog.IsOn())
         {
-            int getHashCode = (_opacityLoss.GetHashCode() * 397) ^ _lightLoss.GetHashCode();
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BubbleFade.GetHashCode: returns {getHashCode} (line 56)");
-            }
-
-            return getHashCode;
+            RuleLog.Verbose($"BubbleFade.GetHashCode: returns {getHashCode} (line 56)");
         }
+
+        return getHashCode;
     }
     // Stryker restore all
 
@@ -118,15 +112,13 @@ internal readonly struct BubbleFade : IEquatable<BubbleFade>
             RuleLog.Every("BubbleFade.Clamp", RuleLog.StatusSeconds, $"BubbleFade.Clamp(factor={factor})");
         }
 
+        float clamp = Math.Max(Gone, Math.Min(Full, factor));
+        if (RuleLog.IsOn())
         {
-            float clamp = Math.Max(Gone, Math.Min(Full, factor));
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFade.Clamp:69", RuleLog.StatusSeconds,
-                    $"BubbleFade.Clamp: returns {clamp} (line 69)");
-            }
-
-            return clamp;
+            RuleLog.Every("BubbleFade.Clamp:69", RuleLog.StatusSeconds,
+                $"BubbleFade.Clamp: returns {clamp} (line 69)");
         }
+
+        return clamp;
     }
 }

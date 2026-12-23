@@ -97,25 +97,14 @@ internal sealed class BubbleColorSettings
                 $"{kind}, player '{playerName}', seeded from the Other players row");
         }
 
+        bool ensurePlayer = added && _players.ContainsKey(PlayerKey(kind, playerName));
+        if (RuleLog.IsOn())
         {
-            bool ensurePlayer = added && _players.ContainsKey(PlayerKey(kind, playerName));
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleColorSettings.EnsurePlayer:68", RuleLog.StatusSeconds,
-                    $"BubbleColorSettings.EnsurePlayer: returns {ensurePlayer} (line 95)");
-            }
-
-            {
-                bool ensurePlayerResult = ensurePlayer;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleColorSettings.EnsurePlayer:98", RuleLog.StatusSeconds,
-                        $"BubbleColorSettings.EnsurePlayer: returns {ensurePlayerResult} (line 98)");
-                }
-
-                return ensurePlayerResult;
-            }
+            ModLog.Every("BubbleColorSettings.EnsurePlayer:68", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.EnsurePlayer: returns {ensurePlayer} (line 95)");
         }
+
+        return ensurePlayer;
     }
 
     /// <summary>
@@ -179,16 +168,14 @@ internal sealed class BubbleColorSettings
                 $"BubbleColorSettings.PlayerKey(kind={kind}, playerName={playerName})");
         }
 
+        string playerKey = $"{kind}|{playerName}";
+        if (RuleLog.IsOn())
         {
-            string playerKey = $"{kind}|{playerName}";
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleColorSettings.PlayerKey:157", RuleLog.StatusSeconds,
-                    $"BubbleColorSettings.PlayerKey: returns {playerKey} (line 157)");
-            }
-
-            return playerKey;
+            ModLog.Every("BubbleColorSettings.PlayerKey:157", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.PlayerKey: returns {playerKey} (line 157)");
         }
+
+        return playerKey;
     }
 
     private static string KindLabel(BubbleKind kind)
@@ -199,16 +186,14 @@ internal sealed class BubbleColorSettings
                 $"BubbleColorSettings.KindLabel(kind={kind})");
         }
 
+        string kindLabel = BubbleLabels.Kind(kind);
+        if (RuleLog.IsOn())
         {
-            string kindLabel = BubbleLabels.Kind(kind);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleColorSettings.KindLabel:163", RuleLog.StatusSeconds,
-                    $"BubbleColorSettings.KindLabel: returns {kindLabel} (line 163)");
-            }
-
-            return kindLabel;
+            ModLog.Every("BubbleColorSettings.KindLabel:163", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.KindLabel: returns {kindLabel} (line 163)");
         }
+
+        return kindLabel;
     }
 
     private static string TargetLabel(BubbleTarget target)
@@ -219,16 +204,14 @@ internal sealed class BubbleColorSettings
                 $"BubbleColorSettings.TargetLabel(target={target})");
         }
 
+        string targetLabel = BubbleLabels.Target(target);
+        if (RuleLog.IsOn())
         {
-            string targetLabel = BubbleLabels.Target(target);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleColorSettings.TargetLabel:169", RuleLog.StatusSeconds,
-                    $"BubbleColorSettings.TargetLabel: returns {targetLabel} (line 169)");
-            }
-
-            return targetLabel;
+            ModLog.Every("BubbleColorSettings.TargetLabel:169", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.TargetLabel: returns {targetLabel} (line 169)");
         }
+
+        return targetLabel;
     }
 
     /// <summary>A section name must not hold = \n \t " ' [ ]; those characters of a player name become '_'.</summary>
@@ -249,25 +232,14 @@ internal sealed class BubbleColorSettings
             }
         }
 
+        string safeName = new(chars);
+        if (RuleLog.IsOn())
         {
-            string safeName = new(chars);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleColorSettings.SafeName:112", RuleLog.StatusSeconds,
-                    $"BubbleColorSettings.SafeName: returns {safeName} (line 194)");
-            }
-
-            {
-                string safeNameResult = safeName;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleColorSettings.SafeName:197", RuleLog.StatusSeconds,
-                        $"BubbleColorSettings.SafeName: returns {safeNameResult} (line 197)");
-                }
-
-                return safeNameResult;
-            }
+            ModLog.Every("BubbleColorSettings.SafeName:112", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.SafeName: returns {safeName} (line 194)");
         }
+
+        return safeName;
     }
 
     private void BindFixedRow(BubbleKind kind, BubbleTarget target)
@@ -347,16 +319,7 @@ internal sealed class BubbleColorSettings
                         $"BubbleColorSettings.SavedSections: returns {savedSections} (line 275)");
                 }
 
-                {
-                    List<string> savedSectionsValue = savedSections;
-                    if (RuleLog.IsOn())
-                    {
-                        ModLog.Every("BubbleColorSettings.SavedSections:278", RuleLog.StatusSeconds,
-                            $"BubbleColorSettings.SavedSections: returns {savedSectionsValue} (line 278)");
-                    }
-
-                    return savedSectionsValue;
-                }
+                return savedSections;
             }
 
             foreach (string line in File.ReadAllLines(_config.ConfigFilePath))
@@ -385,25 +348,14 @@ internal sealed class BubbleColorSettings
                 $"that the config file is not read-protected.");
         }
 
+        List<string> savedSectionsResult = sections;
+        if (RuleLog.IsOn())
         {
-            List<string> savedSectionsResult = sections;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleColorSettings.SavedSections:175", RuleLog.StatusSeconds,
-                    $"BubbleColorSettings.SavedSections: returns {savedSectionsResult} (line 314)");
-            }
-
-            {
-                List<string> savedSections2 = savedSectionsResult;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleColorSettings.SavedSections:317", RuleLog.StatusSeconds,
-                        $"BubbleColorSettings.SavedSections: returns {savedSections2} (line 317)");
-                }
-
-                return savedSections2;
-            }
+            ModLog.Every("BubbleColorSettings.SavedSections:175", RuleLog.StatusSeconds,
+                $"BubbleColorSettings.SavedSections: returns {savedSectionsResult} (line 314)");
         }
+
+        return savedSectionsResult;
     }
 
     /// <summary>

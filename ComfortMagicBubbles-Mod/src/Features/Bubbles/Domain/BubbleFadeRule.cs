@@ -46,16 +46,14 @@ internal readonly struct BubbleFadeRule : IEquatable<BubbleFadeRule>
             RuleLog.Every("BubbleFadeRule.When", RuleLog.StatusSeconds, $"BubbleFadeRule.When(applies={applies})");
         }
 
+        float when = On && applies ? FadeTo : BubbleFade.Full;
+        if (RuleLog.IsOn())
         {
-            float when = On && applies ? FadeTo : BubbleFade.Full;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFadeRule.When:44", RuleLog.StatusSeconds,
-                    $"BubbleFadeRule.When: returns {when} (line 44)");
-            }
-
-            return when;
+            RuleLog.Every("BubbleFadeRule.When:44", RuleLog.StatusSeconds,
+                $"BubbleFadeRule.When: returns {when} (line 44)");
         }
+
+        return when;
     }
 
     private const int HashFactor = 31;

@@ -38,15 +38,13 @@ internal static class BubbleSections
                         $"BubbleSections.Kind: returns \"Staff of Protection\" (line 36) - inputs (kind={kind})");
                 }
 
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Every("BubbleSections.Kind:39", RuleLog.StatusSeconds,
-                            $"BubbleSections.Kind: returns \"Staff of Protection\" (line 39) - inputs (kind={kind})");
-                    }
-
-                    return "Staff of Protection";
+                    RuleLog.Every("BubbleSections.Kind:39", RuleLog.StatusSeconds,
+                        $"BubbleSections.Kind: returns \"Staff of Protection\" (line 39) - inputs (kind={kind})");
                 }
+
+                return "Staff of Protection";
             }
             case BubbleKind.FrostOrbs:
             {
@@ -56,15 +54,13 @@ internal static class BubbleSections
                         $"BubbleSections.Kind: returns \"Northern Vengeance\" (line 46) - inputs (kind={kind})");
                 }
 
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Every("BubbleSections.Kind:49", RuleLog.StatusSeconds,
-                            $"BubbleSections.Kind: returns \"Northern Vengeance\" (line 49) - inputs (kind={kind})");
-                    }
-
-                    return "Northern Vengeance";
+                    RuleLog.Every("BubbleSections.Kind:49", RuleLog.StatusSeconds,
+                        $"BubbleSections.Kind: returns \"Northern Vengeance\" (line 49) - inputs (kind={kind})");
                 }
+
+                return "Northern Vengeance";
             }
             default:
             {
@@ -74,15 +70,13 @@ internal static class BubbleSections
                         $"BubbleSections.Kind: returns \"Goblin Shaman shield\" (line 56) - inputs (kind={kind})");
                 }
 
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Every("BubbleSections.Kind:59", RuleLog.StatusSeconds,
-                            $"BubbleSections.Kind: returns \"Goblin Shaman shield\" (line 59) - inputs (kind={kind})");
-                    }
-
-                    return "Goblin Shaman shield";
+                    RuleLog.Every("BubbleSections.Kind:59", RuleLog.StatusSeconds,
+                        $"BubbleSections.Kind: returns \"Goblin Shaman shield\" (line 59) - inputs (kind={kind})");
                 }
+
+                return "Goblin Shaman shield";
             }
         }
     }
@@ -105,15 +99,13 @@ internal static class BubbleSections
                         $"BubbleSections.OldKind: returns \"Staff of Shield\" (line 79) - inputs (kind={kind})");
                 }
 
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Every("BubbleSections.OldKind:82", RuleLog.StatusSeconds,
-                            $"BubbleSections.OldKind: returns \"Staff of Shield\" (line 82) - inputs (kind={kind})");
-                    }
-
-                    return "Staff of Shield";
+                    RuleLog.Every("BubbleSections.OldKind:82", RuleLog.StatusSeconds,
+                        $"BubbleSections.OldKind: returns \"Staff of Shield\" (line 82) - inputs (kind={kind})");
                 }
+
+                return "Staff of Shield";
             }
             case BubbleKind.FrostOrbs:
             {
@@ -123,16 +115,13 @@ internal static class BubbleSections
                         $"BubbleSections.OldKind: returns \"Staff of Frost Orbs\" (line 89) - inputs (kind={kind})");
                 }
 
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Every("BubbleSections.OldKind:92", RuleLog.StatusSeconds,
-                            $"BubbleSections.OldKind: returns \"Staff of Frost Orbs\" (line 92) - inputs " +
-                            $"(kind={kind})");
-                    }
-
-                    return "Staff of Frost Orbs";
+                    RuleLog.Every("BubbleSections.OldKind:92", RuleLog.StatusSeconds,
+                        $"BubbleSections.OldKind: returns \"Staff of Frost Orbs\" (line 92) - inputs (kind={kind})");
                 }
+
+                return "Staff of Frost Orbs";
             }
             default:
             {
@@ -142,16 +131,13 @@ internal static class BubbleSections
                         $"BubbleSections.OldKind: returns \"Goblin Shaman shield\" (line 99) - inputs (kind={kind})");
                 }
 
+                if (RuleLog.IsOn())
                 {
-                    if (RuleLog.IsOn())
-                    {
-                        RuleLog.Every("BubbleSections.OldKind:102", RuleLog.StatusSeconds,
-                            $"BubbleSections.OldKind: returns \"Goblin Shaman shield\" (line 102) - inputs " +
-                            $"(kind={kind})");
-                    }
-
-                    return "Goblin Shaman shield";
+                    RuleLog.Every("BubbleSections.OldKind:102", RuleLog.StatusSeconds,
+                        $"BubbleSections.OldKind: returns \"Goblin Shaman shield\" (line 102) - inputs (kind={kind})");
                 }
+
+                return "Goblin Shaman shield";
             }
         }
     }
@@ -164,15 +150,13 @@ internal static class BubbleSections
             RuleLog.Verbose($"BubbleSections.AppearanceOf(kind={kind})");
         }
 
+        string appearanceOf = Kind(kind) + Separator + Appearance;
+        if (RuleLog.IsOn())
         {
-            string appearanceOf = Kind(kind) + Separator + Appearance;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BubbleSections.AppearanceOf: returns {appearanceOf} (line 111)");
-            }
-
-            return appearanceOf;
+            RuleLog.Verbose($"BubbleSections.AppearanceOf: returns {appearanceOf} (line 111)");
         }
+
+        return appearanceOf;
     }
 
     /// <summary>True for a section with a kind's main settings (a change in it restyles the bubbles).</summary>
@@ -183,15 +167,13 @@ internal static class BubbleSections
             RuleLog.Verbose($"BubbleSections.IsAppearance(section={section})");
         }
 
+        bool isAppearance = section != null && section.EndsWith(Separator + Appearance, StringComparison.Ordinal);
+        if (RuleLog.IsOn())
         {
-            bool isAppearance = section != null && section.EndsWith(Separator + Appearance, StringComparison.Ordinal);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BubbleSections.IsAppearance: returns {isAppearance} (line 118)");
-            }
-
-            return isAppearance;
+            RuleLog.Verbose($"BubbleSections.IsAppearance: returns {isAppearance} (line 118)");
         }
+
+        return isAppearance;
     }
 
     /// <summary>

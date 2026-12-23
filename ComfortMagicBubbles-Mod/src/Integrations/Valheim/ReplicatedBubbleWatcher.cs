@@ -23,10 +23,15 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
     private void Update()
     {
         Character wearer = NearestCharacter(transform.position, out float distance);
-        ModLog.Every("bubble-wearer-search", 1f,
-            $"ReplicatedBubbleWatcher: looking for the wearer of '{name}': nearest " +
-            $"{(wearer != null ? wearer.name : "none")} at {distance:0.0} m (limit {MaxWearerDistance:0} m), " +
-            $"{_giveUpAt - Time.time:0.0} s left");
+
+        if (RuleLog.IsOn())
+        {
+            ModLog.Every("bubble-wearer-search", 1f,
+                $"ReplicatedBubbleWatcher: looking for the wearer of '{name}': nearest " +
+                $"{(wearer != null ? wearer.name : "none")} at {distance:0.0} m (limit {MaxWearerDistance:0} m), " +
+                $"{_giveUpAt - Time.time:0.0} s left");
+        }
+
         if (wearer != null && distance <= MaxWearerDistance)
         {
             ModLog.Verbose($"ReplicatedBubbleWatcher: '{name}' belongs to {wearer.name} ({distance:0.0} m)");
@@ -79,24 +84,13 @@ internal sealed class ReplicatedBubbleWatcher : MonoBehaviour
             best = character;
         }
 
+        Character nearestCharacter = best;
+        if (RuleLog.IsOn())
         {
-            Character nearestCharacter = best;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:49", RuleLog.StatusSeconds,
-                    $"ReplicatedBubbleWatcher.NearestCharacter: returns {nearestCharacter} (line 76)");
-            }
-
-            {
-                Character nearestCharacterResult = nearestCharacter;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:79", RuleLog.StatusSeconds,
-                        $"ReplicatedBubbleWatcher.NearestCharacter: returns {nearestCharacterResult} (line 79)");
-                }
-
-                return nearestCharacterResult;
-            }
+            ModLog.Every("ReplicatedBubbleWatcher.NearestCharacter:49", RuleLog.StatusSeconds,
+                $"ReplicatedBubbleWatcher.NearestCharacter: returns {nearestCharacter} (line 76)");
         }
+
+        return nearestCharacter;
     }
 }

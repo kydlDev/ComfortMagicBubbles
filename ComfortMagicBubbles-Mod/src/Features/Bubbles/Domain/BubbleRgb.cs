@@ -57,40 +57,27 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             color = new BubbleRgb((value >> RedShift) & ByteMask, (value >> GreenShift) & ByteMask, value & ByteMask);
         }
 
+        bool tryParseHex = parsed;
+        if (RuleLog.IsOn())
         {
-            bool tryParseHex = parsed;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleRgb.TryParseHex:41", RuleLog.StatusSeconds,
-                    $"BubbleRgb.TryParseHex: returns {tryParseHex} (line 61)");
-            }
-
-            {
-                bool tryParseHexResult = tryParseHex;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleRgb.TryParseHex:64", RuleLog.StatusSeconds,
-                        $"BubbleRgb.TryParseHex: returns {tryParseHexResult} (line 64)");
-                }
-
-                return tryParseHexResult;
-            }
+            RuleLog.Every("BubbleRgb.TryParseHex:41", RuleLog.StatusSeconds,
+                $"BubbleRgb.TryParseHex: returns {tryParseHex} (line 61)");
         }
+
+        return tryParseHex;
     }
 
     /// <summary>The colour as "#RRGGBB" (upper case).</summary>
     internal string ToHex()
     {
+        string toHex = $"#{R:X2}{G:X2}{B:X2}";
+        if (RuleLog.IsOn())
         {
-            string toHex = $"#{R:X2}{G:X2}{B:X2}";
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleRgb.ToHex:72", RuleLog.StatusSeconds,
-                    $"BubbleRgb.ToHex: returns {toHex} (line 72)");
-            }
-
-            return toHex;
+            RuleLog.Every("BubbleRgb.ToHex:72", RuleLog.StatusSeconds,
+                $"BubbleRgb.ToHex: returns {toHex} (line 72)");
         }
+
+        return toHex;
     }
 
     public bool Equals(BubbleRgb other)
@@ -100,16 +87,14 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             RuleLog.Every("BubbleRgb.Equals", RuleLog.StatusSeconds, $"BubbleRgb.Equals(other={other})");
         }
 
+        bool equals = R == other.R && G == other.G && B == other.B;
+        if (RuleLog.IsOn())
         {
-            bool equals = R == other.R && G == other.G && B == other.B;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleRgb.Equals:78", RuleLog.StatusSeconds,
-                    $"BubbleRgb.Equals: returns {equals} (line 78)");
-            }
-
-            return equals;
+            RuleLog.Every("BubbleRgb.Equals:78", RuleLog.StatusSeconds,
+                $"BubbleRgb.Equals: returns {equals} (line 78)");
         }
+
+        return equals;
     }
 
     public override bool Equals(object obj)
@@ -119,30 +104,26 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             RuleLog.Every("BubbleRgb.Equals", RuleLog.StatusSeconds, $"BubbleRgb.Equals(obj={obj})");
         }
 
+        bool equals = obj is BubbleRgb other && Equals(other);
+        if (RuleLog.IsOn())
         {
-            bool equals = obj is BubbleRgb other && Equals(other);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleRgb.Equals:84", RuleLog.StatusSeconds,
-                    $"BubbleRgb.Equals: returns {equals} (line 84)");
-            }
-
-            return equals;
+            RuleLog.Every("BubbleRgb.Equals:84", RuleLog.StatusSeconds,
+                $"BubbleRgb.Equals: returns {equals} (line 84)");
         }
+
+        return equals;
     }
 
     // Stryker disable all : hash mixing - any mix of the compared parts is a valid hash
     public override int GetHashCode()
     {
+        int getHashCode = (R << 16) | (G << 8) | B;
+        if (RuleLog.IsOn())
         {
-            int getHashCode = (R << 16) | (G << 8) | B;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Verbose($"BubbleRgb.GetHashCode: returns {getHashCode} (line 90)");
-            }
-
-            return getHashCode;
+            RuleLog.Verbose($"BubbleRgb.GetHashCode: returns {getHashCode} (line 90)");
         }
+
+        return getHashCode;
     }
     // Stryker restore all
 
@@ -169,15 +150,13 @@ internal readonly struct BubbleRgb : IEquatable<BubbleRgb>
             RuleLog.Every("BubbleRgb.Clamp", RuleLog.StatusSeconds, $"BubbleRgb.Clamp(value={value})");
         }
 
+        int clamp = Math.Max(Min, Math.Min(Max, value));
+        if (RuleLog.IsOn())
         {
-            int clamp = Math.Max(Min, Math.Min(Max, value));
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleRgb.Clamp:103", RuleLog.StatusSeconds,
-                    $"BubbleRgb.Clamp: returns {clamp} (line 103)");
-            }
-
-            return clamp;
+            RuleLog.Every("BubbleRgb.Clamp:103", RuleLog.StatusSeconds,
+                $"BubbleRgb.Clamp: returns {clamp} (line 103)");
         }
+
+        return clamp;
     }
 }

@@ -86,7 +86,8 @@ internal static class LargeCrowdTestHooks
         return living;
     }
 
-    /// Measures the frame time for some seconds. Ask "ComfortMagicBubbles.largeFrame" afterwards. Expected outcome: "watching".
+    /// Measures the frame time for some seconds. Ask "ComfortMagicBubbles.largeFrame" afterwards. Expected outcome:
+    /// "watching".
     [TestHook("ComfortMagicBubbles.largeWatch")]
     private static string Watch(int seconds)
     {

@@ -60,26 +60,15 @@ internal sealed class BubbleLights
         }
 
         LightFlicker flicker = light != null ? light.GetComponent<LightFlicker>() : null;
+        float plain = light != null ? light.intensity : 0f;
+        float baseIntensity = flicker != null ? FlickerBase(flicker) : plain;
+        if (RuleLog.IsOn())
         {
-            float plain = light != null ? light.intensity : 0f;
-            float baseIntensity = flicker != null ? FlickerBase(flicker) : plain;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleLights.BaseIntensity:52", RuleLog.StatusSeconds,
-                    $"BubbleLights.BaseIntensity: returns {baseIntensity} (line 65)");
-            }
-
-            {
-                float baseIntensityResult = baseIntensity;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleLights.BaseIntensity:68", RuleLog.StatusSeconds,
-                        $"BubbleLights.BaseIntensity: returns {baseIntensityResult} (line 68)");
-                }
-
-                return baseIntensityResult;
-            }
+            ModLog.Every("BubbleLights.BaseIntensity:52", RuleLog.StatusSeconds,
+                $"BubbleLights.BaseIntensity: returns {baseIntensity} (line 65)");
         }
+
+        return baseIntensity;
     }
 
     /// <summary>
@@ -105,25 +94,14 @@ internal sealed class BubbleLights
             }
         }
 
+        int apply = written;
+        if (RuleLog.IsOn())
         {
-            int apply = written;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleLights.Apply:99", RuleLog.StatusSeconds,
-                    $"BubbleLights.Apply: returns {apply} (line 99)");
-            }
-
-            {
-                int applyResult = apply;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Every("BubbleLights.Apply:102", RuleLog.StatusSeconds,
-                        $"BubbleLights.Apply: returns {applyResult} (line 102)");
-                }
-
-                return applyResult;
-            }
+            ModLog.Every("BubbleLights.Apply:99", RuleLog.StatusSeconds,
+                $"BubbleLights.Apply: returns {apply} (line 99)");
         }
+
+        return apply;
     }
 
     private void SetBrightness(int index, float brightness)

@@ -64,16 +64,14 @@ internal static class BubbleSituation
             aiming = Time.time - _lastStaffAttack < StaffGraceSeconds;
         }
 
+        bool isAiming = aiming;
+        if (RuleLog.IsOn())
         {
-            bool isAiming = aiming;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.IsAiming:61", RuleLog.StatusSeconds,
-                    $"BubbleSituation.IsAiming: returns {isAiming} (line 61)");
-            }
-
-            return isAiming;
+            ModLog.Every("BubbleSituation.IsAiming:61", RuleLog.StatusSeconds,
+                $"BubbleSituation.IsAiming: returns {isAiming} (line 61)");
         }
+
+        return isAiming;
     }
 
     /// The attack button is held with a magic weapon in hand.
@@ -92,16 +90,14 @@ internal static class BubbleSituation
             held = skill == Skills.SkillType.ElementalMagic || skill == Skills.SkillType.BloodMagic;
         }
 
+        bool isStaffHeld = held;
+        if (RuleLog.IsOn())
         {
-            bool isStaffHeld = held;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.IsStaffHeld:75", RuleLog.StatusSeconds,
-                    $"BubbleSituation.IsStaffHeld: returns {isStaffHeld} (line 75)");
-            }
-
-            return isStaffHeld;
+            ModLog.Every("BubbleSituation.IsStaffHeld:75", RuleLog.StatusSeconds,
+                $"BubbleSituation.IsStaffHeld: returns {isStaffHeld} (line 75)");
         }
+
+        return isStaffHeld;
     }
 
     /// <summary>
@@ -271,16 +267,14 @@ internal static class BubbleSituation
             mount = controller is Sadle saddle ? saddle.GetCharacter() : CharacterAbove(controller, player);
         }
 
+        Character mountOf = mount;
+        if (RuleLog.IsOn())
         {
-            Character mountOf = mount;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.MountOf:198", RuleLog.StatusSeconds,
-                    $"BubbleSituation.MountOf: returns {mountOf} (line 198)");
-            }
-
-            return mountOf;
+            ModLog.Every("BubbleSituation.MountOf:198", RuleLog.StatusSeconds,
+                $"BubbleSituation.MountOf: returns {mountOf} (line 198)");
         }
+
+        return mountOf;
     }
 
     /// The character above a controller that is not the game's saddle (never the player himself).
@@ -294,16 +288,14 @@ internal static class BubbleSituation
 
         var component = controller as Component;
         Character found = component != null ? component.GetComponentInParent<Character>() : null;
+        Character characterAbove = found != player ? found : null;
+        if (RuleLog.IsOn())
         {
-            Character characterAbove = found != player ? found : null;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.CharacterAbove:207", RuleLog.StatusSeconds,
-                    $"BubbleSituation.CharacterAbove: returns {characterAbove} (line 207)");
-            }
-
-            return characterAbove;
+            ModLog.Every("BubbleSituation.CharacterAbove:207", RuleLog.StatusSeconds,
+                $"BubbleSituation.CharacterAbove: returns {characterAbove} (line 207)");
         }
+
+        return characterAbove;
     }
 
     /// <summary>Riding / aiming / building / night as text (built only when one of them changed).</summary>
@@ -337,15 +329,13 @@ internal static class BubbleSituation
                      Vector3.Distance(wearer.transform.position, _centre) <= _radius;
         }
 
+        bool countsResult = counts;
+        if (RuleLog.IsOn())
         {
-            bool countsResult = counts;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubbleSituation.Counts:232", RuleLog.StatusSeconds,
-                    $"BubbleSituation.Counts: returns {countsResult} (line 232)");
-            }
-
-            return countsResult;
+            ModLog.Every("BubbleSituation.Counts:232", RuleLog.StatusSeconds,
+                $"BubbleSituation.Counts: returns {countsResult} (line 232)");
         }
+
+        return countsResult;
     }
 }

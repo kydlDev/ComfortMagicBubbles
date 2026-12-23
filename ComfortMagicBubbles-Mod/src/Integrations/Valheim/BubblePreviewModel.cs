@@ -18,8 +18,8 @@ namespace ComfortMagicBubbles.Integrations.Valheim;
 internal static class BubblePreviewModel
 {
     /// <summary>
-    ///     The model for the 3D view: `modelId` is the BubbleKind name. Expected outcome: the bubble, or null when
-    ///     the game's prefab is not there.
+    ///     The model for the 3D view: `modelId` is the BubbleKind name. Expected outcome: the bubble, or null when the
+    ///     game's prefab is not there.
     /// </summary>
     internal static GameObject Make(string modelId)
     {
@@ -106,22 +106,12 @@ internal static class BubblePreviewModel
                 break;
         }
 
+        string prefabOf = name;
+        if (RuleLog.IsOn())
         {
-            string prefabOf = name;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"BubblePreviewModel.PrefabOf: returns {prefabOf} (line 106)");
-            }
-
-            {
-                string prefabOfResult = prefabOf;
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose($"BubblePreviewModel.PrefabOf: returns {prefabOfResult} (line 109)");
-                }
-
-                return prefabOfResult;
-            }
+            ModLog.Verbose($"BubblePreviewModel.PrefabOf: returns {prefabOf} (line 106)");
         }
+
+        return prefabOf;
     }
 }

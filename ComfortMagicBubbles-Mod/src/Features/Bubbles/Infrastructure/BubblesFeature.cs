@@ -61,15 +61,13 @@ internal sealed class BubblesFeature : IFeature
 
     public bool IsEnabled()
     {
+        bool featureOn = ModSettings.FeatureOn(null);
+        if (RuleLog.IsOn())
         {
-            bool featureOn = ModSettings.FeatureOn(null);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"BubblesFeature.IsEnabled: returns {featureOn} (line 63)");
-            }
-
-            return featureOn;
+            ModLog.Verbose($"BubblesFeature.IsEnabled: returns {featureOn} (line 63)");
         }
+
+        return featureOn;
     }
 
     public bool Start()
@@ -93,15 +91,13 @@ internal sealed class BubblesFeature : IFeature
         StyledBubble.RestyleAll();
         ModLog.State("bubbles feature", "stopped", Running ? "started" : "failed",
             $"settings bound {bound}, hub colour panels added {panels}");
+        bool start = Running;
+        if (RuleLog.IsOn())
         {
-            bool start = Running;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"BubblesFeature.Start: returns {start} (line 87)");
-            }
-
-            return start;
+            ModLog.Verbose($"BubblesFeature.Start: returns {start} (line 87)");
         }
+
+        return start;
     }
 
     public bool Stop()
@@ -113,15 +109,13 @@ internal sealed class BubblesFeature : IFeature
         StyledBubble.RestyleAll();
         ModLog.State("bubbles feature", "started", "stopped",
             $"game bubbles are left as they are, hub colour panels removed {gone}");
+        bool stop = !Running;
+        if (RuleLog.IsOn())
         {
-            bool stop = !Running;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Verbose($"BubblesFeature.Stop: returns {stop} (line 99)");
-            }
-
-            return stop;
+            ModLog.Verbose($"BubblesFeature.Stop: returns {stop} (line 99)");
         }
+
+        return stop;
     }
 
     /// <summary>The main look (opacity, distortion-free) of a bubble kind: the same for every wearer (D-011).</summary>
@@ -132,16 +126,14 @@ internal sealed class BubblesFeature : IFeature
             ModLog.Every("BubblesFeature.LookOf", RuleLog.StatusSeconds, $"BubblesFeature.LookOf(kind={kind})");
         }
 
+        BubbleLook lookOf = Looks.Get(kind);
+        if (RuleLog.IsOn())
         {
-            BubbleLook lookOf = Looks.Get(kind);
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubblesFeature.LookOf:106", RuleLog.StatusSeconds,
-                    $"BubblesFeature.LookOf: returns {lookOf} (line 106)");
-            }
-
-            return lookOf;
+            ModLog.Every("BubblesFeature.LookOf:106", RuleLog.StatusSeconds,
+                $"BubblesFeature.LookOf: returns {lookOf} (line 106)");
         }
+
+        return lookOf;
     }
 
     /// <summary>
@@ -158,15 +150,13 @@ internal sealed class BubblesFeature : IFeature
                     $"BubblesFeature.OnSettingChanged: returns (line 119) - inputs (sender={sender}, e={e})");
             }
 
+            if (RuleLog.IsOn())
             {
-                if (RuleLog.IsOn())
-                {
-                    ModLog.Verbose(
-                        $"BubblesFeature.OnSettingChanged: returns (line 122) - inputs (sender={sender}, e={e})");
-                }
-
-                return;
+                ModLog.Verbose(
+                    $"BubblesFeature.OnSettingChanged: returns (line 122) - inputs (sender={sender}, e={e})");
             }
+
+            return;
         }
 
         ModLog.Verbose(
@@ -218,15 +208,13 @@ internal sealed class BubblesFeature : IFeature
         BubbleColorChoice choice = Colors.Resolve(kind, target, playerName);
         ModLog.Decision("bubble colour", choice.UseGameColor ? "game colour" : choice.Color.ToHex(),
             $"{kind}, target {target}, player '{playerName}'");
+        BubbleColorChoice choose = choice;
+        if (RuleLog.IsOn())
         {
-            BubbleColorChoice choose = choice;
-            if (RuleLog.IsOn())
-            {
-                ModLog.Every("BubblesFeature.Choose:166", RuleLog.StatusSeconds,
-                    $"BubblesFeature.Choose: returns {choose} (line 166)");
-            }
-
-            return choose;
+            ModLog.Every("BubblesFeature.Choose:166", RuleLog.StatusSeconds,
+                $"BubblesFeature.Choose: returns {choose} (line 166)");
         }
+
+        return choose;
     }
 }

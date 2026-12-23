@@ -39,25 +39,14 @@ internal static class BubbleFadeRules
             opacity = Math.Min(opacity, settings.Night.When(facts.Night));
         }
 
+        var targetResult = new BubbleFade(opacity, BubbleFade.Full);
+        if (RuleLog.IsOn())
         {
-            var targetResult = new BubbleFade(opacity, BubbleFade.Full);
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFadeRules.Target:33", RuleLog.StatusSeconds,
-                    $"BubbleFadeRules.Target: returns {targetResult} (line 46)");
-            }
-
-            {
-                BubbleFade targetValue = targetResult;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleFadeRules.Target:49", RuleLog.StatusSeconds,
-                        $"BubbleFadeRules.Target: returns {targetValue} (line 49)");
-                }
-
-                return targetValue;
-            }
+            RuleLog.Every("BubbleFadeRules.Target:33", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.Target: returns {targetResult} (line 46)");
         }
+
+        return targetResult;
     }
 
     /// <summary>
@@ -85,25 +74,14 @@ internal static class BubbleFadeRules
             // Stryker restore all
         }
 
+        BubbleFadeCauses causesResult = causes;
+        if (RuleLog.IsOn())
         {
-            BubbleFadeCauses causesResult = causes;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFadeRules.Causes:57", RuleLog.StatusSeconds,
-                    $"BubbleFadeRules.Causes: returns {causesResult} (line 85)");
-            }
-
-            {
-                BubbleFadeCauses causesValue = causesResult;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleFadeRules.Causes:88", RuleLog.StatusSeconds,
-                        $"BubbleFadeRules.Causes: returns {causesValue} (line 88)");
-                }
-
-                return causesValue;
-            }
+            RuleLog.Every("BubbleFadeRules.Causes:57", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.Causes: returns {causesResult} (line 85)");
         }
+
+        return causesResult;
     }
 
     /// The rules that look at what the player does or the time of day.
@@ -133,16 +111,14 @@ internal static class BubbleFadeRules
                 $"BubbleFadeRules.Flag(applies={applies}, cause={cause})");
         }
 
+        BubbleFadeCauses flagResult = applies ? cause : BubbleFadeCauses.None;
+        if (RuleLog.IsOn())
         {
-            BubbleFadeCauses flagResult = applies ? cause : BubbleFadeCauses.None;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFadeRules.Flag:95", RuleLog.StatusSeconds,
-                    $"BubbleFadeRules.Flag: returns {flagResult} (line 95)");
-            }
-
-            return flagResult;
+            RuleLog.Every("BubbleFadeRules.Flag:95", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.Flag: returns {flagResult} (line 95)");
         }
+
+        return flagResult;
     }
 
     /// <summary>
@@ -158,16 +134,14 @@ internal static class BubbleFadeRules
                 $"BubbleFadeRules.IsCrowd(settings={settings}, facts={facts})");
         }
 
+        bool isCrowd = facts.InCrowdArea && facts.BubbledCharactersNearby >= settings.CrowdCount;
+        if (RuleLog.IsOn())
         {
-            bool isCrowd = facts.InCrowdArea && facts.BubbledCharactersNearby >= settings.CrowdCount;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFadeRules.IsCrowd:106", RuleLog.StatusSeconds,
-                    $"BubbleFadeRules.IsCrowd: returns {isCrowd} (line 106)");
-            }
-
-            return isCrowd;
+            RuleLog.Every("BubbleFadeRules.IsCrowd:106", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.IsCrowd: returns {isCrowd} (line 106)");
         }
+
+        return isCrowd;
     }
 
     /// <summary>
@@ -190,25 +164,14 @@ internal static class BubbleFadeRules
 
         // A bubble without a radius was not measured (facts not set): the rule does not apply to it.
         bool applies = settings.CameraClose.On && facts.BubbleRadiusMetres > 0f;
+        float cameraClose = applies && close ? settings.CameraClose.FadeTo : BubbleFade.Full;
+        if (RuleLog.IsOn())
         {
-            float cameraClose = applies && close ? settings.CameraClose.FadeTo : BubbleFade.Full;
-            if (RuleLog.IsOn())
-            {
-                RuleLog.Every("BubbleFadeRules.CameraClose:83", RuleLog.StatusSeconds,
-                    $"BubbleFadeRules.CameraClose: returns {cameraClose} (line 134)");
-            }
-
-            {
-                float cameraCloseResult = cameraClose;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleFadeRules.CameraClose:137", RuleLog.StatusSeconds,
-                        $"BubbleFadeRules.CameraClose: returns {cameraCloseResult} (line 137)");
-                }
-
-                return cameraCloseResult;
-            }
+            RuleLog.Every("BubbleFadeRules.CameraClose:83", RuleLog.StatusSeconds,
+                $"BubbleFadeRules.CameraClose: returns {cameraClose} (line 134)");
         }
+
+        return cameraClose;
     }
 
     /// <summary>
@@ -236,16 +199,7 @@ internal static class BubbleFadeRules
                     $"BubbleFadeRules.Step: returns {stepResult} (line 162)");
             }
 
-            {
-                float stepValue = stepResult;
-                if (RuleLog.IsOn())
-                {
-                    RuleLog.Every("BubbleFadeRules.Step:165", RuleLog.StatusSeconds,
-                        $"BubbleFadeRules.Step: returns {stepValue} (line 165)");
-                }
-
-                return stepValue;
-            }
+            return stepResult;
         }
     }
 
