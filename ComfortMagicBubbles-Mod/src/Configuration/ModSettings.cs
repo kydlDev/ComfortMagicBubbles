@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using KydlCore.Common;
+using KydlCore.Core;
 
 namespace ComfortMagicBubbles.Configuration;
 
@@ -44,7 +45,7 @@ internal static class ModSettings
             ModLog.Verbose($"ModSettings.FeatureOn(ownEnable={ownEnable})");
         }
 
-        bool featureOn = On && (ownEnable == null || ownEnable.Value);
+        bool featureOn = FeatureRules.IsOn(On, ownEnable == null || ownEnable.Value);
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ModSettings.FeatureOn: returns {featureOn} (line 44)");
