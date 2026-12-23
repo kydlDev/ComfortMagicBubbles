@@ -3,7 +3,6 @@
 using System;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Configuration;
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Integrations.Valheim;
 using ComfortMagicBubbles.Presentation.Hub.Registration;

@@ -1,6 +1,5 @@
 // DebugLogOn.cs - runs every unit test with the debug log connected, so the pure code's log lines are executed too.
 
-using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles;
 

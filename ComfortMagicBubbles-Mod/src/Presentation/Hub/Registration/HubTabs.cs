@@ -3,7 +3,6 @@
 using System;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Bootstrap;
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Ui;
 using KydlCore.Common;

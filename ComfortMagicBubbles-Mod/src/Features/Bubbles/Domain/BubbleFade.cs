@@ -1,7 +1,6 @@
 // BubbleFade.cs - How much the auto-fade rules dim one bubble right now (D-019): two factors between 0 ...
 
 using System;
-using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 

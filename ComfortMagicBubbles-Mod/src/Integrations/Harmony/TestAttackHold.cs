@@ -1,6 +1,5 @@
 // TestAttackHold.cs - TEST ONLY: keeps the attack button held for the local player (the TestLab's pressKey ...
 
-using ComfortMagicBubbles.Core;
 using HarmonyLib;
 using KydlCore.Common;
 

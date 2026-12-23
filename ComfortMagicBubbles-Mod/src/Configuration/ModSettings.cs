@@ -4,7 +4,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Configuration;
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using HarmonyLib;
 using KydlCore.Common;
@@ -21,8 +20,6 @@ namespace ComfortMagicBubbles.Configuration;
 /// </summary>
 internal static class ModSettings
 {
-    private const int PairSize = 2;
-
     private static string[] _savedLines;
     private static bool _tidied;
 
@@ -56,28 +53,6 @@ internal static class ModSettings
         }
 
         return featureOn;
-    }
-
-    /// The value the player had in an entry that moved (still in the file as an orphan before DropRemoved deletes it):
-    /// the first of the given (section, key, section, key, ...) pairs that holds a bool; true when there is none.
-    internal static bool Old(ConfigFile c, params string[] sectionAndKey)
-    {
-        IDictionary dict = OrphanedEntries(c);
-        bool old = true;
-        bool found = false;
-        for (int i = 0; dict != null && !found && i + 1 < sectionAndKey.Length; i += PairSize)
-        {
-            var def = new ConfigDefinition(sectionAndKey[i], sectionAndKey[i + 1]);
-            found = dict.Contains(def) && bool.TryParse((dict[def] as string ?? "").Trim(), out old);
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ModSettings.Old", RuleLog.StatusSeconds,
-                $"ModSettings.Old(c={c}): returns {old}");
-        }
-
-        return old;
     }
 
     /// The values BepInEx keeps for entries that are not bound (yet); null when this BepInEx build has none.
@@ -208,7 +183,8 @@ internal static class ModSettings
         _savedLines =
             ConfigTools.Capture(c); // before the first Bind: every Bind saves the file with what BepInEx parsed
 
-        EnableMod = c.Bind("General", "Enable Mod", Old(c, "General", "Enable mod", "General", "EnableAll"),
+        EnableMod = c.Bind("General", "Enable Mod", KyMovedSettings.Old(c, true, "General", "Enable mod", "General",
+            "EnableAll"),
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));

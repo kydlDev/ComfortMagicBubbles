@@ -1,7 +1,6 @@
 // BubbleFadeFacts.cs - What the game side read about ONE bubble in this frame - plain numbers and flags, so ...
 
 using System;
-using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 

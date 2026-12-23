@@ -4,7 +4,6 @@
 // auto-fade rules; never moves, commands or spawns one
 
 using System.Collections.Generic;
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using HarmonyLib;
 using KydlCore.Common;

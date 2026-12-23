@@ -56,12 +56,13 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // lock and has no menu key
         ModSettings.Bind(Config);
         int adminShared =
-            ModSync.ShareAdminOnly(Config); // network check + server-decided settings (KydlCore KyNetwork)
+            KyNetwork.ShareAdminOnly(ModSync.Sync,
+                Config); // network check + server-decided settings (KydlCore KyNetwork)
         _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
         UiText.Source = key => Loc.T(key); // the views of the Unity project show the translated texts in the game
 
-        Bundle = LoadBundle();
+        Bundle = KyBundles.Load(BundleName);
         // Harmony patches live in src/Integrations/Harmony (MIGRATION_DECISIONS A5); each one asks the FeatureRegistry
         // whether its feature runs
         new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly);
@@ -120,107 +121,5 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         {
             _installer.Refresh();
         }
-    }
-
-    // 1) embedded in the DLL (Kydl.Mod.targets embeds Assets\<bundle>; read fully into memory: LoadFromStream breaks
-    // once the stream
-    //    is disposed), 2) the file next to the DLL (the Gale test profile gets both). No bundle at all is normal for a
-    //    new mod.
-    private static AssetBundle LoadBundle()
-    {
-        Assembly asm = typeof(Plugin).Assembly;
-        AssetBundle bundle = LoadEmbedded(asm);
-        if (bundle == null)
-        {
-            bundle = LoadBesideDll(asm);
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Plugin.LoadBundle: returns {bundle}");
-        }
-
-        return bundle;
-    }
-
-    /// The bundle embedded in the DLL; null when there is none or it could not be loaded.
-    private static AssetBundle LoadEmbedded(Assembly asm)
-    {
-        AssetBundle bundle = null;
-        foreach (string res in asm.GetManifestResourceNames())
-        {
-            if (bundle == null && (res == BundleName || res.EndsWith("." + BundleName)))
-            {
-                bundle = ReadEmbedded(asm, res);
-            }
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Plugin.LoadEmbedded: returns {bundle}");
-        }
-
-        return bundle;
-    }
-
-    /// One embedded resource read fully into memory and loaded as a bundle.
-    private static AssetBundle ReadEmbedded(Assembly asm, string res)
-    {
-        AssetBundle bundle;
-        using (Stream stream = asm.GetManifestResourceStream(res))
-        {
-            using (var ms = new MemoryStream())
-            {
-                if (stream != null)
-                {
-                    stream.CopyTo(ms);
-                }
-
-                bundle = AssetBundle.LoadFromMemory(ms.ToArray());
-            }
-        }
-
-        if (bundle != null)
-        {
-            ModLog.Verbose("Plugin: bundle '" + BundleName + "' loaded from the DLL (" +
-                           bundle.GetAllAssetNames().Length + " asset(s))");
-        }
-        else
-        {
-            ModLog.Warn("Plugin: the embedded bundle '" + res + "' could not be loaded");
-        }
-
-        return bundle;
-    }
-
-    /// The bundle file next to the DLL; null when there is none (normal for a mod without assets).
-    private static AssetBundle LoadBesideDll(Assembly asm)
-    {
-        string path = Path.Combine(Path.GetDirectoryName(asm.Location) ?? "", BundleName);
-        AssetBundle bundle = null;
-        if (File.Exists(path))
-        {
-            bundle = AssetBundle.LoadFromFile(path);
-            if (bundle == null)
-            {
-                ModLog.Warn("Plugin: bundle file " + path + " could not be loaded");
-            }
-            else
-            {
-                ModLog.Verbose("Plugin: bundle loaded from " + path);
-            }
-        }
-        else
-        {
-            ModLog.Verbose("Plugin: no bundle '" + BundleName + "' (not embedded, not at " + path +
-                           ") - fine until the mod has assets");
-        }
-
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"Plugin.LoadBesideDll: returns {bundle}");
-        }
-
-        return bundle;
     }
 }

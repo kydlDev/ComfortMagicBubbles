@@ -1,6 +1,5 @@
 // StatusEffectPatches.cs - Bubbles this client spawns itself (own status effects): one postfix after the start ...
 
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;

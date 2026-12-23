@@ -1,6 +1,5 @@
 // BubbleFadeTracker.cs - Where one bubble's auto-fade blend is now and where it is going.
 
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using KydlCore.Common;
 using UnityEngine;

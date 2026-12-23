@@ -1,7 +1,6 @@
 // BubbleFadeRules.cs - The auto-fade decisions (D-019): from the settings and the facts of one bubble to the ...
 
 using System;
-using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 

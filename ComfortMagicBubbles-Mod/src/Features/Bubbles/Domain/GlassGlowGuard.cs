@@ -1,7 +1,6 @@
 // GlassGlowGuard.cs - The rules that keep the clear glass (the game's bubble below 100 % reflection) from ...
 
 using System;
-using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 

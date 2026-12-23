@@ -2,7 +2,6 @@
 
 using System;
 using ComfortMagicBubbles.Configuration;
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Features.Bubbles.Infrastructure;
 using ComfortMagicBubbles.Integrations.Valheim;

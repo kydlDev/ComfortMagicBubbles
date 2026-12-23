@@ -3,7 +3,6 @@
 using System;
 using System.Collections.Generic;
 using BepInEx.Configuration;
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using KydlCore.Common;
 
@@ -89,7 +88,7 @@ internal sealed class BubbleFadeConfig
         if (EnableEntry == null)
         {
             var fadeTo = new AcceptableValueRange<int>(BubbleFadeRule.MinPercent, BubbleFadeRule.MaxPercent);
-            EnableEntry = config.Bind("General", EnableKey, ModSettings.Old(config, Section, "Enable"),
+            EnableEntry = config.Bind("General", EnableKey, KyMovedSettings.Old(config, true, Section, "Enable"),
                 "Auto-fade: bubbles dim by themselves in situations where they block the view (the rules below). " +
                 "OFF: no rule dims anything; the Opacity settings still apply.");
             _blend = Watch(config.Bind(Section, BlendKey, BubbleFadeSettings.DefaultBlendSeconds, new ConfigDescription(

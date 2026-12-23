@@ -2,7 +2,6 @@
 
 using System;
 using System.Globalization;
-using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 

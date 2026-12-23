@@ -1,6 +1,5 @@
 // BubbleWearer.cs - What a styled bubble needs to know about who wears it and where the camera is.
 
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using KydlCore.Common;
 using UnityEngine;

@@ -1,7 +1,6 @@
 // BubbleSections.cs - The names of the bubble kinds as the player sees them (config sections, hub) and the ...
 
 using System;
-using ComfortMagicBubbles.Core;
 
 namespace ComfortMagicBubbles.Features.Bubbles.Domain;
 
