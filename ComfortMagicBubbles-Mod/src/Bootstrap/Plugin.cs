@@ -5,10 +5,10 @@ using System.IO;
 using BepInEx;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Configuration;
-using ComfortMagicBubbles.Core;
 using ComfortMagicBubbles.Ui;
 using HarmonyLib;
 using KydlCore.Common;
+using KydlCore.Integrations.Harmony;
 using UnityEngine;
 
 namespace ComfortMagicBubbles.Bootstrap;
@@ -24,7 +24,7 @@ namespace ComfortMagicBubbles.Bootstrap;
 // mod needs a newer KydlCore.
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
 // Network check: ModSync.cs (KydlCore 1.2.0 KyNetwork, ClientOnly - MIGRATION_PLAN part 0).
-public sealed class Plugin : BaseUnityPlugin, IDisposable
+public sealed class Plugin : BaseUnityPlugin
 {
     // ModGuid never changes after the first release. ModVersion = manifest.json version_number = newest CHANGELOG
     // heading (tests check it).
@@ -33,7 +33,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     internal const string ModVersion = "1.0.3";
     internal const string BundleName = "comfortmagicbubbles";
 
-    private ConfigReloader _cfgWatcher;
     private ModInstaller _installer;
 
     internal static Plugin Instance { get; private set; }
@@ -57,68 +56,30 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         int adminShared =
             KyNetwork.ShareAdminOnly(ModSync.Sync,
                 Config); // network check + server-decided settings (KydlCore KyNetwork)
-        _cfgWatcher = new ConfigReloader(Config);
         Loc.Register(UiText.En);
         UiText.Source = key => Loc.T(key); // the views of the Unity project show the translated texts in the game
 
         Bundle = KyBundles.Load(BundleName);
         // Harmony patches live in src/Integrations/Harmony (MIGRATION_DECISIONS A5); each one asks the FeatureRegistry
         // whether its feature runs
-        new Harmony(ModGuid).PatchAll(typeof(Plugin).Assembly);
+        KyPatches.ApplyAll(new Harmony(ModGuid), "parts of the mod do not work");
         _installer = new ModInstaller(Config);
         bool installed =
             _installer.Install(); // features + the mod's KY hub page (F6), started per their Enable switches
         KyConfigText
             .Register(Config); // after the last Bind: the F6 page shows every setting text in the player's language
-        Config.SettingChanged +=
-            OnSettingChanged; // a player's config change switches features at once (PROJECT_RULES 17)
-        ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag +
-                       ", Harmony patches applied, installer " + (installed ? "ok" : "had failures") + ")");
-    }
-
-    private void Update()
-    {
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("Plugin.Update", RuleLog.StatusSeconds,
-                $"Plugin.Update: tick - cfgWatcher={_cfgWatcher != null}, installer={_installer != null}");
-        }
-
-        if (_cfgWatcher != null)
-        {
-            _cfgWatcher.Tick();
-        }
+        ModLog.Verbose("Plugin: Awake finished, installer " + (installed ? "ok" : "had failures") +
+                       ", " + adminShared + " setting(s) decided by the server");
     }
 
     private void OnDestroy()
     {
-        Config.SettingChanged -= OnSettingChanged;
         if (_installer != null)
         {
             _installer.Uninstall();
             _installer = null;
         }
 
-        Dispose();
-        ModLog.Verbose($"Plugin: destroyed - installer={_installer != null}, cfgWatcher={_cfgWatcher != null}");
-    }
-
-    /// <summary>Releases the config watcher (the plugin is destroyed).</summary>
-    public void Dispose()
-    {
-        bool had = _cfgWatcher != null;
-        _cfgWatcher?.Dispose();
-        _cfgWatcher = null;
-        ModLog.Verbose($"Plugin: watcher released (had one {had})");
-    }
-
-    private void OnSettingChanged(object sender, SettingChangedEventArgs e)
-    {
-        ModLog.Verbose("Plugin: config [" + e.ChangedSetting.Definition.Section + "] " +
-                       e.ChangedSetting.Definition.Key + " changed - refreshing the features");
-        if (_installer != null)
-        {
-            _installer.Refresh();
-        }
+        ModLog.Verbose($"Plugin: destroyed, installer gone={_installer == null}");
     }
 }

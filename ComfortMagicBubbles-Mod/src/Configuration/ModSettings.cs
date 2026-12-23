@@ -2,10 +2,8 @@
 
 using System.Collections;
 using System.Collections.Generic;
-using System.Reflection;
 using BepInEx.Configuration;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
-using HarmonyLib;
 using KydlCore.Common;
 
 namespace ComfortMagicBubbles.Configuration;
@@ -55,21 +53,6 @@ internal static class ModSettings
         return featureOn;
     }
 
-    /// The values BepInEx keeps for entries that are not bound (yet); null when this BepInEx build has none.
-    // OrphanedEntries is not a public member of every BepInEx 5 build (ConfigTools.DropRemoved reaches it the same way)
-    private static IDictionary OrphanedEntries(ConfigFile c)
-    {
-        PropertyInfo orphans = AccessTools.Property(typeof(ConfigFile), "OrphanedEntries");
-        IDictionary dict = orphans != null ? orphans.GetValue(c, null) as IDictionary : null;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Every("ModSettings.OrphanedEntries", RuleLog.StatusSeconds,
-                $"ModSettings.OrphanedEntries(c={c}): returns {(dict != null ? dict.Count : -1)} value(s)");
-        }
-
-        return dict;
-    }
-
     /// <summary>
     ///     Moves the values saved under the section names of version 1.0.0 to today's names (BubbleSections.Migrate /
     ///     MigrateValue), before the feature binds its entries: BepInEx keeps not-yet-bound values as "orphans", and a
@@ -78,7 +61,7 @@ internal static class ModSettings
     /// </summary>
     internal static int MoveOldSections(ConfigFile c)
     {
-        IDictionary dict = OrphanedEntries(c);
+        IDictionary dict = KyMovedSettings.Orphans(c);
         int moved = 0;
         if (dict != null)
         {

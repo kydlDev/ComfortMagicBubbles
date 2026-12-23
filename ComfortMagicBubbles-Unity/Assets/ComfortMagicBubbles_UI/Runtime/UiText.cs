@@ -20,8 +20,8 @@ internal static class UiText
         {
             "comfortmagicbubbles_colour_help",
             "An extra on top of the appearance. 'Default color' ON keeps the game's own colour for that target. " +
-            "'Pick colour', then Apply: the colour is saved and 'Default color' is turned off, so it is used. " +
-            "The small square shows the saved colour (faded while 'Default color' is on)."
+            "'Pick colour', then Apply: the colour is saved and 'Default color' is turned off, so it is used. The " +
+            "small square shows the saved colour (faded while 'Default color' is on)."
         },
         { "comfortmagicbubbles_colour_apply_note", "Saves the colour and turns 'Default color' off for this row." },
         { "comfortmagicbubbles_colour_default", "Default color" },
@@ -32,14 +32,15 @@ internal static class UiText
         { "comfortmagicbubbles_preview_title", "Bubble design - {0}" },
         {
             "comfortmagicbubbles_preview_hint",
-            "Drag to turn the bubble, mouse wheel to zoom. Shows the design only (any colour); it follows the settings " +
-            "above."
+            "Drag to turn the bubble, mouse wheel to zoom. Shows the design only (any colour); it follows the " +
+            "settings above."
         },
         { "comfortmagicbubbles_preview_reset", "Reset view" },
         { "comfortmagicbubbles_preview_none", "The preview is not available here." }
     };
 
-    /// Where the views get their texts: the English table in the Unity preview, KydlCore's Loc in the game (Plugin.Awake).
+    /// Where the views get their texts: the English table in the Unity preview, KydlCore's Loc in the game
+    /// (Plugin.Awake).
     internal static Func<string, string> Source { get; set; } = English;
 
     /// The text of that key as the player sees it.
