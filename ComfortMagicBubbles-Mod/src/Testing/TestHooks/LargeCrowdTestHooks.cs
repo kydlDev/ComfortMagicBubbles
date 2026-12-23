@@ -33,7 +33,7 @@ internal static class LargeCrowdTestHooks
     {
         int hash = effect.GetStableHashCode();
         int given = 0;
-        foreach (Character creature in Crowd.Living)
+        foreach (Character creature in Crowd.Living())
         {
             creature.SetTamed(true);
             given += creature.GetSEMan().AddStatusEffect(hash) != null ? 1 : 0;
@@ -47,8 +47,8 @@ internal static class LargeCrowdTestHooks
     [TestHook("ComfortMagicBubbles.largeBubbles")]
     private static int Bubbles(string effect)
     {
-        int bubbles = Crowd.Living.Count(c => BubbleProbe.SphereOf(c, effect, out string _) != null);
-        ModLog.Info($"LargeCrowd: {bubbles} of {Crowd.Built.Count} creature(s) have a bubble");
+        int bubbles = Crowd.Living().Count(c => BubbleProbe.SphereOf(c, effect, out string _) != null);
+        ModLog.Info($"LargeCrowd: {bubbles} of {Crowd.Built().Count} creature(s) have a bubble");
         return bubbles;
     }
 
