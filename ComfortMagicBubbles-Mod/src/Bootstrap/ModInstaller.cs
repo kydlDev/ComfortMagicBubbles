@@ -15,12 +15,20 @@ namespace ComfortMagicBubbles.Bootstrap;
 /// </summary>
 internal sealed class ModInstaller : KyModInstaller
 {
+    private const int SettingsPlace = 100;
+
     internal ModInstaller(ConfigFile config) : base(Plugin.ModGuid, Plugin.ModName, config)
     {
         ModLog.Verbose($"ModInstaller: made for {Title}");
     }
 
     internal static ModInstaller Current => Find<ModInstaller>();
+
+    /// <inheritdoc />
+    protected override int SettingsOrder => SettingsPlace;
+
+    /// <inheritdoc />
+    protected override string SettingsTitle => Loc.T("comfortmagicbubbles_tab_settings");
 
     /// <inheritdoc />
     protected override IEnumerable<IFeature> CreateFeatures()
@@ -31,17 +39,9 @@ internal sealed class ModInstaller : KyModInstaller
     }
 
     /// <inheritdoc />
-    protected override bool RegisterPage()
-    {
-        bool added = HubTabs.RegisterModPage(Config);
-        ModLog.Verbose($"ModInstaller.RegisterPage: returns {added}");
-        return added;
-    }
-
-    /// <inheritdoc />
     protected override bool UnregisterPage()
     {
-        bool gone = HubTabs.UnregisterModPage();
+        bool gone = base.UnregisterPage() & HubTabs.RemoveColourPanels();
         ModLog.Verbose($"ModInstaller.UnregisterPage: returns {gone}");
         return gone;
     }

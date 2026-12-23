@@ -23,24 +23,10 @@ namespace ComfortMagicBubbles.Presentation.Hub.Registration;
 /// </summary>
 internal static class HubTabs
 {
-    internal const string SettingsId = "settings";
-    private const int SettingsOrder = 100;
-
     /// <summary>
     ///     True between a successful <see cref="AddColourPanels" /> and <see cref="RemoveColourPanels" />.
     /// </summary>
     internal static bool ColourPanelsRegistered { get; private set; }
-
-    /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is
-    /// registered.
-    internal static bool RegisterModPage(ConfigFile config)
-    {
-        KyHub.SetModTitle(Plugin.ModGuid, Plugin.ModName);
-        KyTab settings = KyHub.AddTab(Plugin.ModGuid, SettingsId, Loc.T("comfortmagicbubbles_tab_settings"),
-            () => KyHub.ConfigEntries(config), SettingsOrder);
-        ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));
-        return settings != null;
-    }
 
     /// <summary>
     ///     The Colour panel at the end of each staff's tab (BubblesFeature.Start). `page` builds the colour rows of a
@@ -78,22 +64,5 @@ internal static class HubTabs
         ColourPanelsRegistered = false;
         ModLog.Verbose($"HubTabs: colour panels removed (registered={ColourPanelsRegistered})");
         return !ColourPanelsRegistered;
-    }
-
-    /// Mod unload: every tab of this mod is removed. Expected outcome: the settings tab is gone.
-    internal static bool UnregisterModPage()
-    {
-        RemoveColourPanels();
-        bool removed = KyHub.RemoveTab(Plugin.ModGuid, SettingsId);
-        bool gone = !KyHub.HasTab(Plugin.ModGuid, SettingsId);
-        ModLog.Verbose("HubTabs: tab '" + SettingsId + "' " + (removed ? "removed" : "was not registered") +
-                       (gone ? "" : " - STILL THERE"));
-        bool unregisterModPage = gone;
-        if (RuleLog.IsOn())
-        {
-            ModLog.Verbose($"HubTabs.UnregisterModPage: returns {unregisterModPage} (line 91)");
-        }
-
-        return unregisterModPage;
     }
 }
