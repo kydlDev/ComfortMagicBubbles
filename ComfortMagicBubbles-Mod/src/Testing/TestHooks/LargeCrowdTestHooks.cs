@@ -11,16 +11,21 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class LargeCrowdTestHooks
 {
-
     private static readonly TestCrowd Crowd = new(6, 4f, 6f);
 
     /// Puts `count` pieces of the prefab on the ground in front of the player. Expected outcome: "built N".
     [TestHook("ComfortMagicBubbles.largeBuild")]
-    private static string Build(string prefab, int count) => Crowd.Build(prefab, count);
+    private static string Build(string prefab, int count)
+    {
+        return Crowd.Build(prefab, count);
+    }
 
     /// Takes every built piece away again. Expected outcome: "cleared N".
     [TestHook("ComfortMagicBubbles.largeClear")]
-    private static string Clear() => Crowd.Clear();
+    private static string Clear()
+    {
+        return Crowd.Clear();
+    }
 
     /// Tames every built creature and gives it the status effect. Expected outcome: "given N".
     [TestHook("ComfortMagicBubbles.largeGive")]
@@ -50,9 +55,15 @@ internal static class LargeCrowdTestHooks
     /// Measures the frame time for some seconds. Ask "ComfortMagicBubbles.largeFrame" afterwards. Expected outcome:
     /// "watching".
     [TestHook("ComfortMagicBubbles.largeWatch")]
-    private static string Watch(int seconds) => Crowd.Watch(seconds);
+    private static string Watch(int seconds)
+    {
+        return Crowd.Watch(seconds);
+    }
 
     /// The mean and the longest frame of the last watch, with the name of the phase for the log.
     [TestHook("ComfortMagicBubbles.largeFrame")]
-    private static string Frame(string phase) => Crowd.Frames(phase);
+    private static string Frame(string phase)
+    {
+        return Crowd.Frames(phase);
+    }
 }

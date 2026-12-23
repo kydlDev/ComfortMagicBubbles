@@ -1,6 +1,5 @@
 // StyledBubble.Part2.cs - more members of StyledBubble (class split: no class over 500 lines)
 
-using System.Collections.Generic;
 using ComfortMagicBubbles.Features.Bubbles.Domain;
 using ComfortMagicBubbles.Integrations.Unity;
 using KydlCore.Common;
