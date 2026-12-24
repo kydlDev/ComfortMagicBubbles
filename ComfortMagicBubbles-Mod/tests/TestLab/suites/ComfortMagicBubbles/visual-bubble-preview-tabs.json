@@ -1,0 +1,41 @@
+{
+  "name": "visual-bubble-preview-tabs",
+  "description": "Going from one staff tab straight to another shows only the bubble of the new tab in the 3D preview, not the one before it as well (red against blue of the picture, in percent)",
+  "timeout": 90,
+  "steps": [
+    { "do": "hook", "name": "ComfortMagicBubbles.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "use", "block": "openStaffTab", "args": { "staff": "Northern Vengeance" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.hubPreviewRed", "min": 0, "max": 61, "label": "Northern Vengeance opened alone" },
+    { "do": "use", "block": "closeHub" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "use", "block": "openStaffTab", "args": { "staff": "Goblin Shaman shield" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.hubPreviewRed", "min": 0, "max": 152, "label": "Goblin Shaman shield opened alone" },
+    { "do": "use", "block": "closeHub" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "use", "block": "openStaffTab", "args": { "staff": "Staff of Protection" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "use", "block": "openStaffTab", "args": { "staff": "Northern Vengeance" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.hubPreviewRed", "min": 0, "max": 61, "label": "Northern Vengeance right after the red bubble: nothing red left in the picture" },
+    { "do": "hook", "label": "scroll to the Colour panel", "name": "ComfortMagicBubbles.bubble.hubScroll", "args": { "y": 600 }, "contains": "scrolled" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "use", "block": "shot" },
+    { "do": "use", "block": "openStaffTab", "args": { "staff": "Staff of Protection" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "use", "block": "openStaffTab", "args": { "staff": "Goblin Shaman shield" } },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.hubPreviewRed", "min": 0, "max": 152, "label": "Goblin Shaman shield right after the red bubble: nothing red left in the picture" },
+    { "do": "hook", "label": "scroll to the Colour panel", "name": "ComfortMagicBubbles.bubble.hubScroll", "args": { "y": 600 }, "contains": "scrolled" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "use", "block": "shot" },
+    { "do": "use", "block": "closeHub" },
+    { "do": "wait", "seconds": 0.5 },
+    { "do": "hook", "name": "ComfortMagicBubbles.bubble.hubPreview", "expect": "drawn False, preview bubbles 0", "label": "nothing of the preview is left when the hub is closed" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "ComfortMagicBubbles" }
+  ]
+}

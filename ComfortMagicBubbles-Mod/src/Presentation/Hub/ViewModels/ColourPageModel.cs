@@ -43,7 +43,8 @@ internal static class ColourPageModel
         var build = new BubbleKindPage(BubbleLabels.Kind(kind), rows,
             BubblePreviewModel.Make, kind.ToString(), viewer)
         {
-            Design = () => feature.Looks.Get(kind)
+            Design = () => feature.Looks.Get(kind),
+            Slot = (int)kind
         };
         if (RuleLog.IsOn())
         {
