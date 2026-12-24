@@ -104,7 +104,8 @@ internal static class CreatureBubbleTestHooks
             $"CreatureBubbleTestHooks: give {effect} to '{tag}' ({creature.name}, tamed {creature.IsTamed()}, owner " +
             $"{creature.IsOwner()}), already on {effects.HaveStatusEffect(hash)}");
         effects.RemoveStatusEffect(hash, true);
-        return effects.AddStatusEffect(hash) != null ? "added" : Reason($"'{effect}' was not added to '{tag}'");
+        StatusEffect added = effects.AddStatusEffect(hash, false, BubbleProbe.StaffLevel);
+        return added != null ? "added" : Reason($"'{effect}' was not added to '{tag}'");
     }
 
     /// Colour and opacity of the bubble the effect spawned on the creature, read from the Sphere material: "#RRGGBB/NN"

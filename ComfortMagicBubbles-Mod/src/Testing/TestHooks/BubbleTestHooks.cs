@@ -56,7 +56,7 @@ internal static partial class BubbleTestHooks
             $"BubbleTestHooks: give {effect} to '{player.GetPlayerName()}' (id {player.GetInstanceID()}, local " +
             $"{player == Player.m_localPlayer}, owner {player.IsOwner()}), already on {sem.HaveStatusEffect(hash)}");
         sem.RemoveStatusEffect(hash, true);
-        StatusEffect added = sem.AddStatusEffect(hash);
+        StatusEffect added = sem.AddStatusEffect(hash, false, BubbleProbe.StaffLevel);
         return added != null ? "added" : Reason($"'{effect}' was not added to {player.GetPlayerName()}");
     }
 

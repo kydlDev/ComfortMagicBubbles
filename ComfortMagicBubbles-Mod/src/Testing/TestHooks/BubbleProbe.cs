@@ -13,6 +13,9 @@ namespace ComfortMagicBubbles.Testing.TestHooks;
 /// </summary>
 internal static class BubbleProbe
 {
+    // The item level of a real staff: with level 0 the shield has no time to live at all, which no player can have.
+    internal const int StaffLevel = 1;
+
     internal const string NoEffect = "none", NoSphere = "no sphere", NoLight = "no light", NoSmoke = "no smoke";
     private const string SphereName = "Sphere";
     private const float FullByte = 255f, FullPercent = 100f;

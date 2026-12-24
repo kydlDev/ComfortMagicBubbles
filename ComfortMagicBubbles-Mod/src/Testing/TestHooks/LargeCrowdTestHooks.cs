@@ -36,7 +36,8 @@ internal static class LargeCrowdTestHooks
         foreach (Character creature in Crowd.Living())
         {
             creature.SetTamed(true);
-            given += creature.GetSEMan().AddStatusEffect(hash) != null ? 1 : 0;
+            StatusEffect added = creature.GetSEMan().AddStatusEffect(hash, false, BubbleProbe.StaffLevel);
+            given += added != null ? 1 : 0;
         }
 
         ModLog.Info($"LargeCrowd: gave {effect} to {given} creature(s)");
