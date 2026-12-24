@@ -39,10 +39,12 @@ internal static class ColourPanelView
                 Unavailable = UiText.Shown("comfortmagicbubbles_preview_none")
             });
             panel.Add(viewer.Root);
-            viewer.Show(kind.ModelId, string.Format(UiText.Shown("comfortmagicbubbles_preview_title"), kind.Title));
+            viewer.Show(kind.ModelId,
+                string.Format(UiText.Shown("comfortmagicbubbles_preview_title"), UiText.Name(kind.Title)));
         }
 
-        panel.Add(UiControls.Heading(string.Format(UiText.Shown("comfortmagicbubbles_colour_title"), kind.Title)));
+        panel.Add(UiControls.Heading(string.Format(UiText.Shown("comfortmagicbubbles_colour_title"),
+            UiText.Name(kind.Title))));
         panel.Add(UiControls.Note(UiText.Shown("comfortmagicbubbles_colour_help")));
         foreach (BubbleRowPage row in kind.Rows)
         {
@@ -122,7 +124,7 @@ internal static class ColourPanelView
                 _hexField.name = "CmbHex_" + id;
             }
 
-            box.Add(UiControls.Row(_row.Label, UiControls.Line(_toggleSlot, edit, _swatch)));
+            box.Add(UiControls.Row(UiText.Name(_row.Label), UiControls.Line(_toggleSlot, edit, _swatch)));
             box.Add(_panel);
             return box;
         }

@@ -36,7 +36,14 @@ internal static class UiText
             "settings above."
         },
         { "comfortmagicbubbles_preview_reset", "Reset view" },
-        { "comfortmagicbubbles_preview_none", "The preview is not available here." }
+        { "comfortmagicbubbles_preview_none", "The preview is not available here." },
+        { "comfortmagicbubbles_name_staff_of_protection", "Staff of Protection" },
+        { "comfortmagicbubbles_name_northern_vengeance", "Northern Vengeance" },
+        { "comfortmagicbubbles_name_goblin_shaman_shield", "Goblin Shaman shield" },
+        { "comfortmagicbubbles_name_yourself", "Yourself" },
+        { "comfortmagicbubbles_name_other_players", "Other players" },
+        { "comfortmagicbubbles_name_tamed_animals", "Tamed animals" },
+        { "comfortmagicbubbles_name_other_creatures", "Other creatures" }
     };
 
     /// Where the views get their texts: the English table in the Unity preview, KydlCore's Loc in the game
@@ -47,6 +54,13 @@ internal static class UiText
     internal static string Shown(string key)
     {
         return Source(key);
+    }
+
+    /// The name of a bubble kind or a colour row as the player sees it; a name not in the table (a player) as it is.
+    internal static string Name(string english)
+    {
+        string key = "comfortmagicbubbles_name_" + english.ToLowerInvariant().Replace(' ', '_');
+        return En.ContainsKey(key) ? Shown(key) : english;
     }
 
     /// English text (the Unity preview; the game reads the same table through KydlCore.Common.Loc).
