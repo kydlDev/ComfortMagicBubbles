@@ -22,6 +22,8 @@ Press **F6**, pick ComfortMagicBubbles and open the tab of your staff. Changes s
 | Auto-fade | Every rule with its switch and "Fade to" (30 % by default), and the blend time |
 | DebugLog | Detailed log lines for bug reports |
 
+The FAQ on the mod page explains every setting and answers the how-to and troubleshooting questions.
+
 ## Multiplayer
 Only you need it, together with KydlCore, on any server. Other players see the game's normal bubbles.
 
