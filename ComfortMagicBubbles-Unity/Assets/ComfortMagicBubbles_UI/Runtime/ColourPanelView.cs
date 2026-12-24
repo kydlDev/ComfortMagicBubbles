@@ -35,6 +35,7 @@ internal static class ColourPanelView
             var viewer = new KyViewer(kind.MakeModel, new KyViewerOptions
             {
                 Settings = kind.Viewer,
+                Slot = kind.Slot,
                 Hint = UiText.Shown("comfortmagicbubbles_preview_hint"),
                 ResetText = UiText.Shown("comfortmagicbubbles_preview_reset"),
                 Unavailable = UiText.Shown("comfortmagicbubbles_preview_none")

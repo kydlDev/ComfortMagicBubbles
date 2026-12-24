@@ -64,7 +64,7 @@
 - Coverage of the testable code: 98.1%. Mutation testing (Stryker): 100% of the mutants are caught by the tests.
 - Performance benchmarks (BenchmarkDotNet): 4.
 - Static analysis (SonarQube): no Medium or High issues.
-- In game with DrakesTestLab: the full suite of 40 tests per run, run 3 times in a row on the release build, all green (the release requirement).
+- In game with DrakesTestLab: the full suite of 41 tests per run, run 3 times in a row on the release build, all green (the release requirement).
 
 ## 1.0.0
 - Opacity, colour, distortion-free and reflection for the Staff of Shield, Staff of Frost Orbs and Goblin Shaman shield bubbles, separately for yourself, other players and tames.

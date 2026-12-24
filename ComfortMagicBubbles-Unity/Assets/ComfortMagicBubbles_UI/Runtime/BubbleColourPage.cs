@@ -67,6 +67,11 @@ internal sealed class BubbleKindPage
     /// </summary>
     internal Func<object> Design { get; set; }
 
+    /// <summary>
+    ///     The preview's own place in the 3D scene: a view that has just closed is not in the next one's picture.
+    /// </summary>
+    internal int Slot { get; set; }
+
     /// <summary>The viewer's settings; null = the defaults.</summary>
     internal KyViewerSettings Viewer { get; }
 }
