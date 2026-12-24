@@ -61,6 +61,12 @@ internal sealed class BubbleKindPage
     /// <summary>What the preview shows (the id the game side turns into a bubble).</summary>
     internal string ModelId { get; }
 
+    /// <summary>
+    ///     The settings the preview shows as one value (Equals tells a change); null = they never change (the Unity
+    ///     preview).
+    /// </summary>
+    internal Func<object> Design { get; set; }
+
     /// <summary>The viewer's settings; null = the defaults.</summary>
     internal KyViewerSettings Viewer { get; }
 }

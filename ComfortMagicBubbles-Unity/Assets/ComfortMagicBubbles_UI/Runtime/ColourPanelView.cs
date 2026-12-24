@@ -22,6 +22,7 @@ internal static class ColourPanelView
     private const int Number22 = 22;
     private const int Number28 = 28;
     private const int HexLength = 7;
+    private const long FollowMs = 100;
 
     internal static VisualElement Build(BubbleKindPage kind)
     {
@@ -39,8 +40,9 @@ internal static class ColourPanelView
                 Unavailable = UiText.Shown("comfortmagicbubbles_preview_none")
             });
             panel.Add(viewer.Root);
-            viewer.Show(kind.ModelId,
-                string.Format(UiText.Shown("comfortmagicbubbles_preview_title"), UiText.Name(kind.Title)));
+            string title = string.Format(UiText.Shown("comfortmagicbubbles_preview_title"), UiText.Name(kind.Title));
+            viewer.Show(kind.ModelId, title);
+            Follow(viewer, kind, title);
         }
 
         panel.Add(UiControls.Heading(string.Format(UiText.Shown("comfortmagicbubbles_colour_title"),
@@ -53,6 +55,26 @@ internal static class ColourPanelView
 
         UiLog.Verbose("ColourPanelView: built for " + kind.Title + ", " + kind.Rows.Count + " row(s)");
         return panel;
+    }
+
+    /// The view is a picture that is drawn only when told to: a changed setting draws it again, from the same side.
+    private static void Follow(KyViewer viewer, BubbleKindPage kind, string title)
+    {
+        if (kind.Design != null)
+        {
+            object drawn = kind.Design();
+            viewer.Root.schedule.Execute(() =>
+            {
+                object now = kind.Design();
+                if (!now.Equals(drawn))
+                {
+                    drawn = now;
+                    viewer.Show(kind.ModelId, title, true);
+                }
+            }).Every(FollowMs);
+        }
+
+        UiLog.Verbose("ColourPanelView.Follow: " + kind.Title + ", follows the settings " + (kind.Design != null));
     }
 
     /// <summary>
