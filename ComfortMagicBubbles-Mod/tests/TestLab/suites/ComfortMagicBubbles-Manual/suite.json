@@ -1,7 +1,7 @@
 {
   "name": "ComfortMagicBubbles-Manual",
-  "description": "What needs a person (spec 8.13): looks, real key presses, feel. Skipped in unattended runs - an automated PASS never covers these.",
+  "description": "What needs a person (spec 8.13): looks, real key presses, feel. Skipped in unattended runs - an automated PASS never covers these. The tests without a checkpoint run by themselves; they are only not needed in every run (user 2026-12-24).",
   "include": [ "../ComfortMagicBubbles/suite.json" ],
   "resetBetweenTests": true,
-  "tests": [ "hub-look" ]
+  "tests": [ "hub-look", "bubble-aim-probe", "bubble-shader-probe", "bubble-weapon-probe", "bubble-icon-shot" ]
 }

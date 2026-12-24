@@ -1,0 +1,22 @@
+{
+    "params":  {
+                   "who":  null,
+                   "effect":  null
+               },
+    "steps":  [
+                  {
+                      "args":  {
+                                   "who":  "{{who}}",
+                                   "effect":  "{{effect}}"
+                               },
+                      "label":  "{{who}} gets {{effect}}",
+                      "name":  "ComfortMagicBubbles.bubble.give",
+                      "do":  "hook",
+                      "expect":  "added"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  0.5
+                  }
+              ]
+}
