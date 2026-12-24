@@ -106,6 +106,45 @@ internal static partial class BubbleTestHooks
         return text;
     }
 
+    /// How red the preview picture is against its blue, in percent: far above 100 for the game's own red bubble, about
+    /// 100 for the white patterns; -1 while nothing is drawn.
+    [TestHook("ComfortMagicBubbles.bubble.hubPreviewRed")]
+    private static int HubPreviewRed()
+    {
+        int percent = -1;
+        foreach (UIDocument document in Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
+        {
+            Image view = document.rootVisualElement?.Q<Image>("kydl-viewport-image");
+            if (view != null && view.image is RenderTexture picture)
+            {
+                percent = RedAgainstBlue(picture);
+            }
+        }
+
+        ModLog.Info($"BubbleTestHooks.HubPreviewRed: returns {percent}");
+        return percent;
+    }
+
+    private static int RedAgainstBlue(RenderTexture picture)
+    {
+        RenderTexture before = RenderTexture.active;
+        RenderTexture.active = picture;
+        var copy = new Texture2D(picture.width, picture.height, TextureFormat.RGBA32, false);
+        copy.ReadPixels(new Rect(0, 0, picture.width, picture.height), 0, 0);
+        RenderTexture.active = before;
+        long red = 0;
+        long blue = 1;
+        foreach (Color32 pixel in copy.GetPixels32())
+        {
+            red += pixel.r;
+            blue += pixel.b;
+        }
+
+        Object.Destroy(copy);
+        ModLog.Verbose($"BubbleTestHooks.RedAgainstBlue: red {red}, blue {blue}, returns {100 * red / blue}");
+        return (int)(100 * red / blue);
+    }
+
     private static int CountPreviews()
     {
         int previews = 0;

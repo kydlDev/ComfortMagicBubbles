@@ -41,7 +41,10 @@ internal static class ColourPageModel
         // T-012: the design preview; KydlCore makes the view when the panel is drawn and takes it away with the page.
         var viewer = new KyViewerSettings { FrameHeight = 280f, Margin = 0.2f };
         var build = new BubbleKindPage(BubbleLabels.Kind(kind), rows,
-            BubblePreviewModel.Make, kind.ToString(), viewer);
+            BubblePreviewModel.Make, kind.ToString(), viewer)
+        {
+            Design = () => feature.Looks.Get(kind)
+        };
         if (RuleLog.IsOn())
         {
             ModLog.Verbose($"ColourPageModel.Build: returns {build} (line 49)");
