@@ -2,19 +2,20 @@
 
 ## 1.0.3
 
+### New
+- **Play it in your language:** every text, the settings page included, can be translated. Copy `config/ComfortMagicBubbles/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
+
 ### Changed
-- The code that starts the mod, adds its F6 page and reads the settings of older versions comes from KydlCore 1.3.0 instead of an own copy. Nothing changes while you play.
-- Needs KydlCore 1.3.0 or newer.
-- Every text of the F6 page is now in the language files (config text), checked by a lab test.
-- The 3D preview windows log the exact exception when the scene cannot be made.
-- Inside: the code was reworked to the current code-quality rules (smaller methods, no suppressed warnings); nothing you see in game changes.
+- Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
+- README: shorter.
 
 ### Testing
-- Unit tests: 239 passed.
-- Integration tests: 71 passed.
-- Coverage of the testable code: 98.1%. Mutation testing (Stryker): 98.3% of the mutants are caught by the tests.
-- Static analysis (SonarQube): no Medium or High issues.
-- TestLab tests (in game with DrakesTestLab): the full suite of 43 tests per run, run 3 times in a row on the release build.
+- Unit tests: 242 (3 of them check a rule with random values, FsCheck)
+- Integration tests: 71
+- Coverage of the testable code: 97.9%. Mutation testing (Stryker): 98.2% of the changes to the code are noticed by the tests, in every file at least 85%
+- Benchmarks: 14, all inside their time limits
+- TestLab tests: 44 in the suite; the runs in the game on this build are still to come
+- Visual tests: 1 (the F6 pages)
 
 ## 1.0.2
 
