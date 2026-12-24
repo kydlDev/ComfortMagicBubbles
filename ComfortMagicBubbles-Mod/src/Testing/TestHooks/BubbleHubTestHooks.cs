@@ -127,6 +127,7 @@ internal static partial class BubbleTestHooks
 
     private static int RedAgainstBlue(RenderTexture picture)
     {
+        const int percent = 100;
         RenderTexture before = RenderTexture.active;
         RenderTexture.active = picture;
         var copy = new Texture2D(picture.width, picture.height, TextureFormat.RGBA32, false);
@@ -141,8 +142,8 @@ internal static partial class BubbleTestHooks
         }
 
         Object.Destroy(copy);
-        ModLog.Verbose($"BubbleTestHooks.RedAgainstBlue: red {red}, blue {blue}, returns {100 * red / blue}");
-        return (int)(100 * red / blue);
+        ModLog.Verbose($"BubbleTestHooks.RedAgainstBlue: red {red}, blue {blue}, returns {percent * red / blue}");
+        return (int)(percent * red / blue);
     }
 
     private static int CountPreviews()
