@@ -16,6 +16,7 @@
   </ItemGroup>
   <ItemGroup>
     <!-- the mod's pure layers (Domain / Application / Execution): everything linked must compile without Unity (MIGRATION_DECISIONS B10) -->
+    <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\..\ComfortMagicBubbles-Unity\Assets\ComfortMagicBubbles_UI\Runtime\UiText.cs" Link="Mod\Ui\UiText.cs" />
     <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\src\Features\*\Domain\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\src\Features\*\Application\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
     <Compile Condition="'$(KydlQuality)' != 'true'" Include="..\..\src\Features\*\Execution\**\*.cs" Link="Mod\%(RecursiveDir)%(Filename)%(Extension)" />
