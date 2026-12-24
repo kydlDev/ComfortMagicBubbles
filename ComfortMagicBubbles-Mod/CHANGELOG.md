@@ -5,6 +5,10 @@
 ### New
 - **Play it in your language:** every text, the settings page included, can be translated. Copy `config/ComfortMagicBubbles/translation/English.json` to `German.json`, `French.json` and so on and translate the right-hand side of each line.
 
+### Fixed
+- The bubble preview in F6 kept its first picture while the page was open. It follows every changed setting at once now.
+- Going from one staff tab straight to another showed the bubble of both tabs in the preview.
+
 ### Changed
 - Needs KydlCore 1.3.0 or newer. It now does the start-up, the F6 page and the settings for every KydlDev mod; nothing changes while you play.
 - README: shorter.
@@ -14,8 +18,8 @@
 - Integration tests: 71
 - Coverage of the testable code: 97.9%. Mutation testing (Stryker): 98.2% of the changes to the code are noticed by the tests, in every file at least 85%
 - Benchmarks: 14, all inside their time limits
-- TestLab tests: 44 in the suite; the runs in the game on this build are still to come
-- Visual tests: 1 (the F6 pages)
+- TestLab tests: 41 in the suite, run 3 times in a row in the game on this build, all passed
+- Visual tests: 3 (the F6 pages, the bubble preview and its change from tab to tab)
 
 ## 1.0.2
 
